@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "title": "Headaway | Study Abroad",
+    "description": "Personalized guidance for Tunisian students preparing their academic journey in Germany."
+  },
+  "brand": {
+    "name": "headaway",
+    "tagline": "Study Abroad",
+    "ariaLabel": "Headaway Study Abroad"
+  },
+  "nav": {
+    "about": "About",
+    "services": "Services",
+    "universities": "Universities",
+    "partners": "Partners",
+    "login": "Login",
+    "getStarted": "Get Started",
+    "menu": "Open menu",
+    "close": "Close menu"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "toggle": "Toggle light and dark mode"
+  },
+  "hero": {
+    "badge": "Your journey to Germany starts here",
+    "titleLine1": "Your future.",
+    "titleLine2": "Your education.",
+    "titleHighlight": "Our guidance.",
+    "description": "Prepare for your academic journey in Germany with personalized guidance, organized documentation, and clear steps.",
+    "primaryCta": "Start Your Journey",
+    "secondaryCta": "Discover Headaway",
+    "note": "Personalized support for your student visa preparation.",
+    "cardEyebrow": "YOUR NEXT CHAPTER",
+    "cardTitle": "Germany is waiting for you.",
+    "cardDescription": "One organized journey. Clear steps. Better preparation.",
+    "cardProgress": "Your journey, step by step.",
+    "floatingBadge": "Study in Germany"
+  },
+  "trust": {
+    "items": [
+      "Personalized Guidance",
+      "Organized Documents",
+      "Clear Preparation Steps",
+      "Student-Focused Support"
+    ]
+  },
+  "about": {
+    "eyebrow": "About Headaway",
+    "title": "Making your study journey easier.",
+    "paragraph1": "Headaway helps Tunisian students prepare for their academic journey in Germany. We bring essential preparation steps, document guidance, and useful information together in one place.",
+    "paragraph2": "Our goal is to make the preparation process more understandable, organized, and accessible for every student."
+  },
+  "services": {
+    "eyebrow": "What We Offer",
+    "title": "Everything you need to prepare.",
+    "description": "A structured approach to help you understand and organize your preparation.",
+    "items": [
+      {
+        "id": 1,
+        "number": "01",
+        "title": "Visa Preparation",
+        "description": "Get guided through the different steps of preparing your German student visa application."
+      },
+      {
+        "id": 2,
+        "number": "02",
+        "title": "Document Guidance",
+        "description": "Understand which documents you need and how to prepare them correctly."
+      },
+      {
+        "id": 3,
+        "number": "03",
+        "title": "Student Orientation",
+        "description": "Discover useful information to prepare for your academic journey in Germany."
+      }
+    ]
+  },
+  "universities": {
+    "eyebrow": "Explore Opportunities",
+    "title": "Universities in Germany",
+    "description": "Discover educational institutions and explore potential academic opportunities.",
+    "items": [
+      {
+        "id": 1,
+        "name": "Technical University of Munich",
+        "location": "Munich, Germany",
+        "category": "Engineering & Technology"
+      },
+      {
+        "id": 2,
+        "name": "University of Stuttgart",
+        "location": "Stuttgart, Germany",
+        "category": "Science & Technology"
+      },
+      {
+        "id": 3,
+        "name": "University of Hamburg",
+        "location": "Hamburg, Germany",
+        "category": "Research & Education"
+      }
+    ]
+  },
+  "partners": {
+    "eyebrow": "Our Network",
+    "title": "Our Partners & Sponsors",
+    "description": "Building connections that help students access useful educational opportunities and support.",
+    "items": [
+      { "id": 1, "name": "Partner One" },
+      { "id": 2, "name": "Partner Two" },
+      { "id": 3, "name": "Partner Three" },
+      { "id": 4, "name": "Partner Four" },
+      { "id": 5, "name": "Partner Five" },
+      { "id": 6, "name": "Partner Six" }
+    ]
+  },
+  "cta": {
+    "title": "Ready to take the next step?",
+    "description": "Start organizing your preparation and move closer to your academic goals in Germany.",
+    "button": "Get Started Today"
+  },
+  "footer": {
+    "description": "Supporting Tunisian students in preparing for their academic journey in Germany.",
+    "quickLinks": "Quick Links",
+    "contact": "Contact",
+    "contactText": "Have questions about your journey?",
+    "contactCta": "Contact the Headaway team.",
+    "email": "contact@linkedu.tn",
+    "rights": "All rights reserved."
+  }
+}

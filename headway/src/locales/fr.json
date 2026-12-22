@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "title": "Headaway | Études à l'étranger",
+    "description": "Un accompagnement personnalisé pour les étudiants tunisiens qui préparent leur parcours académique en Allemagne."
+  },
+  "brand": {
+    "name": "headaway",
+    "tagline": "Études à l'étranger",
+    "ariaLabel": "Headaway Études à l'étranger"
+  },
+  "nav": {
+    "about": "À propos",
+    "services": "Services",
+    "universities": "Universités",
+    "partners": "Partenaires",
+    "login": "Connexion",
+    "getStarted": "Commencer",
+    "menu": "Ouvrir le menu",
+    "close": "Fermer le menu"
+  },
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "toggle": "Basculer entre le mode clair et le mode sombre"
+  },
+  "hero": {
+    "badge": "Votre parcours vers l'Allemagne commence ici",
+    "titleLine1": "Votre avenir.",
+    "titleLine2": "Votre éducation.",
+    "titleHighlight": "Notre accompagnement.",
+    "description": "Préparez votre parcours académique en Allemagne avec un accompagnement personnalisé, des documents organisés et des étapes claires.",
+    "primaryCta": "Commencer votre parcours",
+    "secondaryCta": "Découvrir Headaway",
+    "note": "Un soutien personnalisé pour la préparation de votre visa étudiant.",
+    "cardEyebrow": "VOTRE PROCHAIN CHAPITRE",
+    "cardTitle": "L'Allemagne vous attend.",
+    "cardDescription": "Un parcours organisé. Des étapes claires. Une meilleure préparation.",
+    "cardProgress": "Votre parcours, étape par étape.",
+    "floatingBadge": "Étudier en Allemagne"
+  },
+  "trust": {
+    "items": [
+      "Accompagnement personnalisé",
+      "Documents organisés",
+      "Étapes de préparation claires",
+      "Soutien centré sur l'étudiant"
+    ]
+  },
+  "about": {
+    "eyebrow": "À propos de Headaway",
+    "title": "Rendre votre parcours d'études plus simple.",
+    "paragraph1": "Headaway aide les étudiants tunisiens à préparer leur parcours académique en Allemagne. Nous réunissons les étapes essentielles, l'orientation documentaire et les informations utiles au même endroit.",
+    "paragraph2": "Notre objectif est de rendre la préparation plus compréhensible, organisée et accessible pour chaque étudiant."
+  },
+  "services": {
+    "eyebrow": "Ce que nous proposons",
+    "title": "Tout ce dont vous avez besoin pour vous préparer.",
+    "description": "Une approche structurée pour comprendre et organiser votre préparation.",
+    "items": [
+      {
+        "id": 1,
+        "number": "01",
+        "title": "Préparation du visa",
+        "description": "Soyez guidé à travers les différentes étapes de préparation de votre demande de visa étudiant pour l'Allemagne."
+      },
+      {
+        "id": 2,
+        "number": "02",
+        "title": "Orientation documentaire",
+        "description": "Comprenez quels documents vous devez fournir et comment les préparer correctement."
+      },
+      {
+        "id": 3,
+        "number": "03",
+        "title": "Orientation étudiante",
+        "description": "Découvrez des informations utiles pour préparer votre parcours académique en Allemagne."
+      }
+    ]
+  },
+  "universities": {
+    "eyebrow": "Explorer les opportunités",
+    "title": "Universités en Allemagne",
+    "description": "Découvrez des établissements d'enseignement et explorez des opportunités académiques potentielles.",
+    "items": [
+      {
+        "id": 1,
+        "name": "Université technique de Munich",
+        "location": "Munich, Allemagne",
+        "category": "Ingénierie et technologie"
+      },
+      {
+        "id": 2,
+        "name": "Université de Stuttgart",
+        "location": "Stuttgart, Allemagne",
+        "category": "Sciences et technologie"
+      },
+      {
+        "id": 3,
+        "name": "Université de Hambourg",
+        "location": "Hambourg, Allemagne",
+        "category": "Recherche et éducation"
+      }
+    ]
+  },
+  "partners": {
+    "eyebrow": "Notre réseau",
+    "title": "Nos partenaires et sponsors",
+    "description": "Nous créons des liens qui aident les étudiants à accéder à des opportunités éducatives et à un soutien utile.",
+    "items": [
+      { "id": 1, "name": "Partenaire Un" },
+      { "id": 2, "name": "Partenaire Deux" },
+      { "id": 3, "name": "Partenaire Trois" },
+      { "id": 4, "name": "Partenaire Quatre" },
+      { "id": 5, "name": "Partenaire Cinq" },
+      { "id": 6, "name": "Partenaire Six" }
+    ]
+  },
+  "cta": {
+    "title": "Prêt à passer à l'étape suivante ?",
+    "description": "Commencez à organiser votre préparation et rapprochez-vous de vos objectifs académiques en Allemagne.",
+    "button": "Commencer aujourd'hui"
+  },
+  "footer": {
+    "description": "Nous accompagnons les étudiants tunisiens dans la préparation de leur parcours académique en Allemagne.",
+    "quickLinks": "Liens rapides",
+    "contact": "Contact",
+    "contactText": "Vous avez des questions sur votre parcours ?",
+    "contactCta": "Contactez l'équipe Headaway.",
+    "email": "contact@linkedu.tn",
+    "rights": "Tous droits réservés."
+  }
+}
