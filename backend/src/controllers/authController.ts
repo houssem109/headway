@@ -32,7 +32,7 @@ async function openSession(res: Response, email: string, password: string) {
 
   const profile = await ensureProfile(data.user);
   setSessionCookies(res, data.session);
-  return publicProfile(profile, true);
+  return await publicProfile(profile, true);
 }
 
 export async function register(req: Request, res: Response) {
@@ -171,7 +171,7 @@ export async function login(req: Request, res: Response) {
   try {
     const profile = await ensureProfile(data.user);
     setSessionCookies(res, data.session);
-    return res.json({ user: publicProfile(profile, true) });
+    return res.json({ user: await publicProfile(profile, true) });
   } catch (profileError) {
     if (readErrorCode(profileError) === "SCHEMA_MISSING") {
       return sendError(
@@ -287,8 +287,8 @@ export function logout(_req: Request, res: Response) {
   res.json({ ok: true });
 }
 
-export function me(req: Request, res: Response) {
+export async function me(req: Request, res: Response) {
   const profile = requireProfile(req);
   const verified = Boolean(req.user?.email_confirmed_at);
-  res.json({ user: publicProfile(profile, verified) });
+  res.json({ user: await publicProfile(profile, verified) });
 }

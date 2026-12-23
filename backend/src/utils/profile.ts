@@ -1,4 +1,6 @@
 import type { Profile } from "../types.js";
+import { loadCatalog } from "../services/formService.js";
+import { isFormComplete, profileValuesFromExtra } from "./forms.js";
 
 export const COUNTRY_DIAL_CODES: Record<string, string> = {
   TN: "+216",
@@ -37,7 +39,7 @@ function readExtraString(extra: Record<string, unknown> | null, key: string): st
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function isProfileComplete(profile: Profile): boolean {
+export function isLegacyProfileComplete(profile: Profile): boolean {
   if (profile.role === "admin") {
     return true;
   }
@@ -51,6 +53,23 @@ export function isProfileComplete(profile: Profile): boolean {
       readExtraString(extra, "phoneCountry") &&
       readExtraString(extra, "phone"),
   );
+}
+
+export async function isProfileComplete(profile: Profile): Promise<boolean> {
+  if (profile.role === "admin") {
+    return true;
+  }
+
+  try {
+    const catalog = await loadCatalog();
+    const values = profileValuesFromExtra(catalog.profile, profile.extra);
+    if (catalog.profile.fields.every((field) => !field.required)) {
+      return true;
+    }
+    return isFormComplete(catalog.profile, values);
+  } catch {
+    return isLegacyProfileComplete(profile);
+  }
 }
 
 export function readStudentProfile(body: unknown): StudentProfileInput | null {

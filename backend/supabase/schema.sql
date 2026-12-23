@@ -124,5 +124,13 @@ for update
 using (student_id = auth.uid())
 with check (student_id = auth.uid());
 
+create table if not exists public.form_catalog (
+  id text primary key,
+  catalog jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.form_catalog enable row level security;
+
 -- Make an admin after that person has registered:
 -- update public.profiles set role = 'admin' where email = 'admin@example.com';

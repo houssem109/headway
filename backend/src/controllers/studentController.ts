@@ -1,47 +1,14 @@
 import type { Request, Response } from "express";
 import { getAdminClient } from "../lib/supabase.js";
 import { requireProfile } from "../middleware/requireAuth.js";
-import { loadProfile } from "../services/profileService.js";
 import type { StudentDossier } from "../types.js";
-import { publicProfile, sendError } from "../utils/http.js";
-import { readStudentProfile } from "../utils/profile.js";
+import { sendError } from "../utils/http.js";
 import {
   computeProgress,
   isSectionId,
   SECTION_COLUMNS,
 } from "../utils/progress.js";
 import { readSectionData, readString } from "../utils/validate.js";
-
-export async function updateProfile(req: Request, res: Response) {
-  const profile = requireProfile(req);
-  const input = readStudentProfile(req.body);
-
-  if (!input) {
-    return sendError(res, 400, "VALIDATION", "Complete every profile field.");
-  }
-
-  const admin = getAdminClient();
-  const extra = {
-    ...(profile.extra ?? {}),
-    ...input,
-  };
-  const fullName = `${input.firstName} ${input.lastName}`.trim();
-  const { error } = await admin
-    .from("profiles")
-    .update({ full_name: fullName, extra })
-    .eq("id", profile.id);
-
-  if (error) {
-    return sendError(res, 500, "PROFILE_FAILED", "Could not save the profile.");
-  }
-
-  const updated = await loadProfile(profile.id);
-  if (!updated) {
-    return sendError(res, 500, "PROFILE_FAILED", "Could not save the profile.");
-  }
-
-  return res.json({ user: publicProfile(updated, true) });
-}
 
 export async function getDossier(req: Request, res: Response) {
   const profile = requireProfile(req);

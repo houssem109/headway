@@ -65,4 +65,6 @@ export type ApiErrorCode =
   | "EMAIL_NOT_VERIFIED"
   | "EMAIL_SEND_FAILED"
   | "INVALID_CODE"
-  | "PROFILE_FAILED";
+  | "PROFILE_FAILED"
+  | "FORM_FAILED"
+  | "STEP_LOCKED";

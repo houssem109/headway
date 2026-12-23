@@ -1,22 +1,35 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
+import DynamicForm from "@/components/forms/DynamicForm";
 import { api, ApiError, type AuthUser } from "@/lib/api";
-import { countries, dialForCountry } from "@/lib/countries";
+import { phoneCountryKey, type FormDefinition } from "@/lib/forms";
 
-type ProfileValues = {
-  firstName: string;
-  lastName: string;
-  birthDate: string;
-  country: string;
-  phoneCountry: string;
-  phone: string;
-};
+function valuesFromUser(form: FormDefinition, user: AuthUser) {
+  const values: Record<string, string> = {};
+  let country = "TN";
 
-function readValue(extra: Record<string, unknown>, key: string) {
-  const value = extra[key];
-  return typeof value === "string" ? value : "";
+  for (const field of form.fields) {
+    const current = user.extra[field.key];
+    values[field.key] = typeof current === "string" ? current : "";
+    if (field.type === "country" && values[field.key]) {
+      country = values[field.key];
+    }
+  }
+
+  for (const field of form.fields) {
+    if (field.type === "country" && !values[field.key]) {
+      values[field.key] = "TN";
+    }
+    if (field.type === "phone") {
+      const countryKey = phoneCountryKey(field.key);
+      const current = user.extra[countryKey];
+      values[countryKey] = typeof current === "string" && current ? current : country;
+    }
+  }
+
+  return values;
 }
 
 export default function StudentProfileForm({
@@ -28,39 +41,28 @@ export default function StudentProfileForm({
   onSaved: (user: AuthUser) => void;
   showEmail?: boolean;
 }) {
-  const { locale, dictionary } = useLanguage();
+  const { dictionary } = useLanguage();
   const copy = dictionary.dashboard.profileForm;
-  const initialCountry = readValue(user.extra, "country") || "TN";
-  const [values, setValues] = useState<ProfileValues>({
-    firstName: readValue(user.extra, "firstName"),
-    lastName: readValue(user.extra, "lastName"),
-    birthDate: readValue(user.extra, "birthDate"),
-    country: initialCountry,
-    phoneCountry: readValue(user.extra, "phoneCountry") || initialCountry,
-    phone: readValue(user.extra, "phone"),
-  });
-  const [phoneTouched, setPhoneTouched] = useState(Boolean(readValue(user.extra, "phoneCountry")));
+  const [form, setForm] = useState<FormDefinition | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
 
-  const countryOptions = useMemo(
-    () =>
-      countries.map((country) => (
-        <option key={country.code} value={country.code}>
-          {country.names[locale]}
-        </option>
-      )),
-    [locale],
-  );
-
-  function updateCountry(country: string) {
-    setValues((current) => ({
-      ...current,
-      country,
-      phoneCountry: phoneTouched ? current.phoneCountry : country,
-    }));
-  }
+  useEffect(() => {
+    api<{ form: FormDefinition }>("/student/profile-form")
+      .then((result) => {
+        setForm(result.form);
+        setValues(valuesFromUser(result.form, user));
+      })
+      .catch((caught) => {
+        const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
+        setError(
+          dictionary.dashboard.errors[code as keyof typeof dictionary.dashboard.errors] ||
+            copy.errors.VALIDATION,
+        );
+      });
+  }, [copy.errors.VALIDATION, dictionary.dashboard.errors, user]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,9 +89,9 @@ export default function StudentProfileForm({
   }
 
   return (
-    <form className="mt-6 grid gap-4 md:grid-cols-2" onSubmit={onSubmit}>
+    <form className="mt-6" onSubmit={onSubmit}>
       {showEmail ? (
-        <label className="block text-sm font-semibold text-ink md:col-span-2">
+        <label className="mb-4 block text-sm font-semibold text-ink">
           {copy.email}
           <input
             type="email"
@@ -102,93 +104,14 @@ export default function StudentProfileForm({
         </label>
       ) : null}
 
-      <label className="block text-sm font-semibold text-ink">
-        {copy.firstName}
-        <input
-          required
-          value={values.firstName}
-          onChange={(event) => setValues((current) => ({ ...current, firstName: event.target.value }))}
-          className="mt-2 w-full rounded-2xl border border-line bg-page px-4 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-          autoComplete="given-name"
-        />
-      </label>
+      {form ? <DynamicForm fields={form.fields} values={values} onChange={setValues} /> : null}
 
-      <label className="block text-sm font-semibold text-ink">
-        {copy.lastName}
-        <input
-          required
-          value={values.lastName}
-          onChange={(event) => setValues((current) => ({ ...current, lastName: event.target.value }))}
-          className="mt-2 w-full rounded-2xl border border-line bg-page px-4 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-          autoComplete="family-name"
-        />
-      </label>
-
-      <label className="block text-sm font-semibold text-ink">
-        {copy.birthDate}
-        <input
-          required
-          type="date"
-          value={values.birthDate}
-          onChange={(event) => setValues((current) => ({ ...current, birthDate: event.target.value }))}
-          className="mt-2 w-full rounded-2xl border border-line bg-page px-4 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-        />
-      </label>
-
-      <label className="block text-sm font-semibold text-ink">
-        {copy.country}
-        <select
-          required
-          value={values.country}
-          onChange={(event) => updateCountry(event.target.value)}
-          className="mt-2 w-full rounded-2xl border border-line bg-page px-4 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-        >
-          {countryOptions}
-        </select>
-      </label>
-
-      <label className="block text-sm font-semibold text-ink md:col-span-2">
-        {copy.phone}
-        <span className="mt-2 grid grid-cols-[140px_1fr] gap-2">
-          <select
-            required
-            value={values.phoneCountry}
-            onChange={(event) => {
-              setPhoneTouched(true);
-              setValues((current) => ({ ...current, phoneCountry: event.target.value }));
-            }}
-            className="rounded-2xl border border-line bg-page px-3 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-            aria-label={copy.phoneCode}
-          >
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.dial} {country.names[locale]}
-              </option>
-            ))}
-          </select>
-          <input
-            required
-            inputMode="tel"
-            value={values.phone}
-            onChange={(event) =>
-              setValues((current) => ({
-                ...current,
-                phone: event.target.value.replace(/[^\d]/g, ""),
-              }))
-            }
-            placeholder={dialForCountry(values.phoneCountry)}
-            className="rounded-2xl border border-line bg-page px-4 py-3 text-sm font-normal text-ink outline-none focus:border-highlight"
-            autoComplete="tel-national"
-          />
-        </span>
-      </label>
-
-      <div className="md:col-span-2">
+      <div className="mt-5">
         {error ? <p className="mb-3 text-sm text-ink">{error}</p> : null}
         {status ? <p className="mb-3 text-sm text-highlight">{status}</p> : null}
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || !form}
           className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:opacity-70"
         >
           {pending ? copy.saving : copy.save}

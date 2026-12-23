@@ -4,6 +4,8 @@ import { Home, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { pickText, type StudentStepSummary } from "@/lib/forms";
 import LanguageSwitcher from "@/components/language/LanguageSwitcher";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import Logo from "@/components/layout/Logo";
@@ -15,12 +17,20 @@ export default function StudentDashboardShell({
 }: {
   children: React.ReactNode;
 }) {
-  const { dictionary } = useLanguage();
+  const { locale, dictionary } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const { user, errorCode, logout } = useDashboardSession("student");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [steps, setSteps] = useState<StudentStepSummary[]>([]);
   const copy = dictionary.dashboard;
+
+  useEffect(() => {
+    if (!user?.profileComplete) return;
+    api<{ steps: StudentStepSummary[] }>("/student/forms")
+      .then((result) => setSteps(result.steps))
+      .catch(() => setSteps([]));
+  }, [pathname, user?.profileComplete]);
 
   useEffect(() => {
     if (!user) return;
@@ -54,31 +64,76 @@ export default function StudentDashboardShell({
     { href: "/student/settings", label: copy.nav.settings, icon: Settings },
   ];
 
-  const nav = links.map((link) => {
-    const Icon = link.icon;
-    const active = pathname === link.href;
+  const nav = (
+    <>
+      {links.map((link) => {
+        const Icon = link.icon;
+        const active = pathname === link.href;
 
-    return (
-      <Link
-        key={link.href}
-        href={link.href}
-        onClick={() => setMenuOpen(false)}
-        className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold ${
-          active ? "bg-[#d8ee91] text-[#173b2d]" : "text-white/85 hover:bg-white/10"
-        }`}
-      >
-        <Icon className="h-4 w-4" />
-        {link.label}
-      </Link>
-    );
-  });
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            onClick={() => setMenuOpen(false)}
+            className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold ${
+              active ? "bg-[#d8ee91] text-[#173b2d]" : "text-white/85 hover:bg-white/10"
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            {link.label}
+          </Link>
+        );
+      })}
+      {user.profileComplete ? (
+        <div className="mt-4">
+          <p className="px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-white/60 uppercase">
+            {copy.pathTitle}
+          </p>
+          <div className="mt-2 flex flex-col gap-1">
+            {steps.map((step) => {
+              const href = `/student/forms/${step.id}`;
+              const active = pathname === href;
+              const label = `${step.index}. ${pickText(step.title, locale)}`;
 
+              if (!step.unlocked) {
+                return (
+                  <span
+                    key={step.id}
+                    className="rounded-2xl px-3 py-3 text-sm font-semibold text-white/40"
+                  >
+                    {label}
+                  </span>
+                );
+              }
+
+              return (
+                <Link
+                  key={step.id}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`rounded-2xl px-3 py-3 text-sm font-semibold ${
+                    active ? "bg-[#d8ee91] text-[#173b2d]" : "text-white/85 hover:bg-white/10"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const activeStep = steps.find((step) => pathname === `/student/forms/${step.id}`);
   const currentLabel =
     pathname === "/student/settings"
       ? copy.nav.settings
       : pathname === "/student/onboarding"
         ? copy.profileForm.profileTitle
-        : copy.nav.home;
+        : activeStep
+          ? pickText(activeStep.title, locale)
+          : copy.nav.home;
 
   const logoutButton = (
     <button

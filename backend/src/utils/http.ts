@@ -11,10 +11,10 @@ export function sendError(
   return res.status(status).json({ code, message });
 }
 
-export function publicProfile(
+export async function publicProfile(
   profile: Profile,
   emailVerified = true,
-): PublicUser {
+): Promise<PublicUser> {
   return {
     id: profile.id,
     email: profile.email,
@@ -22,7 +22,7 @@ export function publicProfile(
     role: profile.role,
     extra: profile.extra ?? {},
     emailVerified,
-    profileComplete: isProfileComplete(profile),
+    profileComplete: await isProfileComplete(profile),
   };
 }
 
