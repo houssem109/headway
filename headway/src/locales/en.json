@@ -14,6 +14,7 @@
     "universities": "Universities",
     "partners": "Partners",
     "login": "Login",
+    "dashboard": "Dashboard",
     "getStarted": "Get Started",
     "menu": "Open menu",
     "close": "Close menu"
@@ -132,5 +133,171 @@
     "contactCta": "Contact the Headaway team.",
     "email": "contact@linkedu.tn",
     "rights": "All rights reserved."
+  },
+  "auth": {
+    "eyebrow": "Headaway account",
+    "backHome": "Back to home",
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to open your student or admin space.",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Enter your email and password. We send a code first, and the account is created only after that code is correct.",
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loginAction": "Sign in",
+    "registerAction": "Create account",
+    "pending": "Please wait...",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?",
+    "adminNote": "Admin accounts are created by the Headaway team.",
+    "verifyTitle": "Verify your email",
+    "verifySubtitle": "Enter the number we sent to {email}.",
+    "code": "Verification code",
+    "verifyAction": "Verify email",
+    "resendCode": "Send a new code",
+    "codeSent": "A new code was sent.",
+    "openPreviewEmail": "Open the confirmation email and copy the number",
+    "errors": {
+      "VALIDATION": "Check the form and try again.",
+      "INVALID_CREDENTIALS": "Email or password is incorrect.",
+      "EMAIL_TAKEN": "This email is already registered.",
+      "EMAIL_NOT_VERIFIED": "Verify your email to continue.",
+      "EMAIL_SEND_FAILED": "Could not send the verification code. Please try again.",
+      "INVALID_CODE": "That code is invalid or expired.",
+      "SUPABASE_NOT_CONFIGURED": "The database is not connected yet. Add the Supabase keys to continue.",
+      "SCHEMA_MISSING": "The database tables are missing. Run the Headaway schema in Supabase.",
+      "REGISTER_FAILED": "Could not create the account. Please try again.",
+      "AUTH_FAILED": "Could not open the account. Please try again.",
+      "REQUEST_FAILED": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "loading": "Loading your space...",
+    "logout": "Log out",
+    "studentSpace": "Student space",
+    "adminSpace": "Admin space",
+    "studentEyebrow": "Your study project",
+    "studentTitle": "My student file",
+    "studentSubtitle": "Your student space is ready. New tools will appear here soon.",
+    "welcome": "Welcome, {name}",
+    "inPreparation": "File in preparation",
+    "ready": "Ready",
+    "journeyLabel": "Your journey · Tunisia → Germany",
+    "journeyTitle": "A new chapter starts here.",
+    "journeyText": "Complete your profile and centralize the information for your study project.",
+    "ofSections": "of 6 sections",
+    "stepLabel": "Step",
+    "sectionHelp": "Save what you know now. You can add more fields later.",
+    "save": "Save section",
+    "saving": "Saving...",
+    "saved": "Section saved.",
+    "followTitle": "File follow-up",
+    "followText": "Your preparation steps",
+    "completed": "Completed",
+    "toComplete": "To complete",
+    "adminEyebrow": "Headaway administration",
+    "adminTitle": "Admin dashboard",
+    "adminSubtitle": "Follow student accounts and the progress of their files.",
+    "studentList": "Students",
+    "noStudents": "No students yet.",
+    "unnamed": "Unnamed student",
+    "nav": {
+      "overview": "Overview",
+      "students": "Students",
+      "home": "Home",
+      "settings": "Settings",
+      "profile": "My profile",
+      "passport": "My passport",
+      "studies": "Study project",
+      "university": "Choose my university",
+      "finance": "Funding",
+      "documents": "My documents"
+    },
+    "sectionTitles": {
+      "profile": "Personal information",
+      "passport": "Passport",
+      "studies": "Study project",
+      "university": "University choice",
+      "finance": "Funding",
+      "documents": "Documents"
+    },
+    "fields": {
+      "profile": [
+        { "id": "firstName", "label": "First name", "placeholder": "Ex: BEN ALI" },
+        { "id": "lastName", "label": "Last name", "placeholder": "Ex: Nour" },
+        { "id": "birthDate", "label": "Date of birth", "placeholder": "YYYY-MM-DD" },
+        { "id": "birthPlace", "label": "Place of birth", "placeholder": "City" },
+        { "id": "phone", "label": "Phone", "placeholder": "+216" },
+        { "id": "city", "label": "City", "placeholder": "Tunis" }
+      ],
+      "passport": [
+        { "id": "passportNumber", "label": "Passport number", "placeholder": "Passport number" },
+        { "id": "expiryDate", "label": "Expiry date", "placeholder": "YYYY-MM-DD" },
+        { "id": "nationality", "label": "Nationality", "placeholder": "Tunisian" }
+      ],
+      "studies": [
+        { "id": "currentLevel", "label": "Current level", "placeholder": "Bachelor, Master..." },
+        { "id": "field", "label": "Field of study", "placeholder": "Computer science" },
+        { "id": "intake", "label": "Target intake", "placeholder": "Winter 2027" }
+      ],
+      "university": [
+        { "id": "preferredCity", "label": "Preferred city", "placeholder": "Munich" },
+        { "id": "preferredUniversity", "label": "Preferred university", "placeholder": "University name" },
+        { "id": "program", "label": "Program", "placeholder": "Program name" }
+      ],
+      "finance": [
+        { "id": "fundingSource", "label": "Funding source", "placeholder": "Family, scholarship..." },
+        { "id": "blockedAccount", "label": "Blocked account", "placeholder": "Yes or no" }
+      ],
+      "documents": [
+        { "id": "diploma", "label": "Diploma", "placeholder": "Ready or missing" },
+        { "id": "transcripts", "label": "Transcripts", "placeholder": "Ready or missing" },
+        { "id": "languageCertificate", "label": "Language certificate", "placeholder": "Ready or missing" }
+      ]
+    },
+    "stats": {
+      "students": "Students",
+      "inProgress": "In preparation",
+      "ready": "Ready files",
+      "admins": "Admins"
+    },
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "progress": "Progress",
+      "status": "Status"
+    },
+    "errors": {
+      "SUPABASE_NOT_CONFIGURED": "The database is not connected yet. Add the Supabase keys to continue.",
+      "SCHEMA_MISSING": "The database tables are missing. Run the Headaway schema in Supabase.",
+      "FORBIDDEN": "You cannot open this area.",
+      "AUTH_FAILED": "Could not open the account. Please try again.",
+      "PROFILE_FAILED": "Could not save the profile. Please try again.",
+      "VALIDATION": "Complete every profile field.",
+      "REQUEST_FAILED": "Something went wrong. Please try again."
+    },
+    "profileForm": {
+      "eyebrow": "Your profile",
+      "onboardingTitle": "Tell us about you",
+      "onboardingText": "Add your name, date of birth, country, and phone number to finish setting up your account.",
+      "settingsTitle": "Settings",
+      "settingsText": "Update the profile saved on your account.",
+      "profileTitle": "Profile",
+      "email": "Email",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "birthDate": "Date of birth",
+      "country": "Country",
+      "phone": "Phone number",
+      "phoneCode": "Country code",
+      "save": "Save profile",
+      "saving": "Saving...",
+      "saved": "Profile saved.",
+      "errors": {
+        "VALIDATION": "Complete every profile field."
+      }
+    }
   }
 }

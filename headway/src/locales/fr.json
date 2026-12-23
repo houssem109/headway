@@ -14,6 +14,7 @@
     "universities": "Universités",
     "partners": "Partenaires",
     "login": "Connexion",
+    "dashboard": "Tableau de bord",
     "getStarted": "Commencer",
     "menu": "Ouvrir le menu",
     "close": "Fermer le menu"
@@ -132,5 +133,171 @@
     "contactCta": "Contactez l'équipe Headaway.",
     "email": "contact@linkedu.tn",
     "rights": "Tous droits réservés."
+  },
+  "auth": {
+    "eyebrow": "Compte Headaway",
+    "backHome": "Retour à l'accueil",
+    "loginTitle": "Bon retour",
+    "loginSubtitle": "Connectez-vous pour ouvrir votre espace étudiant ou admin.",
+    "registerTitle": "Créer votre compte",
+    "registerSubtitle": "Saisissez votre e-mail et votre mot de passe. Nous envoyons d'abord un code, et le compte est créé seulement après le bon code.",
+    "fullName": "Nom complet",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "loginAction": "Se connecter",
+    "registerAction": "Créer un compte",
+    "pending": "Veuillez patienter...",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "adminNote": "Les comptes admin sont créés par l'équipe Headaway.",
+    "verifyTitle": "Vérifiez votre e-mail",
+    "verifySubtitle": "Saisissez le numéro envoyé à {email}.",
+    "code": "Code de vérification",
+    "verifyAction": "Vérifier l'e-mail",
+    "resendCode": "Envoyer un nouveau code",
+    "codeSent": "Un nouveau code a été envoyé.",
+    "openPreviewEmail": "Ouvrir l'e-mail de confirmation et copier le numéro",
+    "errors": {
+      "VALIDATION": "Vérifiez le formulaire et réessayez.",
+      "INVALID_CREDENTIALS": "L'e-mail ou le mot de passe est incorrect.",
+      "EMAIL_TAKEN": "Cet e-mail est déjà enregistré.",
+      "EMAIL_NOT_VERIFIED": "Vérifiez votre e-mail pour continuer.",
+      "EMAIL_SEND_FAILED": "Impossible d'envoyer le code de vérification. Veuillez réessayer.",
+      "INVALID_CODE": "Ce code est invalide ou expiré.",
+      "SUPABASE_NOT_CONFIGURED": "La base de données n'est pas encore connectée. Ajoutez les clés Supabase pour continuer.",
+      "SCHEMA_MISSING": "Les tables de la base sont absentes. Exécutez le schéma Headaway dans Supabase.",
+      "REGISTER_FAILED": "Impossible de créer le compte. Veuillez réessayer.",
+      "AUTH_FAILED": "Impossible d'ouvrir le compte. Veuillez réessayer.",
+      "REQUEST_FAILED": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "dashboard": {
+    "loading": "Chargement de votre espace...",
+    "logout": "Se déconnecter",
+    "studentSpace": "Espace étudiant",
+    "adminSpace": "Espace admin",
+    "studentEyebrow": "Votre projet d'études",
+    "studentTitle": "Mon dossier étudiant",
+    "studentSubtitle": "Votre espace étudiant est prêt. De nouveaux outils arriveront bientôt ici.",
+    "welcome": "Bienvenue, {name}",
+    "inPreparation": "Dossier en préparation",
+    "ready": "Prêt",
+    "journeyLabel": "Votre parcours · Tunisie → Allemagne",
+    "journeyTitle": "Un nouveau chapitre commence ici.",
+    "journeyText": "Complétez votre profil et centralisez les informations de votre projet d'études.",
+    "ofSections": "sur 6 sections",
+    "stepLabel": "Étape",
+    "sectionHelp": "Enregistrez ce que vous savez maintenant. Vous pourrez ajouter d'autres champs plus tard.",
+    "save": "Enregistrer la section",
+    "saving": "Enregistrement...",
+    "saved": "Section enregistrée.",
+    "followTitle": "Suivi de votre dossier",
+    "followText": "Vos étapes de préparation",
+    "completed": "Complété",
+    "toComplete": "À compléter",
+    "adminEyebrow": "Administration Headaway",
+    "adminTitle": "Tableau de bord admin",
+    "adminSubtitle": "Suivez les comptes étudiants et l'avancement de leurs dossiers.",
+    "studentList": "Étudiants",
+    "noStudents": "Aucun étudiant pour le moment.",
+    "unnamed": "Étudiant sans nom",
+    "nav": {
+      "overview": "Vue d'ensemble",
+      "students": "Étudiants",
+      "home": "Accueil",
+      "settings": "Paramètres",
+      "profile": "Mon profil",
+      "passport": "Mon passeport",
+      "studies": "Projet d'études",
+      "university": "Choisir mon université",
+      "finance": "Financement",
+      "documents": "Mes documents"
+    },
+    "sectionTitles": {
+      "profile": "Informations personnelles",
+      "passport": "Passeport",
+      "studies": "Projet d'études",
+      "university": "Choix de l'université",
+      "finance": "Financement",
+      "documents": "Documents"
+    },
+    "fields": {
+      "profile": [
+        { "id": "firstName", "label": "Nom de famille", "placeholder": "Ex : BEN ALI" },
+        { "id": "lastName", "label": "Prénom(s)", "placeholder": "Ex : Nour" },
+        { "id": "birthDate", "label": "Date de naissance", "placeholder": "AAAA-MM-JJ" },
+        { "id": "birthPlace", "label": "Lieu de naissance", "placeholder": "Ville" },
+        { "id": "phone", "label": "Téléphone", "placeholder": "+216" },
+        { "id": "city", "label": "Ville", "placeholder": "Tunis" }
+      ],
+      "passport": [
+        { "id": "passportNumber", "label": "Numéro de passeport", "placeholder": "Numéro de passeport" },
+        { "id": "expiryDate", "label": "Date d'expiration", "placeholder": "AAAA-MM-JJ" },
+        { "id": "nationality", "label": "Nationalité", "placeholder": "Tunisienne" }
+      ],
+      "studies": [
+        { "id": "currentLevel", "label": "Niveau actuel", "placeholder": "Licence, Master..." },
+        { "id": "field", "label": "Domaine d'études", "placeholder": "Informatique" },
+        { "id": "intake", "label": "Rentrée visée", "placeholder": "Hiver 2027" }
+      ],
+      "university": [
+        { "id": "preferredCity", "label": "Ville préférée", "placeholder": "Munich" },
+        { "id": "preferredUniversity", "label": "Université préférée", "placeholder": "Nom de l'université" },
+        { "id": "program", "label": "Programme", "placeholder": "Nom du programme" }
+      ],
+      "finance": [
+        { "id": "fundingSource", "label": "Source de financement", "placeholder": "Famille, bourse..." },
+        { "id": "blockedAccount", "label": "Compte bloqué", "placeholder": "Oui ou non" }
+      ],
+      "documents": [
+        { "id": "diploma", "label": "Diplôme", "placeholder": "Prêt ou manquant" },
+        { "id": "transcripts", "label": "Relevés de notes", "placeholder": "Prêt ou manquant" },
+        { "id": "languageCertificate", "label": "Certificat de langue", "placeholder": "Prêt ou manquant" }
+      ]
+    },
+    "stats": {
+      "students": "Étudiants",
+      "inProgress": "En préparation",
+      "ready": "Dossiers prêts",
+      "admins": "Admins"
+    },
+    "table": {
+      "name": "Nom",
+      "email": "E-mail",
+      "progress": "Progression",
+      "status": "Statut"
+    },
+    "errors": {
+      "SUPABASE_NOT_CONFIGURED": "La base de données n'est pas encore connectée. Ajoutez les clés Supabase pour continuer.",
+      "SCHEMA_MISSING": "Les tables de la base sont absentes. Exécutez le schéma Headaway dans Supabase.",
+      "FORBIDDEN": "Vous ne pouvez pas ouvrir cet espace.",
+      "AUTH_FAILED": "Impossible d'ouvrir le compte. Veuillez réessayer.",
+      "PROFILE_FAILED": "Impossible d'enregistrer le profil. Veuillez réessayer.",
+      "VALIDATION": "Complétez tous les champs du profil.",
+      "REQUEST_FAILED": "Une erreur est survenue. Veuillez réessayer."
+    },
+    "profileForm": {
+      "eyebrow": "Votre profil",
+      "onboardingTitle": "Parlez-nous de vous",
+      "onboardingText": "Ajoutez votre nom, votre date de naissance, votre pays et votre téléphone pour terminer la création du compte.",
+      "settingsTitle": "Paramètres",
+      "settingsText": "Mettez à jour le profil enregistré sur votre compte.",
+      "profileTitle": "Profil",
+      "email": "E-mail",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "birthDate": "Date de naissance",
+      "country": "Pays",
+      "phone": "Numéro de téléphone",
+      "phoneCode": "Indicatif",
+      "save": "Enregistrer le profil",
+      "saving": "Enregistrement...",
+      "saved": "Profil enregistré.",
+      "errors": {
+        "VALIDATION": "Complétez tous les champs du profil."
+      }
+    }
   }
 }

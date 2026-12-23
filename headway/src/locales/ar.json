@@ -14,6 +14,7 @@
     "universities": "الجامعات",
     "partners": "الشركاء",
     "login": "تسجيل الدخول",
+    "dashboard": "لوحة التحكم",
     "getStarted": "ابدأ الآن",
     "menu": "فتح القائمة",
     "close": "إغلاق القائمة"
@@ -132,5 +133,171 @@
     "contactCta": "تواصل مع فريق Headaway.",
     "email": "contact@linkedu.tn",
     "rights": "جميع الحقوق محفوظة."
+  },
+  "auth": {
+    "eyebrow": "حساب Headaway",
+    "backHome": "العودة إلى الرئيسية",
+    "loginTitle": "مرحباً بعودتك",
+    "loginSubtitle": "سجّل الدخول لفتح مساحة الطالب أو المشرف.",
+    "registerTitle": "أنشئ حسابك",
+    "registerSubtitle": "أدخل بريدك وكلمة المرور. نرسل رمزاً أولاً، ولا يُنشأ الحساب إلا بعد إدخال الرمز الصحيح.",
+    "fullName": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loginAction": "تسجيل الدخول",
+    "registerAction": "إنشاء حساب",
+    "pending": "يرجى الانتظار...",
+    "noAccount": "ليس لديك حساب بعد؟",
+    "hasAccount": "لديك حساب بالفعل؟",
+    "adminNote": "حسابات المشرف ينشئها فريق Headaway.",
+    "verifyTitle": "أكّد بريدك الإلكتروني",
+    "verifySubtitle": "أدخل الرقم الذي أرسلناه إلى {email}.",
+    "code": "رمز التحقق",
+    "verifyAction": "تأكيد البريد",
+    "resendCode": "إرسال رمز جديد",
+    "codeSent": "تم إرسال رمز جديد.",
+    "openPreviewEmail": "افتح رسالة التأكيد وانسخ الرقم",
+    "errors": {
+      "VALIDATION": "تحقق من النموذج ثم أعد المحاولة.",
+      "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "EMAIL_TAKEN": "هذا البريد الإلكتروني مسجّل مسبقاً.",
+      "EMAIL_NOT_VERIFIED": "أكّد بريدك الإلكتروني للمتابعة.",
+      "EMAIL_SEND_FAILED": "تعذّر إرسال رمز التحقق. يرجى المحاولة مرة أخرى.",
+      "INVALID_CODE": "هذا الرمز غير صالح أو منتهٍ.",
+      "SUPABASE_NOT_CONFIGURED": "قاعدة البيانات غير متصلة بعد. أضف مفاتيح Supabase للمتابعة.",
+      "SCHEMA_MISSING": "جداول قاعدة البيانات غير موجودة. شغّل مخطط Headaway في Supabase.",
+      "REGISTER_FAILED": "تعذّر إنشاء الحساب. يرجى المحاولة مرة أخرى.",
+      "AUTH_FAILED": "تعذّر فتح الحساب. يرجى المحاولة مرة أخرى.",
+      "REQUEST_FAILED": "حدث خطأ. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "dashboard": {
+    "loading": "جارٍ تحميل مساحتك...",
+    "logout": "تسجيل الخروج",
+    "studentSpace": "مساحة الطالب",
+    "adminSpace": "مساحة المشرف",
+    "studentEyebrow": "مشروعك الدراسي",
+    "studentTitle": "ملفي الدراسي",
+    "studentSubtitle": "مساحة الطالب جاهزة. ستظهر أدوات جديدة هنا قريباً.",
+    "welcome": "مرحباً، {name}",
+    "inPreparation": "الملف قيد التحضير",
+    "ready": "جاهز",
+    "journeyLabel": "مسارك · تونس ← ألمانيا",
+    "journeyTitle": "فصل جديد يبدأ هنا.",
+    "journeyText": "أكمل ملفك الشخصي واجمع معلومات مشروعك الدراسي.",
+    "ofSections": "من 6 أقسام",
+    "stepLabel": "الخطوة",
+    "sectionHelp": "احفظ ما تعرفه الآن. يمكنك إضافة حقول أخرى لاحقاً.",
+    "save": "حفظ القسم",
+    "saving": "جارٍ الحفظ...",
+    "saved": "تم حفظ القسم.",
+    "followTitle": "متابعة ملفك",
+    "followText": "خطوات تحضيرك",
+    "completed": "مكتمل",
+    "toComplete": "للإكمال",
+    "adminEyebrow": "إدارة Headaway",
+    "adminTitle": "لوحة تحكم المشرف",
+    "adminSubtitle": "تابع حسابات الطلاب وتقدّم ملفاتهم.",
+    "studentList": "الطلاب",
+    "noStudents": "لا يوجد طلاب بعد.",
+    "unnamed": "طالب بدون اسم",
+    "nav": {
+      "overview": "نظرة عامة",
+      "students": "الطلاب",
+      "home": "الرئيسية",
+      "settings": "الإعدادات",
+      "profile": "ملفي الشخصي",
+      "passport": "جواز سفري",
+      "studies": "المشروع الدراسي",
+      "university": "اختيار جامعتي",
+      "finance": "التمويل",
+      "documents": "وثائقي"
+    },
+    "sectionTitles": {
+      "profile": "المعلومات الشخصية",
+      "passport": "جواز السفر",
+      "studies": "المشروع الدراسي",
+      "university": "اختيار الجامعة",
+      "finance": "التمويل",
+      "documents": "الوثائق"
+    },
+    "fields": {
+      "profile": [
+        { "id": "firstName", "label": "اللقب", "placeholder": "مثال: بن علي" },
+        { "id": "lastName", "label": "الاسم", "placeholder": "مثال: نور" },
+        { "id": "birthDate", "label": "تاريخ الولادة", "placeholder": "سنة-شهر-يوم" },
+        { "id": "birthPlace", "label": "مكان الولادة", "placeholder": "المدينة" },
+        { "id": "phone", "label": "الهاتف", "placeholder": "+216" },
+        { "id": "city", "label": "المدينة", "placeholder": "تونس" }
+      ],
+      "passport": [
+        { "id": "passportNumber", "label": "رقم جواز السفر", "placeholder": "رقم جواز السفر" },
+        { "id": "expiryDate", "label": "تاريخ الانتهاء", "placeholder": "سنة-شهر-يوم" },
+        { "id": "nationality", "label": "الجنسية", "placeholder": "تونسية" }
+      ],
+      "studies": [
+        { "id": "currentLevel", "label": "المستوى الحالي", "placeholder": "إجازة، ماجستير..." },
+        { "id": "field", "label": "مجال الدراسة", "placeholder": "إعلامية" },
+        { "id": "intake", "label": "الدخول المستهدف", "placeholder": "شتاء 2027" }
+      ],
+      "university": [
+        { "id": "preferredCity", "label": "المدينة المفضلة", "placeholder": "ميونخ" },
+        { "id": "preferredUniversity", "label": "الجامعة المفضلة", "placeholder": "اسم الجامعة" },
+        { "id": "program", "label": "البرنامج", "placeholder": "اسم البرنامج" }
+      ],
+      "finance": [
+        { "id": "fundingSource", "label": "مصدر التمويل", "placeholder": "عائلة، منحة..." },
+        { "id": "blockedAccount", "label": "الحساب المجمد", "placeholder": "نعم أو لا" }
+      ],
+      "documents": [
+        { "id": "diploma", "label": "الشهادة", "placeholder": "جاهزة أو ناقصة" },
+        { "id": "transcripts", "label": "كشوف الأعداد", "placeholder": "جاهزة أو ناقصة" },
+        { "id": "languageCertificate", "label": "شهادة اللغة", "placeholder": "جاهزة أو ناقصة" }
+      ]
+    },
+    "stats": {
+      "students": "الطلاب",
+      "inProgress": "قيد التحضير",
+      "ready": "ملفات جاهزة",
+      "admins": "المشرفون"
+    },
+    "table": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "progress": "التقدّم",
+      "status": "الحالة"
+    },
+    "errors": {
+      "SUPABASE_NOT_CONFIGURED": "قاعدة البيانات غير متصلة بعد. أضف مفاتيح Supabase للمتابعة.",
+      "SCHEMA_MISSING": "جداول قاعدة البيانات غير موجودة. شغّل مخطط Headaway في Supabase.",
+      "FORBIDDEN": "لا يمكنك فتح هذه المساحة.",
+      "AUTH_FAILED": "تعذّر فتح الحساب. يرجى المحاولة مرة أخرى.",
+      "PROFILE_FAILED": "تعذّر حفظ الملف الشخصي. يرجى المحاولة مرة أخرى.",
+      "VALIDATION": "أكمل جميع حقول الملف الشخصي.",
+      "REQUEST_FAILED": "حدث خطأ. يرجى المحاولة مرة أخرى."
+    },
+    "profileForm": {
+      "eyebrow": "ملفك الشخصي",
+      "onboardingTitle": "عرّفنا بنفسك",
+      "onboardingText": "أضف اسمك وتاريخ ميلادك وبلدك ورقم هاتفك لإكمال إعداد الحساب.",
+      "settingsTitle": "الإعدادات",
+      "settingsText": "حدّث الملف الشخصي المحفوظ في حسابك.",
+      "profileTitle": "الملف الشخصي",
+      "email": "البريد الإلكتروني",
+      "firstName": "الاسم",
+      "lastName": "اللقب",
+      "birthDate": "تاريخ الميلاد",
+      "country": "البلد",
+      "phone": "رقم الهاتف",
+      "phoneCode": "رمز البلد",
+      "save": "حفظ الملف الشخصي",
+      "saving": "جارٍ الحفظ...",
+      "saved": "تم حفظ الملف الشخصي.",
+      "errors": {
+        "VALIDATION": "أكمل جميع حقول الملف الشخصي."
+      }
+    }
   }
 }

@@ -2,15 +2,23 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LanguageSwitcher from "@/components/language/LanguageSwitcher";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import { api, dashboardPath, type AuthUser } from "@/lib/api";
 import Logo from "./Logo";
 
 const Navbar = () => {
   const { dictionary } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    api<{ user: AuthUser }>("/auth/me")
+      .then((result) => setUser(result.user))
+      .catch(() => setUser(null));
+  }, []);
 
   const links = [
     { href: "#about", label: dictionary.nav.about },
@@ -40,19 +48,30 @@ const Navbar = () => {
           <LanguageSwitcher />
           <ThemeToggle />
 
-          <Link
-            href="/login"
-            className="hidden text-sm font-semibold text-ink lg:block"
-          >
-            {dictionary.nav.login}
-          </Link>
+          {user ? (
+            <Link
+              href={dashboardPath(user.role)}
+              className="hidden whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover sm:inline-flex"
+            >
+              {dictionary.nav.dashboard}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden text-sm font-semibold text-ink lg:block"
+              >
+                {dictionary.nav.login}
+              </Link>
 
-          <Link
-            href="/register"
-            className="hidden whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover sm:inline-flex"
-          >
-            {dictionary.nav.getStarted}
-          </Link>
+              <Link
+                href="/register"
+                className="hidden whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover sm:inline-flex"
+              >
+                {dictionary.nav.getStarted}
+              </Link>
+            </>
+          )}
 
           <button
             type="button"
@@ -79,20 +98,32 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
-            <Link
-              href="/login"
-              className="rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-surface-muted"
-              onClick={() => setMenuOpen(false)}
-            >
-              {dictionary.nav.login}
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary"
-              onClick={() => setMenuOpen(false)}
-            >
-              {dictionary.nav.getStarted}
-            </Link>
+            {user ? (
+              <Link
+                href={dashboardPath(user.role)}
+                className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary"
+                onClick={() => setMenuOpen(false)}
+              >
+                {dictionary.nav.dashboard}
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-xl px-3 py-3 text-sm font-semibold text-ink hover:bg-surface-muted"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {dictionary.nav.login}
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {dictionary.nav.getStarted}
+                </Link>
+              </>
+            )}
           </div>
         </div>
       ) : null}
