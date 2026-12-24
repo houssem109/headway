@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
-const backendUrl = process.env.BACKEND_URL || "http://localhost:4000";
+function resolveBackendUrl() {
+  const configured = process.env.BACKEND_URL?.trim().replace(/\/$/, "");
+  if (configured) {
+    return configured;
+  }
+
+  if (process.env.VERCEL) {
+    return "https://headway-y0og.onrender.com";
+  }
+
+  return "http://localhost:4000";
+}
+
+const backendUrl = resolveBackendUrl();
 
 const nextConfig: NextConfig = {
   async rewrites() {
