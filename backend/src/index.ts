@@ -2,8 +2,8 @@ import "./config/env.js";
 import app from "./app.js";
 import { env, isSmtpConfigured, isSupabaseConfigured } from "./config/env.js";
 
-app.listen(env.port, () => {
-  console.log(`Headaway API running on http://localhost:${env.port}`);
+app.listen(env.port, "0.0.0.0", () => {
+  console.log(`Headaway API running on http://0.0.0.0:${env.port}`);
   if (!isSupabaseConfigured()) {
     console.log("Supabase keys are missing. Copy backend/.env.example to backend/.env.");
   }
