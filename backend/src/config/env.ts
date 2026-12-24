@@ -33,6 +33,10 @@ export const env = {
   smtpFrom: readEnv("SMTP_FROM"),
   resendApiKey: readEnv("RESEND_API_KEY"),
   resendFrom: readEnv("RESEND_FROM") || "Headaway <beth.t@resend.dev>",
+  mailRelayUrl: readEnv("MAIL_RELAY_URL"),
+  mailRelaySecret: readEnv("MAIL_RELAY_SECRET"),
+  mailWebhookUrl: readEnv("MAIL_WEBHOOK_URL"),
+  mailWebhookSecret: readEnv("MAIL_WEBHOOK_SECRET"),
   isProduction: process.env.NODE_ENV === "production",
 };
 
@@ -42,6 +46,14 @@ export function isSmtpConfigured(): boolean {
 
 export function isResendConfigured(): boolean {
   return Boolean(env.resendApiKey && env.resendFrom);
+}
+
+export function isMailRelayConfigured(): boolean {
+  return Boolean(env.mailRelayUrl && env.mailRelaySecret);
+}
+
+export function isMailWebhookConfigured(): boolean {
+  return Boolean(env.mailWebhookUrl && env.mailWebhookSecret);
 }
 
 export function isSupabaseConfigured(): boolean {

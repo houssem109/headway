@@ -1,5 +1,11 @@
 import nodemailer from "nodemailer";
-import { env, isResendConfigured, isSmtpConfigured } from "../config/env.js";
+import {
+  env,
+  isMailRelayConfigured,
+  isMailWebhookConfigured,
+  isResendConfigured,
+  isSmtpConfigured,
+} from "../config/env.js";
 
 type MailResult = {
   sent: boolean;
@@ -51,6 +57,81 @@ async function sendWithResend(to: string, code: string): Promise<MailResult> {
   }
 }
 
+async function readJson(response: Response) {
+  const text = await response.text();
+  try {
+    return JSON.parse(text) as { sent?: boolean };
+  } catch {
+    return {};
+  }
+}
+
+async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
+  return fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...headers,
+    },
+    body: JSON.stringify(body),
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+  });
+}
+
+async function sendWithWebhook(to: string, code: string): Promise<MailResult> {
+  try {
+    const payload = {
+      secret: env.mailWebhookSecret,
+      to,
+      code,
+    };
+
+    let response = await postJson(env.mailWebhookUrl, payload);
+    const location = response.headers.get("location");
+
+    if (response.status >= 300 && response.status < 400 && location) {
+      response = await fetch(location, {
+        method: "GET",
+        redirect: "follow",
+        signal: AbortSignal.timeout(15000),
+      });
+    }
+
+    const result = await readJson(response);
+    if (!response.ok || result.sent !== true) {
+      console.error("Mail webhook could not send the verification email.", response.status);
+      return { sent: false, previewUrl: "" };
+    }
+
+    return { sent: true, previewUrl: "" };
+  } catch (error) {
+    console.error("Mail webhook could not send the verification email.", error);
+    return { sent: false, previewUrl: "" };
+  }
+}
+
+async function sendWithRelay(to: string, code: string): Promise<MailResult> {
+  try {
+    const response = await postJson(
+      env.mailRelayUrl,
+      { to, code },
+      { Authorization: `Bearer ${env.mailRelaySecret}` },
+    );
+    const result = await readJson(response);
+
+    if (!response.ok || result.sent !== true) {
+      console.error("Mail relay could not send the verification email.", response.status);
+      return { sent: false, previewUrl: "" };
+    }
+
+    return { sent: true, previewUrl: "" };
+  } catch (error) {
+    console.error("Mail relay could not send the verification email.", error);
+    return { sent: false, previewUrl: "" };
+  }
+}
+
 async function sendWithSmtp(to: string, code: string): Promise<MailResult> {
   try {
     const transport = nodemailer.createTransport({
@@ -81,17 +162,34 @@ async function sendWithSmtp(to: string, code: string): Promise<MailResult> {
 }
 
 export async function sendConfirmationEmail(to: string, code: string): Promise<MailResult> {
+  if (isMailWebhookConfigured()) {
+    const webhook = await sendWithWebhook(to, code);
+    if (webhook.sent) {
+      return webhook;
+    }
+  }
+
+  if (isMailRelayConfigured()) {
+    const relay = await sendWithRelay(to, code);
+    if (relay.sent) {
+      return relay;
+    }
+  }
+
   if (isResendConfigured()) {
-    return sendWithResend(to, code);
+    const resend = await sendWithResend(to, code);
+    if (resend.sent) {
+      return resend;
+    }
   }
 
   if (!isSmtpConfigured()) {
-    console.error("No email provider is configured. Add Resend or Gmail SMTP settings.");
+    console.error("No email provider is configured. Add a mail webhook, relay, Resend, or Gmail SMTP settings.");
     return { sent: false, previewUrl: "" };
   }
 
   if (process.env.RENDER) {
-    console.error("Gmail SMTP is blocked on Render free web services. Set RESEND_API_KEY.");
+    console.error("Gmail SMTP is blocked on Render free web services. Set MAIL_WEBHOOK_URL or MAIL_RELAY_URL.");
     return { sent: false, previewUrl: "" };
   }
 

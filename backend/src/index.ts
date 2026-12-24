@@ -1,15 +1,32 @@
 import "./config/env.js";
 import app from "./app.js";
-import { env, isResendConfigured, isSmtpConfigured, isSupabaseConfigured } from "./config/env.js";
+import {
+  env,
+  isMailRelayConfigured,
+  isMailWebhookConfigured,
+  isResendConfigured,
+  isSmtpConfigured,
+  isSupabaseConfigured,
+} from "./config/env.js";
 
 app.listen(env.port, "0.0.0.0", () => {
   console.log(`Headaway API running on http://0.0.0.0:${env.port}`);
   if (!isSupabaseConfigured()) {
     console.log("Supabase keys are missing. Copy backend/.env.example to backend/.env.");
   }
-  if (!isResendConfigured() && !isSmtpConfigured()) {
-    console.log("Email is not configured. Add RESEND_API_KEY or Gmail SMTP settings.");
-  } else if (process.env.RENDER && !isResendConfigured()) {
-    console.log("Render free web services block Gmail SMTP. Set RESEND_API_KEY to send verification emails.");
+  if (
+    !isMailWebhookConfigured() &&
+    !isMailRelayConfigured() &&
+    !isResendConfigured() &&
+    !isSmtpConfigured()
+  ) {
+    console.log("Email is not configured. Add MAIL_WEBHOOK_URL, MAIL_RELAY_URL, RESEND_API_KEY, or Gmail SMTP settings.");
+  } else if (
+    process.env.RENDER &&
+    !isMailWebhookConfigured() &&
+    !isMailRelayConfigured() &&
+    !isResendConfigured()
+  ) {
+    console.log("Render free web services block Gmail SMTP. Set MAIL_WEBHOOK_URL or MAIL_RELAY_URL.");
   }
 });
