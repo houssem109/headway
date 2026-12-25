@@ -1,4 +1,5 @@
 import "./config/env.js";
+import { startAnabinScheduler } from "./anabin/scheduler.js";
 import app from "./app.js";
 import {
   env,
@@ -11,6 +12,7 @@ import {
 
 app.listen(env.port, "0.0.0.0", () => {
   console.log(`Headaway API running on http://0.0.0.0:${env.port}`);
+  void startAnabinScheduler();
   if (!isSupabaseConfigured()) {
     console.log("Supabase keys are missing. Copy backend/.env.example to backend/.env.");
   }

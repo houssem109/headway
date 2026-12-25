@@ -130,7 +130,14 @@ create table if not exists public.form_catalog (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.anabin_catalog (
+  id text primary key,
+  catalog jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
 alter table public.form_catalog enable row level security;
+alter table public.anabin_catalog enable row level security;
 
 create table if not exists public.student_files (
   id uuid primary key default gen_random_uuid(),

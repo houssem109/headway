@@ -112,12 +112,30 @@
     "title": "Our Partners & Sponsors",
     "description": "Building connections that help students access useful educational opportunities and support.",
     "items": [
-      { "id": 1, "name": "Partner One" },
-      { "id": 2, "name": "Partner Two" },
-      { "id": 3, "name": "Partner Three" },
-      { "id": 4, "name": "Partner Four" },
-      { "id": 5, "name": "Partner Five" },
-      { "id": 6, "name": "Partner Six" }
+      {
+        "id": 1,
+        "name": "Partner One"
+      },
+      {
+        "id": 2,
+        "name": "Partner Two"
+      },
+      {
+        "id": 3,
+        "name": "Partner Three"
+      },
+      {
+        "id": 4,
+        "name": "Partner Four"
+      },
+      {
+        "id": 5,
+        "name": "Partner Five"
+      },
+      {
+        "id": 6,
+        "name": "Partner Six"
+      }
     ]
   },
   "cta": {
@@ -223,7 +241,9 @@
       "studies": "Study project",
       "university": "Choose my university",
       "finance": "Funding",
-      "documents": "My documents"
+      "documents": "My documents",
+      "anabin": "Anabin fiches",
+      "anabinSync": "Anabin sync"
     },
     "sectionTitles": {
       "profile": "Personal information",
@@ -235,36 +255,116 @@
     },
     "fields": {
       "profile": [
-        { "id": "firstName", "label": "First name", "placeholder": "Ex: BEN ALI" },
-        { "id": "lastName", "label": "Last name", "placeholder": "Ex: Nour" },
-        { "id": "birthDate", "label": "Date of birth", "placeholder": "YYYY-MM-DD" },
-        { "id": "birthPlace", "label": "Place of birth", "placeholder": "City" },
-        { "id": "phone", "label": "Phone", "placeholder": "+216" },
-        { "id": "city", "label": "City", "placeholder": "Tunis" }
+        {
+          "id": "firstName",
+          "label": "First name",
+          "placeholder": "Ex: BEN ALI"
+        },
+        {
+          "id": "lastName",
+          "label": "Last name",
+          "placeholder": "Ex: Nour"
+        },
+        {
+          "id": "birthDate",
+          "label": "Date of birth",
+          "placeholder": "YYYY-MM-DD"
+        },
+        {
+          "id": "birthPlace",
+          "label": "Place of birth",
+          "placeholder": "City"
+        },
+        {
+          "id": "phone",
+          "label": "Phone",
+          "placeholder": "+216"
+        },
+        {
+          "id": "city",
+          "label": "City",
+          "placeholder": "Tunis"
+        }
       ],
       "passport": [
-        { "id": "passportNumber", "label": "Passport number", "placeholder": "Passport number" },
-        { "id": "expiryDate", "label": "Expiry date", "placeholder": "YYYY-MM-DD" },
-        { "id": "nationality", "label": "Nationality", "placeholder": "Tunisian" }
+        {
+          "id": "passportNumber",
+          "label": "Passport number",
+          "placeholder": "Passport number"
+        },
+        {
+          "id": "expiryDate",
+          "label": "Expiry date",
+          "placeholder": "YYYY-MM-DD"
+        },
+        {
+          "id": "nationality",
+          "label": "Nationality",
+          "placeholder": "Tunisian"
+        }
       ],
       "studies": [
-        { "id": "currentLevel", "label": "Current level", "placeholder": "Bachelor, Master..." },
-        { "id": "field", "label": "Field of study", "placeholder": "Computer science" },
-        { "id": "intake", "label": "Target intake", "placeholder": "Winter 2027" }
+        {
+          "id": "currentLevel",
+          "label": "Current level",
+          "placeholder": "Bachelor, Master..."
+        },
+        {
+          "id": "field",
+          "label": "Field of study",
+          "placeholder": "Computer science"
+        },
+        {
+          "id": "intake",
+          "label": "Target intake",
+          "placeholder": "Winter 2027"
+        }
       ],
       "university": [
-        { "id": "preferredCity", "label": "Preferred city", "placeholder": "Munich" },
-        { "id": "preferredUniversity", "label": "Preferred university", "placeholder": "University name" },
-        { "id": "program", "label": "Program", "placeholder": "Program name" }
+        {
+          "id": "preferredCity",
+          "label": "Preferred city",
+          "placeholder": "Munich"
+        },
+        {
+          "id": "preferredUniversity",
+          "label": "Preferred university",
+          "placeholder": "University name"
+        },
+        {
+          "id": "program",
+          "label": "Program",
+          "placeholder": "Program name"
+        }
       ],
       "finance": [
-        { "id": "fundingSource", "label": "Funding source", "placeholder": "Family, scholarship..." },
-        { "id": "blockedAccount", "label": "Blocked account", "placeholder": "Yes or no" }
+        {
+          "id": "fundingSource",
+          "label": "Funding source",
+          "placeholder": "Family, scholarship..."
+        },
+        {
+          "id": "blockedAccount",
+          "label": "Blocked account",
+          "placeholder": "Yes or no"
+        }
       ],
       "documents": [
-        { "id": "diploma", "label": "Diploma", "placeholder": "Ready or missing" },
-        { "id": "transcripts", "label": "Transcripts", "placeholder": "Ready or missing" },
-        { "id": "languageCertificate", "label": "Language certificate", "placeholder": "Ready or missing" }
+        {
+          "id": "diploma",
+          "label": "Diploma",
+          "placeholder": "Ready or missing"
+        },
+        {
+          "id": "transcripts",
+          "label": "Transcripts",
+          "placeholder": "Ready or missing"
+        },
+        {
+          "id": "languageCertificate",
+          "label": "Language certificate",
+          "placeholder": "Ready or missing"
+        }
       ]
     },
     "stats": {
@@ -375,6 +475,95 @@
       "errors": {
         "VALIDATION": "Complete every profile field."
       }
+    }
+  },
+  "anabin": {
+    "eyebrow": "Tunisia → Germany",
+    "title": "Anabin recognition and fiche finder",
+    "subtitle": "Find a Tunisian degree, university, or bac section, then print the live fiche from anabin.kmk.org.",
+    "openAnabin": "Open anabin.kmk.org",
+    "disclaimer": "Headaway prints these PDFs live from Anabin so you can prepare your own file. They are for personal, non-commercial use. They do not replace an official ZAB attestation. Always check the title and conditions on the fiche.",
+    "officialSearchCopied": "Anabin cannot take a search from the link. Tunisia is already selected. Paste “{term}” into Ihre Suche to show this fiche.",
+    "officialSearchHint": "On Anabin, paste this official title into Ihre Suche:",
+    "tabs": {
+      "degrees": "Degrees",
+      "institutions": "Universities",
+      "bac": "High school access"
+    },
+    "pathTitle": "My path",
+    "reset": "Reset",
+    "goal": "I want to prepare",
+    "allGoals": "All projects",
+    "goals": {
+      "bachelor": "Bachelor with the bac",
+      "master": "Master after the licence",
+      "doctorate": "Doctorate after the master"
+    },
+    "level": "Degree obtained",
+    "allLevels": "All degrees",
+    "search": "Search",
+    "searchPlaceholder": "Ex. informatique, génie civil…",
+    "specialty": "Specialty",
+    "allSpecialties": "All specialties",
+    "institution": "Institution",
+    "noSchool": "No institution matches these filters.",
+    "sector": "Sector",
+    "allSectors": "All",
+    "sectors": {
+      "public": "Public",
+      "private": "Private",
+      "military": "Military"
+    },
+    "city": "City",
+    "allCities": "All",
+    "bacSection": "Bac section",
+    "allBac": "All sections",
+    "results": "results",
+    "lastSynced": "Last synced",
+    "notSynced": "Not synced yet",
+    "degreeHelp": "University filters use only the institutions listed on each Anabin fiche.",
+    "institutionHelp": "H+ means the institution is recognised. H+/- means extra conditions apply. H- means it is not recognised.",
+    "bacHelp": "Check the subjects and access conditions on the official fiche. The Sport section is not listed.",
+    "notFoundTitle": "Not found in Anabin",
+    "notFoundText": "This diploma or institution was not found in Anabin right now. A missing record does not automatically mean a refusal. Try another French or German title, check the parent university, or apply for an individual ZAB Statement of Comparability.",
+    "checkLive": "Check live on anabin.kmk.org",
+    "germanReference": "German reference",
+    "linkedInstitutions": "linked institutions",
+    "noLinkedInstitution": "No institution is listed on this fiche.",
+    "viewDegrees": "View linked degrees",
+    "parentFallback": "This school has no directly linked degree fiche. You can still print its own university PDF and check degrees under the parent university.",
+    "viewParentDegrees": "View degrees under",
+    "viewParentUniversity": "Open parent university",
+    "noLinkedDegrees": "No degree fiche is linked directly. Check the parent university as well.",
+    "statusUnknown": "Status to verify",
+    "accessCheck": "Access to verify",
+    "bacPrefix": "Bac",
+    "downloadPdf": "Download PDF",
+    "viewPdf": "View PDF",
+    "printing": "Printing on Anabin…",
+    "openOfficial": "Open on anabin.kmk.org",
+    "showMore": "Show more",
+    "footer": "Personal, non-commercial use. Source of the fiches:",
+    "impressum": "Reuse conditions",
+    "loading": "Loading Anabin fiches…",
+    "equivalence": {
+      "corresponds": "Indicative correspondence",
+      "conditional": "Comparable under conditions",
+      "unknown": "Evaluation not stated"
+    },
+    "adminEyebrow": "Headaway administration",
+    "adminTitle": "Anabin Tunisia sync",
+    "adminText": "Refresh the cached Tunisia degrees, universities, and bac fiches from anabin.kmk.org.",
+    "statusLabel": "Sync status",
+    "syncNow": "Sync now",
+    "syncing": "Syncing…",
+    "errors": {
+      "REQUEST_FAILED": "Something went wrong. Try again.",
+      "ANABIN_UNAVAILABLE": "The Anabin catalog is not ready yet.",
+      "ANABIN_PDF_FAILED": "The Anabin fiche could not be printed. Open the official record and try again.",
+      "ANABIN_RATE_LIMIT": "Too many PDF requests. Wait a minute and try again.",
+      "UNAUTHORIZED": "Please sign in.",
+      "FORBIDDEN": "You cannot open this area."
     }
   }
 }

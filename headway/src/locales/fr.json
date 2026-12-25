@@ -112,12 +112,30 @@
     "title": "Nos partenaires et sponsors",
     "description": "Nous créons des liens qui aident les étudiants à accéder à des opportunités éducatives et à un soutien utile.",
     "items": [
-      { "id": 1, "name": "Partenaire Un" },
-      { "id": 2, "name": "Partenaire Deux" },
-      { "id": 3, "name": "Partenaire Trois" },
-      { "id": 4, "name": "Partenaire Quatre" },
-      { "id": 5, "name": "Partenaire Cinq" },
-      { "id": 6, "name": "Partenaire Six" }
+      {
+        "id": 1,
+        "name": "Partenaire Un"
+      },
+      {
+        "id": 2,
+        "name": "Partenaire Deux"
+      },
+      {
+        "id": 3,
+        "name": "Partenaire Trois"
+      },
+      {
+        "id": 4,
+        "name": "Partenaire Quatre"
+      },
+      {
+        "id": 5,
+        "name": "Partenaire Cinq"
+      },
+      {
+        "id": 6,
+        "name": "Partenaire Six"
+      }
     ]
   },
   "cta": {
@@ -223,7 +241,9 @@
       "studies": "Projet d'études",
       "university": "Choisir mon université",
       "finance": "Financement",
-      "documents": "Mes documents"
+      "documents": "Mes documents",
+      "anabin": "Fiches anabin",
+      "anabinSync": "Sync anabin"
     },
     "sectionTitles": {
       "profile": "Informations personnelles",
@@ -235,36 +255,116 @@
     },
     "fields": {
       "profile": [
-        { "id": "firstName", "label": "Nom de famille", "placeholder": "Ex : BEN ALI" },
-        { "id": "lastName", "label": "Prénom(s)", "placeholder": "Ex : Nour" },
-        { "id": "birthDate", "label": "Date de naissance", "placeholder": "AAAA-MM-JJ" },
-        { "id": "birthPlace", "label": "Lieu de naissance", "placeholder": "Ville" },
-        { "id": "phone", "label": "Téléphone", "placeholder": "+216" },
-        { "id": "city", "label": "Ville", "placeholder": "Tunis" }
+        {
+          "id": "firstName",
+          "label": "Nom de famille",
+          "placeholder": "Ex : BEN ALI"
+        },
+        {
+          "id": "lastName",
+          "label": "Prénom(s)",
+          "placeholder": "Ex : Nour"
+        },
+        {
+          "id": "birthDate",
+          "label": "Date de naissance",
+          "placeholder": "AAAA-MM-JJ"
+        },
+        {
+          "id": "birthPlace",
+          "label": "Lieu de naissance",
+          "placeholder": "Ville"
+        },
+        {
+          "id": "phone",
+          "label": "Téléphone",
+          "placeholder": "+216"
+        },
+        {
+          "id": "city",
+          "label": "Ville",
+          "placeholder": "Tunis"
+        }
       ],
       "passport": [
-        { "id": "passportNumber", "label": "Numéro de passeport", "placeholder": "Numéro de passeport" },
-        { "id": "expiryDate", "label": "Date d'expiration", "placeholder": "AAAA-MM-JJ" },
-        { "id": "nationality", "label": "Nationalité", "placeholder": "Tunisienne" }
+        {
+          "id": "passportNumber",
+          "label": "Numéro de passeport",
+          "placeholder": "Numéro de passeport"
+        },
+        {
+          "id": "expiryDate",
+          "label": "Date d'expiration",
+          "placeholder": "AAAA-MM-JJ"
+        },
+        {
+          "id": "nationality",
+          "label": "Nationalité",
+          "placeholder": "Tunisienne"
+        }
       ],
       "studies": [
-        { "id": "currentLevel", "label": "Niveau actuel", "placeholder": "Licence, Master..." },
-        { "id": "field", "label": "Domaine d'études", "placeholder": "Informatique" },
-        { "id": "intake", "label": "Rentrée visée", "placeholder": "Hiver 2027" }
+        {
+          "id": "currentLevel",
+          "label": "Niveau actuel",
+          "placeholder": "Licence, Master..."
+        },
+        {
+          "id": "field",
+          "label": "Domaine d'études",
+          "placeholder": "Informatique"
+        },
+        {
+          "id": "intake",
+          "label": "Rentrée visée",
+          "placeholder": "Hiver 2027"
+        }
       ],
       "university": [
-        { "id": "preferredCity", "label": "Ville préférée", "placeholder": "Munich" },
-        { "id": "preferredUniversity", "label": "Université préférée", "placeholder": "Nom de l'université" },
-        { "id": "program", "label": "Programme", "placeholder": "Nom du programme" }
+        {
+          "id": "preferredCity",
+          "label": "Ville préférée",
+          "placeholder": "Munich"
+        },
+        {
+          "id": "preferredUniversity",
+          "label": "Université préférée",
+          "placeholder": "Nom de l'université"
+        },
+        {
+          "id": "program",
+          "label": "Programme",
+          "placeholder": "Nom du programme"
+        }
       ],
       "finance": [
-        { "id": "fundingSource", "label": "Source de financement", "placeholder": "Famille, bourse..." },
-        { "id": "blockedAccount", "label": "Compte bloqué", "placeholder": "Oui ou non" }
+        {
+          "id": "fundingSource",
+          "label": "Source de financement",
+          "placeholder": "Famille, bourse..."
+        },
+        {
+          "id": "blockedAccount",
+          "label": "Compte bloqué",
+          "placeholder": "Oui ou non"
+        }
       ],
       "documents": [
-        { "id": "diploma", "label": "Diplôme", "placeholder": "Prêt ou manquant" },
-        { "id": "transcripts", "label": "Relevés de notes", "placeholder": "Prêt ou manquant" },
-        { "id": "languageCertificate", "label": "Certificat de langue", "placeholder": "Prêt ou manquant" }
+        {
+          "id": "diploma",
+          "label": "Diplôme",
+          "placeholder": "Prêt ou manquant"
+        },
+        {
+          "id": "transcripts",
+          "label": "Relevés de notes",
+          "placeholder": "Prêt ou manquant"
+        },
+        {
+          "id": "languageCertificate",
+          "label": "Certificat de langue",
+          "placeholder": "Prêt ou manquant"
+        }
       ]
     },
     "stats": {
@@ -375,6 +475,95 @@
       "errors": {
         "VALIDATION": "Complétez tous les champs du profil."
       }
+    }
+  },
+  "anabin": {
+    "eyebrow": "Tunisie → Allemagne",
+    "title": "Reconnaissance anabin et fiches",
+    "subtitle": "Trouvez un diplôme, une université ou une section de bac tunisien, puis imprimez la fiche en direct depuis anabin.kmk.org.",
+    "openAnabin": "Ouvrir anabin.kmk.org",
+    "disclaimer": "Headaway imprime ces PDF en direct depuis anabin pour vous aider à préparer votre dossier. Ils sont réservés à un usage personnel et non commercial. Ils ne remplacent pas une attestation ZAB. Vérifiez toujours le titre et les conditions sur la fiche.",
+    "officialSearchCopied": "anabin ne peut pas recevoir une recherche depuis le lien. La Tunisie est déjà sélectionnée. Collez « {term} » dans Ihre Suche pour afficher cette fiche.",
+    "officialSearchHint": "Sur anabin, collez cet intitulé officiel dans Ihre Suche :",
+    "tabs": {
+      "degrees": "Diplômes",
+      "institutions": "Établissements",
+      "bac": "Bac & accès"
+    },
+    "pathTitle": "Mon parcours",
+    "reset": "Réinitialiser",
+    "goal": "Je souhaite préparer",
+    "allGoals": "Tous les projets",
+    "goals": {
+      "bachelor": "Bachelor avec le bac",
+      "master": "Master après la licence",
+      "doctorate": "Doctorat après le master"
+    },
+    "level": "Diplôme obtenu",
+    "allLevels": "Tous les diplômes",
+    "search": "Rechercher",
+    "searchPlaceholder": "Ex. informatique, génie civil…",
+    "specialty": "Spécialité",
+    "allSpecialties": "Toutes les spécialités",
+    "institution": "Établissement",
+    "noSchool": "Aucun établissement ne correspond à ces filtres.",
+    "sector": "Secteur",
+    "allSectors": "Tous",
+    "sectors": {
+      "public": "Public",
+      "private": "Privé",
+      "military": "Militaire"
+    },
+    "city": "Ville",
+    "allCities": "Toutes",
+    "bacSection": "Section du bac",
+    "allBac": "Toutes les sections",
+    "results": "résultats",
+    "lastSynced": "Dernière synchronisation",
+    "notSynced": "Pas encore synchronisé",
+    "degreeHelp": "Les filtres par établissement utilisent uniquement les liens indiqués sur chaque fiche anabin.",
+    "institutionHelp": "H+ indique un établissement reconnu. H+/- signale des conditions à vérifier. H- indique un établissement non reconnu.",
+    "bacHelp": "Vérifiez les disciplines et les conditions d’accès sur la fiche officielle. La section Sport n’est pas citée.",
+    "notFoundTitle": "Introuvable dans anabin",
+    "notFoundText": "Ce diplôme ou cet établissement n’a pas été trouvé dans anabin pour le moment. Une fiche absente ne signifie pas un refus. Essayez un autre intitulé français ou allemand, vérifiez l’université de rattachement, ou demandez une attestation individuelle ZAB (Zeugnisbewertung).",
+    "checkLive": "Vérifier sur anabin.kmk.org",
+    "germanReference": "Référence allemande",
+    "linkedInstitutions": "établissements associés",
+    "noLinkedInstitution": "Aucun établissement n’est indiqué sur cette fiche.",
+    "viewDegrees": "Voir les diplômes associés",
+    "parentFallback": "Cette école n’a aucune fiche de diplôme directement liée. Vous pouvez quand même imprimer son PDF et consulter les diplômes de l’université de rattachement.",
+    "viewParentDegrees": "Voir les diplômes de",
+    "viewParentUniversity": "Ouvrir l’université de rattachement",
+    "noLinkedDegrees": "Aucune fiche de diplôme directement liée. Vérifiez aussi l’université de rattachement.",
+    "statusUnknown": "Statut à vérifier",
+    "accessCheck": "Accès à vérifier",
+    "bacPrefix": "Bac",
+    "downloadPdf": "Télécharger le PDF",
+    "viewPdf": "Voir le PDF",
+    "printing": "Impression sur anabin…",
+    "openOfficial": "Ouvrir sur anabin.kmk.org",
+    "showMore": "Voir plus",
+    "footer": "Usage personnel et non commercial. Source des fiches :",
+    "impressum": "Conditions de réutilisation",
+    "loading": "Chargement des fiches anabin…",
+    "equivalence": {
+      "corresponds": "Correspondance indicative",
+      "conditional": "Comparable sous conditions",
+      "unknown": "Évaluation non indiquée"
+    },
+    "adminEyebrow": "Administration Headaway",
+    "adminTitle": "Synchronisation anabin Tunisie",
+    "adminText": "Actualisez le cache des diplômes, établissements et fiches de bac tunisiens depuis anabin.kmk.org.",
+    "statusLabel": "Statut de synchronisation",
+    "syncNow": "Synchroniser maintenant",
+    "syncing": "Synchronisation…",
+    "errors": {
+      "REQUEST_FAILED": "Une erreur est survenue. Réessayez.",
+      "ANABIN_UNAVAILABLE": "Le catalogue anabin n’est pas encore prêt.",
+      "ANABIN_PDF_FAILED": "La fiche anabin n’a pas pu être imprimée. Ouvrez la fiche officielle et réessayez.",
+      "ANABIN_RATE_LIMIT": "Trop de demandes de PDF. Attendez une minute et réessayez.",
+      "UNAUTHORIZED": "Veuillez vous connecter.",
+      "FORBIDDEN": "Vous ne pouvez pas ouvrir cet espace."
     }
   }
 }

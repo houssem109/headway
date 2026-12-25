@@ -37,6 +37,7 @@ export const env = {
   mailRelaySecret: readEnv("MAIL_RELAY_SECRET"),
   mailWebhookUrl: readEnv("MAIL_WEBHOOK_URL"),
   mailWebhookSecret: readEnv("MAIL_WEBHOOK_SECRET"),
+  anabinSyncCron: readEnv("ANABIN_SYNC_CRON") || "0 4 * * *",
   isProduction: process.env.NODE_ENV === "production",
 };
 

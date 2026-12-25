@@ -112,12 +112,30 @@
     "title": "شركاؤنا ورعاتنا",
     "description": "نبني علاقات تساعد الطلاب على الوصول إلى فرص تعليمية ودعم مفيد.",
     "items": [
-      { "id": 1, "name": "الشريك الأول" },
-      { "id": 2, "name": "الشريك الثاني" },
-      { "id": 3, "name": "الشريك الثالث" },
-      { "id": 4, "name": "الشريك الرابع" },
-      { "id": 5, "name": "الشريك الخامس" },
-      { "id": 6, "name": "الشريك السادس" }
+      {
+        "id": 1,
+        "name": "الشريك الأول"
+      },
+      {
+        "id": 2,
+        "name": "الشريك الثاني"
+      },
+      {
+        "id": 3,
+        "name": "الشريك الثالث"
+      },
+      {
+        "id": 4,
+        "name": "الشريك الرابع"
+      },
+      {
+        "id": 5,
+        "name": "الشريك الخامس"
+      },
+      {
+        "id": 6,
+        "name": "الشريك السادس"
+      }
     ]
   },
   "cta": {
@@ -223,7 +241,9 @@
       "studies": "المشروع الدراسي",
       "university": "اختيار جامعتي",
       "finance": "التمويل",
-      "documents": "وثائقي"
+      "documents": "وثائقي",
+      "anabin": "بطاقات أنابين",
+      "anabinSync": "مزامنة أنابين"
     },
     "sectionTitles": {
       "profile": "المعلومات الشخصية",
@@ -235,36 +255,116 @@
     },
     "fields": {
       "profile": [
-        { "id": "firstName", "label": "اللقب", "placeholder": "مثال: بن علي" },
-        { "id": "lastName", "label": "الاسم", "placeholder": "مثال: نور" },
-        { "id": "birthDate", "label": "تاريخ الولادة", "placeholder": "سنة-شهر-يوم" },
-        { "id": "birthPlace", "label": "مكان الولادة", "placeholder": "المدينة" },
-        { "id": "phone", "label": "الهاتف", "placeholder": "+216" },
-        { "id": "city", "label": "المدينة", "placeholder": "تونس" }
+        {
+          "id": "firstName",
+          "label": "اللقب",
+          "placeholder": "مثال: بن علي"
+        },
+        {
+          "id": "lastName",
+          "label": "الاسم",
+          "placeholder": "مثال: نور"
+        },
+        {
+          "id": "birthDate",
+          "label": "تاريخ الولادة",
+          "placeholder": "سنة-شهر-يوم"
+        },
+        {
+          "id": "birthPlace",
+          "label": "مكان الولادة",
+          "placeholder": "المدينة"
+        },
+        {
+          "id": "phone",
+          "label": "الهاتف",
+          "placeholder": "+216"
+        },
+        {
+          "id": "city",
+          "label": "المدينة",
+          "placeholder": "تونس"
+        }
       ],
       "passport": [
-        { "id": "passportNumber", "label": "رقم جواز السفر", "placeholder": "رقم جواز السفر" },
-        { "id": "expiryDate", "label": "تاريخ الانتهاء", "placeholder": "سنة-شهر-يوم" },
-        { "id": "nationality", "label": "الجنسية", "placeholder": "تونسية" }
+        {
+          "id": "passportNumber",
+          "label": "رقم جواز السفر",
+          "placeholder": "رقم جواز السفر"
+        },
+        {
+          "id": "expiryDate",
+          "label": "تاريخ الانتهاء",
+          "placeholder": "سنة-شهر-يوم"
+        },
+        {
+          "id": "nationality",
+          "label": "الجنسية",
+          "placeholder": "تونسية"
+        }
       ],
       "studies": [
-        { "id": "currentLevel", "label": "المستوى الحالي", "placeholder": "إجازة، ماجستير..." },
-        { "id": "field", "label": "مجال الدراسة", "placeholder": "إعلامية" },
-        { "id": "intake", "label": "الدخول المستهدف", "placeholder": "شتاء 2027" }
+        {
+          "id": "currentLevel",
+          "label": "المستوى الحالي",
+          "placeholder": "إجازة، ماجستير..."
+        },
+        {
+          "id": "field",
+          "label": "مجال الدراسة",
+          "placeholder": "إعلامية"
+        },
+        {
+          "id": "intake",
+          "label": "الدخول المستهدف",
+          "placeholder": "شتاء 2027"
+        }
       ],
       "university": [
-        { "id": "preferredCity", "label": "المدينة المفضلة", "placeholder": "ميونخ" },
-        { "id": "preferredUniversity", "label": "الجامعة المفضلة", "placeholder": "اسم الجامعة" },
-        { "id": "program", "label": "البرنامج", "placeholder": "اسم البرنامج" }
+        {
+          "id": "preferredCity",
+          "label": "المدينة المفضلة",
+          "placeholder": "ميونخ"
+        },
+        {
+          "id": "preferredUniversity",
+          "label": "الجامعة المفضلة",
+          "placeholder": "اسم الجامعة"
+        },
+        {
+          "id": "program",
+          "label": "البرنامج",
+          "placeholder": "اسم البرنامج"
+        }
       ],
       "finance": [
-        { "id": "fundingSource", "label": "مصدر التمويل", "placeholder": "عائلة، منحة..." },
-        { "id": "blockedAccount", "label": "الحساب المجمد", "placeholder": "نعم أو لا" }
+        {
+          "id": "fundingSource",
+          "label": "مصدر التمويل",
+          "placeholder": "عائلة، منحة..."
+        },
+        {
+          "id": "blockedAccount",
+          "label": "الحساب المجمد",
+          "placeholder": "نعم أو لا"
+        }
       ],
       "documents": [
-        { "id": "diploma", "label": "الشهادة", "placeholder": "جاهزة أو ناقصة" },
-        { "id": "transcripts", "label": "كشوف الأعداد", "placeholder": "جاهزة أو ناقصة" },
-        { "id": "languageCertificate", "label": "شهادة اللغة", "placeholder": "جاهزة أو ناقصة" }
+        {
+          "id": "diploma",
+          "label": "الشهادة",
+          "placeholder": "جاهزة أو ناقصة"
+        },
+        {
+          "id": "transcripts",
+          "label": "كشوف الأعداد",
+          "placeholder": "جاهزة أو ناقصة"
+        },
+        {
+          "id": "languageCertificate",
+          "label": "شهادة اللغة",
+          "placeholder": "جاهزة أو ناقصة"
+        }
       ]
     },
     "stats": {
@@ -375,6 +475,95 @@
       "errors": {
         "VALIDATION": "أكمل جميع حقول الملف الشخصي."
       }
+    }
+  },
+  "anabin": {
+    "eyebrow": "تونس ← ألمانيا",
+    "title": "البحث في أنابين والاعتراف بالشهادات",
+    "subtitle": "ابحث عن شهادة أو جامعة أو شعبة بكالوريا تونسية، ثم اطبع البطاقة مباشرة من anabin.kmk.org.",
+    "openAnabin": "فتح anabin.kmk.org",
+    "disclaimer": "يطبع Headaway ملفات PDF مباشرة من أنابين لمساعدتك على إعداد ملفك. الاستخدام شخصي وغير تجاري. وهي لا تعوّض شهادة ZAB الرسمية. تحقق دائماً من العنوان والشروط على البطاقة.",
+    "officialSearchCopied": "لا يمكن لأنابين استقبال البحث من الرابط. تونس محددة مسبقاً. الصق «{term}» في Ihre Suche لعرض هذه البطاقة.",
+    "officialSearchHint": "على أنابين، الصق هذا العنوان الرسمي في Ihre Suche:",
+    "tabs": {
+      "degrees": "الشهادات",
+      "institutions": "المؤسسات",
+      "bac": "البكالوريا والقبول"
+    },
+    "pathTitle": "مساري",
+    "reset": "إعادة الضبط",
+    "goal": "أرغب في التحضير لـ",
+    "allGoals": "كل المشاريع",
+    "goals": {
+      "bachelor": "الإجازة مع البكالوريا",
+      "master": "الماجستير بعد الإجازة",
+      "doctorate": "الدكتوراه بعد الماجستير"
+    },
+    "level": "الشهادة المحصل عليها",
+    "allLevels": "كل الشهادات",
+    "search": "بحث",
+    "searchPlaceholder": "مثال: إعلامية، هندسة مدنية…",
+    "specialty": "الاختصاص",
+    "allSpecialties": "كل الاختصاصات",
+    "institution": "المؤسسة",
+    "noSchool": "لا توجد مؤسسة مطابقة لهذه الفلاتر.",
+    "sector": "القطاع",
+    "allSectors": "الكل",
+    "sectors": {
+      "public": "عمومي",
+      "private": "خاص",
+      "military": "عسكري"
+    },
+    "city": "المدينة",
+    "allCities": "الكل",
+    "bacSection": "شعبة البكالوريا",
+    "allBac": "كل الشعب",
+    "results": "نتائج",
+    "lastSynced": "آخر مزامنة",
+    "notSynced": "لم تتم المزامنة بعد",
+    "degreeHelp": "تعتمد فلاتر المؤسسات فقط على الروابط المذكورة في كل بطاقة أنابين.",
+    "institutionHelp": "H+ تعني أن المؤسسة معترف بها. H+/- تعني وجود شروط إضافية. H- تعني أنها غير معترف بها.",
+    "bacHelp": "تحقق من المواد وشروط القبول على البطاقة الرسمية. شعبة الرياضة غير مذكورة.",
+    "notFoundTitle": "غير موجود في أنابين",
+    "notFoundText": "لم يتم العثور على هذه الشهادة أو المؤسسة في أنابين حالياً. غياب البطاقة لا يعني الرفض تلقائياً. جرّب عنواناً فرنسياً أو ألمانياً آخر، أو تحقق من الجامعة الأم، أو اطلب تقييماً فردياً من ZAB.",
+    "checkLive": "التحقق مباشرة على anabin.kmk.org",
+    "germanReference": "المرجع الألماني",
+    "linkedInstitutions": "مؤسسات مرتبطة",
+    "noLinkedInstitution": "لا توجد مؤسسة مذكورة في هذه البطاقة.",
+    "viewDegrees": "عرض الشهادات المرتبطة",
+    "parentFallback": "لا توجد بطاقة شهادة مرتبطة مباشرة بهذه المدرسة. يمكنك مع ذلك طباعة بطاقة المؤسسة وعرض شهادات الجامعة الأم.",
+    "viewParentDegrees": "عرض شهادات",
+    "viewParentUniversity": "فتح الجامعة الأم",
+    "noLinkedDegrees": "لا توجد بطاقة شهادة مرتبطة مباشرة. تحقق أيضاً من الجامعة الأم.",
+    "statusUnknown": "الوضع يحتاج إلى تحقق",
+    "accessCheck": "القبول يحتاج إلى تحقق",
+    "bacPrefix": "بكالوريا",
+    "downloadPdf": "تنزيل PDF",
+    "viewPdf": "عرض PDF",
+    "printing": "جارٍ الطباعة من أنابين…",
+    "openOfficial": "فتح على anabin.kmk.org",
+    "showMore": "عرض المزيد",
+    "footer": "استخدام شخصي وغير تجاري. مصدر البطاقات:",
+    "impressum": "شروط إعادة الاستخدام",
+    "loading": "جارٍ تحميل بطاقات أنابين…",
+    "equivalence": {
+      "corresponds": "تطابق إرشادي",
+      "conditional": "قابل للمقارنة بشروط",
+      "unknown": "التقييم غير مذكور"
+    },
+    "adminEyebrow": "إدارة Headaway",
+    "adminTitle": "مزامنة أنابين لتونس",
+    "adminText": "حدّث ذاكرة الشهادات والمؤسسات وبطاقات البكالوريا التونسية من anabin.kmk.org.",
+    "statusLabel": "حالة المزامنة",
+    "syncNow": "زامن الآن",
+    "syncing": "جارٍ المزامنة…",
+    "errors": {
+      "REQUEST_FAILED": "حدث خطأ. حاول مرة أخرى.",
+      "ANABIN_UNAVAILABLE": "فهرس أنابين غير جاهز بعد.",
+      "ANABIN_PDF_FAILED": "تعذرت طباعة بطاقة أنابين. افتح البطاقة الرسمية ثم أعد المحاولة.",
+      "ANABIN_RATE_LIMIT": "طلبات PDF كثيرة جداً. انتظر دقيقة ثم أعد المحاولة.",
+      "UNAUTHORIZED": "يرجى تسجيل الدخول.",
+      "FORBIDDEN": "لا يمكنك فتح هذه المساحة."
     }
   }
 }

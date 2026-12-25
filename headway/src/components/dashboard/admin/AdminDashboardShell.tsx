@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, LogOut, Menu, UserRound, Users, X } from "lucide-react";
+import { ClipboardList, FileSearch, LayoutDashboard, LogOut, Menu, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -42,6 +42,7 @@ export default function AdminDashboardShell({
     { href: "/admin/students", label: copy.nav.students, icon: Users },
     { href: "/admin/forms", label: copy.nav.steps, icon: ClipboardList },
     { href: "/admin/profile-form", label: copy.nav.profileForm, icon: UserRound },
+    { href: "/admin/anabin", label: copy.nav.anabinSync, icon: FileSearch },
   ];
 
   const nav = links.map((link) => {
@@ -70,7 +71,9 @@ export default function AdminDashboardShell({
         ? copy.nav.steps
         : pathname === "/admin/profile-form"
           ? copy.nav.profileForm
-          : copy.nav.overview;
+          : pathname === "/admin/anabin"
+            ? copy.nav.anabinSync
+            : copy.nav.overview;
 
   const logoutButton = (
     <button

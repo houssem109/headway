@@ -1,0 +1,33 @@
+﻿Work on a NEW git branch in `houssem109/headway` (do NOT work on the existing PR #1 branch `cursor/student-forms-ui-redesign-4102`).
+
+CRITICAL GIT RULE:
+- Do NOT push any commits to the remote repository and do NOT merge anything. Only Houssem pushes and merges after reviewing and fixing things himself. Prepare and verify all changes locally and leave them ready for review.
+
+GOAL:
+Redesign and polish the student forms experience in `headway/` (Next.js) and remove sequential form locking in `backend/` (Express/TypeScript) so the student UI matches the visual design of `https://headawey-student.vercel.app/` and the reference screenshots while keeping all dynamic admin-created form functionality working cleanly. You may add any new UI components, helper state, icons, or supporting pieces needed.
+
+1. Visual Design & Hero Progress Banner (`headway/`):
+   - Use a soft warm off-white page background, crisp white rounded cards with subtle borders, deep forest/sage green accents, clean modern sans-serif typography, and polished form inputs with clear labels.
+   - Top header: eyebrow/title/subtitle (e.g., "YOUR STUDY PROJECT" / "My student application" / "Prepare for your move to Germany, one step at a time.") with a soft status pill on the right (e.g., "Application in preparation" or reflecting existing status).
+   - Full-width soft sage-green hero banner ("YOUR JOURNEY · TUNISIA → GERMANY" / "A new chapter starts here." / short helper line) with the passport illustration and the dynamic "Application progress" block on the right showing the bold percentage (`0%`, etc.), a clearly visible rounded progress bar track (matching the reference), and `completed of total sections` computed dynamically from all admin-created forms.
+
+2. Main Two-Column Layout, Stepper & Step-Label Fix (`headway/`):
+   - Responsive two-column layout (stacking cleanly on mobile):
+     - Left/main card: Horizontal step indicator at the top for the dynamic admin-created forms that scales cleanly even when there are many forms (e.g., 9+ forms) without squeezing or clipping labels. Below it, render the active form header (`STEP X OF N`, icon badge, form title/description) and its dynamic fields in a clean 2-column grid where appropriate.
+     - Right sidebar card ("Application tracker" / "Your preparation steps"): Lists every dynamic admin-created form in order with step number, title, and live status ("Completed" or "To complete"), clickable to jump directly to any form.
+   - Fix the small step-label text ("STEP X OF N") so it always derives from the active form in the catalog, updates immediately when switching forms, and keeps correct number ordering in all locales including French ("ÉTAPE X SUR N") and Arabic RTL ("الخطوة X من N").
+
+3. Remove Sequential Form Locking (`backend/` + `headway/`):
+   - Students must NOT be forced to complete forms one-by-one in order.
+   - Remove all sequential locking/gating on BOTH the backend (`backend/`: remove `unlocked` gating and `STEP_LOCKED` checks on `GET`/`PUT /student/forms/:id`) and the frontend (`headway/`: no disabled/locked states or redirects in the stepper, Application tracker, or sidebar).
+   - Students must be able to open, edit, and submit any/all admin-created forms in any order.
+   - Keep the "Application progress" banner bar and the right-hand "Application tracker" purely informational (showing completed vs. incomplete), never a lock.
+
+4. Left Sidebar Navigation — Collapsible "MY STUDY PATH" Submenu (`headway/`):
+   - In the deep forest-green left sidebar, nest all dynamic study path form steps (e.g., My passport, Study project, Choose my university, Funding, My documents, and any admin-created forms) inside a collapsible parent submenu section under "MY STUDY PATH" instead of listing them all as flat top-level sidebar items.
+   - Keep the sidebar uncluttered and ensure any overflow scrolling is clean/subtle without a heavy native white scrollbar cutting into the dark green sidebar.
+
+5. Verification:
+   - Keep existing i18n/locale conventions and all dynamic admin-created form validation/submission/saving logic intact.
+   - Verify builds and typechecks pass cleanly in both `backend/` and `headway/`.
+   - Reminder: Do NOT push commits or merge anything. Summarize all modified files and changes clearly for Houssem's review.
