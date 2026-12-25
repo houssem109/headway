@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { useDashboardSession } from "@/components/dashboard/useDashboardSession";
+import {
+  StudentApplicationIntro,
+  StudentApplicationWorkspace,
+  StudentJourneyHero,
+} from "@/components/dashboard/student/StudentApplicationChrome";
+import StudentStepPage from "@/components/dashboard/student/StudentStepPage";
+import { studentProgress } from "@/components/dashboard/student/studentProgress";
 import { api } from "@/lib/api";
-import { pickText, type StudentStepSummary } from "@/lib/forms";
+import type { StudentStepSummary } from "@/lib/forms";
 
 export default function StudentDashboard() {
-  const { locale, dictionary } = useLanguage();
+  const { dictionary } = useLanguage();
   const { user } = useDashboardSession("student");
   const copy = dictionary.dashboard;
-  const [steps, setSteps] = useState<StudentStepSummary[]>([]);
+  const [steps, setSteps] = useState<StudentStepSummary[] | null>(null);
 
   useEffect(() => {
     if (!user?.profileComplete) return;
@@ -20,25 +26,30 @@ export default function StudentDashboard() {
       .catch(() => setSteps([]));
   }, [user?.profileComplete]);
 
-  const nextStep = steps.find((step) => step.unlocked && !step.complete) || steps.find((step) => step.unlocked);
+  if (!steps) {
+    return <p className="text-sm text-muted">{copy.loading}</p>;
+  }
+
+  const currentStep =
+    steps.find((step) => step.unlocked && !step.complete) ||
+    [...steps].reverse().find((step) => step.unlocked) ||
+    steps[0];
+
+  if (currentStep) {
+    return <StudentStepPage formId={currentStep.id} />;
+  }
+
+  const { ready } = studentProgress(steps);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <p className="text-xs font-semibold tracking-[0.18em] text-highlight uppercase">
-        {copy.studentEyebrow}
-      </p>
-      <h1 className="mt-3 text-3xl font-bold text-ink md:text-4xl">
-        {user?.fullName ? copy.welcome.replace("{name}", user.fullName) : copy.studentTitle}
-      </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{copy.studentSubtitle}</p>
-      {nextStep ? (
-        <Link
-          href={`/student/forms/${nextStep.id}`}
-          className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary"
-        >
-          {copy.forms.openStep.replace("{title}", pickText(nextStep.title, locale))}
-        </Link>
-      ) : null}
+    <div className="mx-auto max-w-[1500px]">
+      <StudentApplicationIntro ready={ready} />
+      <StudentJourneyHero steps={steps} />
+      <StudentApplicationWorkspace steps={steps}>
+        <section className="rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_#233a2c04] md:p-6">
+          <p className="text-sm text-muted">{copy.forms.noForms}</p>
+        </section>
+      </StudentApplicationWorkspace>
     </div>
   );
 }

@@ -14,7 +14,7 @@ export default function StudentOnboardingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl rounded-[28px] border border-line bg-surface p-5 md:p-7">
+    <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_#233a2c04] md:p-6">
       <p className="text-xs font-semibold tracking-[0.18em] text-highlight uppercase">
         {copy.eyebrow}
       </p>

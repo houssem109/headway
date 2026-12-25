@@ -5,8 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import DynamicForm from "@/components/forms/DynamicForm";
+import {
+  StudentApplicationIntro,
+  StudentApplicationWorkspace,
+  StudentJourneyHero,
+  StudentStepStrip,
+  StepGlyph,
+} from "@/components/dashboard/student/StudentApplicationChrome";
+import { fillCopy, studentProgress } from "@/components/dashboard/student/studentProgress";
 import { api, ApiError } from "@/lib/api";
-import { phoneCountryKey, pickText, type FormDefinition } from "@/lib/forms";
+import { phoneCountryKey, pickText, type FormDefinition, type StudentStepSummary } from "@/lib/forms";
 
 function withDefaults(form: FormDefinition, values: Record<string, string>) {
   const next = { ...values };
@@ -40,6 +48,7 @@ export default function StudentStepPage({ formId }: { formId: string }) {
   const { locale, dictionary } = useLanguage();
   const copy = dictionary.dashboard;
   const [step, setStep] = useState<StepPayload | null>(null);
+  const [steps, setSteps] = useState<StudentStepSummary[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -61,6 +70,12 @@ export default function StudentStepPage({ formId }: { formId: string }) {
       });
   }, [copy.errors, formId, router]);
 
+  useEffect(() => {
+    api<{ steps: StudentStepSummary[] }>("/student/forms")
+      .then((result) => setSteps(result.steps))
+      .catch(() => setSteps([]));
+  }, [formId, status, copy]);
+
   async function save(goNext: boolean) {
     if (!step) return;
     setPending(true);
@@ -73,6 +88,7 @@ export default function StudentStepPage({ formId }: { formId: string }) {
         body: JSON.stringify({ values }),
       });
       setStatus(copy.saved);
+      setStep((current) => (current ? { ...current, complete: result.complete } : current));
       if (goNext) {
         if (!result.complete) {
           setError(copy.forms.completeRequired);
@@ -98,40 +114,76 @@ export default function StudentStepPage({ formId }: { formId: string }) {
     return <p className="text-sm text-muted">{error || copy.loading}</p>;
   }
 
-  return (
-    <div className="mx-auto max-w-4xl">
-      <p className="text-xs font-semibold tracking-[0.18em] text-highlight uppercase">
-        {copy.stepLabel} {step.index} / {step.total}
-      </p>
-      <h1 className="mt-3 text-3xl font-bold text-ink">{pickText(step.form.title, locale)}</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">{pickText(step.form.description, locale)}</p>
+  const { ready } = studentProgress(steps);
+  const trackerSteps =
+    steps.length > 0
+      ? steps
+      : [
+          {
+            id: formId,
+            index: step.index,
+            title: step.form.title,
+            complete: step.complete,
+            unlocked: true,
+          },
+        ];
 
-      <form className="mt-6 rounded-[28px] border border-line bg-surface p-5 md:p-7" onSubmit={onSubmit}>
-        <DynamicForm fields={step.form.fields} values={values} onChange={setValues} />
-        {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
-        {status ? <p className="mt-4 text-sm text-highlight">{status}</p> : null}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          {step.previousId ? (
-            <Link
-              href={`/student/forms/${step.previousId}`}
-              className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink"
+  return (
+    <div className="mx-auto max-w-[1500px]">
+      <StudentApplicationIntro ready={ready} />
+      <StudentJourneyHero steps={trackerSteps} />
+      <StudentApplicationWorkspace steps={trackerSteps} activeId={formId}>
+        <form
+          className="rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_#233a2c04] md:p-6"
+          onSubmit={onSubmit}
+        >
+          <StudentStepStrip steps={trackerSteps} activeId={formId} />
+          <div className="mb-5 flex items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-chip text-primary">
+              <StepGlyph index={step.index} className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold tracking-[0.16em] text-highlight uppercase">
+                {fillCopy(copy.stepOf, { current: step.index, total: step.total })}
+              </p>
+              <h2 className="mt-1 text-[21px] font-bold tracking-[-0.03em] text-ink">
+                {pickText(step.form.title, locale)}
+              </h2>
+              <p className="mt-1 text-[13px] leading-6 text-muted">
+                {pickText(step.form.description, locale)}
+              </p>
+            </div>
+          </div>
+
+          <DynamicForm fields={step.form.fields} values={values} onChange={setValues} />
+          {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
+          {status ? <p className="mt-4 text-sm text-highlight">{status}</p> : null}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            {step.previousId ? (
+              <Link
+                href={`/student/forms/${step.previousId}`}
+                className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-primary"
+              >
+                {copy.forms.previous}
+              </Link>
+            ) : (
+              <Link
+                href="/student"
+                className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-primary"
+              >
+                {copy.forms.previous}
+              </Link>
+            )}
+            <button
+              type="submit"
+              disabled={pending}
+              className="rounded-[9px] bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary disabled:opacity-70"
             >
-              {copy.forms.previous}
-            </Link>
-          ) : (
-            <Link href="/student" className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink">
-              {copy.forms.previous}
-            </Link>
-          )}
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary disabled:opacity-70"
-          >
-            {pending ? copy.saving : copy.forms.saveContinue}
-          </button>
-        </div>
-      </form>
+              {pending ? copy.saving : copy.forms.saveContinue}
+            </button>
+          </div>
+        </form>
+      </StudentApplicationWorkspace>
     </div>
   );
 }
