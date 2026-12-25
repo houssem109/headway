@@ -62,6 +62,27 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return data as T;
 }
 
+export async function uploadFile<T>(path: string, body: FormData): Promise<T> {
+  const response = await fetch(`/backend${path}`, {
+    method: "POST",
+    credentials: "include",
+    body,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new ApiError(
+      data.code || "REQUEST_FAILED",
+      response.status,
+      data.email,
+      data.previewUrl,
+    );
+  }
+
+  return data as T;
+}
+
 export function dashboardPath(role: UserRole) {
   return role === "admin" ? "/admin" : "/student";
 }

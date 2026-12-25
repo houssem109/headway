@@ -15,12 +15,18 @@ export type FieldType =
   | "radio"
   | "checkbox"
   | "country"
-  | "phone";
+  | "phone"
+  | "file";
 
 export type FormOption = {
   id: string;
   value: string;
   label: LocalizedText;
+};
+
+export type FieldCondition = {
+  key: string;
+  value?: string;
 };
 
 export type FormField = {
@@ -31,6 +37,16 @@ export type FormField = {
   label: LocalizedText;
   placeholder: LocalizedText;
   options: FormOption[];
+  showWhen?: FieldCondition | null;
+};
+
+export type StoredFile = {
+  id: string;
+  formId: string;
+  fieldKey: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
 };
 
 export type FormDefinition = {
@@ -63,6 +79,7 @@ export const FIELD_TYPES: FieldType[] = [
   "checkbox",
   "country",
   "phone",
+  "file",
 ];
 
 export function emptyText(): LocalizedText {
@@ -76,6 +93,25 @@ export function pickText(value: LocalizedText | undefined, locale: Locale) {
 
 export function phoneCountryKey(key: string) {
   return key === "phone" ? "phoneCountry" : `${key}Country`;
+}
+
+export function isFieldVisible(field: FormField, values: Record<string, string>) {
+  if (!field.showWhen) {
+    return true;
+  }
+  return Boolean((values[field.showWhen.key] ?? "").trim());
+}
+
+export const MAX_FILES_PER_FIELD = 10;
+
+export function parseFileIds(value: string | undefined) {
+  if (!value?.trim()) {
+    return [] as string[];
+  }
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 export function newId(prefix: string) {

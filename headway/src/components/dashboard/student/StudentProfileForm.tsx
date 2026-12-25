@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import DynamicForm from "@/components/forms/DynamicForm";
 import { api, ApiError, type AuthUser } from "@/lib/api";
-import { phoneCountryKey, type FormDefinition } from "@/lib/forms";
+import { phoneCountryKey, type FormDefinition, type StoredFile } from "@/lib/forms";
 
 function valuesFromUser(form: FormDefinition, user: AuthUser) {
   const values: Record<string, string> = {};
@@ -45,15 +45,17 @@ export default function StudentProfileForm({
   const copy = dictionary.dashboard.profileForm;
   const [form, setForm] = useState<FormDefinition | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [files, setFiles] = useState<StoredFile[]>([]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    api<{ form: FormDefinition }>("/student/profile-form")
+    api<{ form: FormDefinition; files?: StoredFile[] }>("/student/profile-form")
       .then((result) => {
         setForm(result.form);
         setValues(valuesFromUser(result.form, user));
+        setFiles(result.files || []);
       })
       .catch((caught) => {
         const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
@@ -104,7 +106,16 @@ export default function StudentProfileForm({
         </label>
       ) : null}
 
-      {form ? <DynamicForm fields={form.fields} values={values} onChange={setValues} /> : null}
+      {form ? (
+        <DynamicForm
+          fields={form.fields}
+          values={values}
+          onChange={setValues}
+          formId="profile"
+          files={files}
+          onFilesChange={setFiles}
+        />
+      ) : null}
 
       <div className="mt-5">
         {error ? <p className="mb-3 text-sm text-ink">{error}</p> : null}

@@ -59,6 +59,7 @@ function blankField(): FormField {
     label: emptyText(),
     placeholder: emptyText(),
     options: [],
+    showWhen: null,
   };
 }
 
@@ -396,6 +397,33 @@ export default function FormBuilder({ mode }: { mode: "steps" | "profile" }) {
                     />
                     {formsCopy.required}
                   </label>
+
+                  <div className="mt-3">
+                    <label className="text-sm font-semibold text-ink">
+                      {formsCopy.showWhenField}
+                      <select
+                        value={field.showWhen?.key || ""}
+                        onChange={(event) =>
+                          updateField(index, {
+                            showWhen: event.target.value ? { key: event.target.value } : null,
+                          })
+                        }
+                        className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                      >
+                        <option value="">{formsCopy.showWhenAlways}</option>
+                        {draft.fields
+                          .filter((item) => item.id !== field.id)
+                          .map((item) => (
+                            <option key={item.id} value={item.key}>
+                              {pickText(item.label, locale) || item.key}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    {field.showWhen ? (
+                      <p className="mt-2 text-xs font-normal text-muted">{formsCopy.showWhenFilled}</p>
+                    ) : null}
+                  </div>
 
                   {field.type === "select" || field.type === "radio" ? (
                     <div className="mt-4">

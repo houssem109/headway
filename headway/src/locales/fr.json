@@ -194,6 +194,9 @@
     "tunisia": "Tunisie",
     "germany": "Allemagne",
     "stepLabel": "Étape",
+    "stepProgress": "ÉTAPE {index} SUR {total}",
+    "scrollStepsLeft": "Faire défiler les formulaires vers la gauche",
+    "scrollStepsRight": "Faire défiler les formulaires vers la droite",
     "sectionHelp": "Enregistrez ce que vous savez maintenant. Vous pourrez ajouter d'autres champs plus tard.",
     "save": "Enregistrer la section",
     "saving": "Enregistrement...",
@@ -285,6 +288,7 @@
       "VALIDATION": "Complétez tous les champs du profil.",
       "REQUEST_FAILED": "Une erreur est survenue. Veuillez réessayer.",
       "FORM_FAILED": "Impossible de charger ou d'enregistrer les formulaires. Veuillez réessayer.",
+      "FILE_FAILED": "Impossible d'enregistrer ce fichier. Veuillez réessayer.",
       "STEP_LOCKED": "Terminez d'abord l'étape précédente."
     },
     "pathTitle": "Mon parcours",
@@ -324,6 +328,15 @@
       "saveContinue": "Enregistrer et continuer",
       "completeRequired": "Complétez tous les champs obligatoires avant de continuer.",
       "openStep": "Ouvrir {title}",
+      "showWhenField": "Afficher ce champ lorsque",
+      "showWhenAlways": "Toujours visible",
+      "showWhenFilled": "Ce champ apparaît lorsque le champ choisi est rempli.",
+      "uploadAnyFile": "Téléversez n'importe quels fichiers",
+      "uploading": "Téléversement...",
+      "uploadedFile": "Fichier envoyé : {name}",
+      "downloadFile": "Télécharger",
+      "uploadFailed": "Impossible de téléverser ce fichier. Veuillez réessayer.",
+      "uploadTooMany": "Vous pouvez téléverser jusqu'à 10 fichiers dans ce champ.",
       "languages": {
         "en": "Anglais",
         "fr": "Français",
@@ -338,7 +351,8 @@
         "radio": "Boutons radio",
         "checkbox": "Case à cocher",
         "country": "Pays",
-        "phone": "Téléphone"
+        "phone": "Téléphone",
+        "file": "Téléversement de fichier"
       }
     },
     "profileForm": {

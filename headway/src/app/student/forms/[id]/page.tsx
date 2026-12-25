@@ -6,5 +6,5 @@ export default async function StudentFormPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <StudentStepPage formId={id} />;
+  return <StudentStepPage key={id} formId={id} />;
 }

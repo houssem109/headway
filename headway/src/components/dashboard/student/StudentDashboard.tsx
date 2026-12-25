@@ -11,8 +11,7 @@ export default function StudentDashboard() {
   const steps = studentSteps?.steps ?? [];
   const loaded = studentSteps?.loaded ?? false;
 
-  const nextStep =
-    steps.find((step) => step.unlocked && !step.complete) || steps.find((step) => step.unlocked);
+  const nextStep = steps.find((step) => !step.complete) || steps[0];
 
   if (!loaded) {
     return <p className="text-sm text-muted">{copy.loading}</p>;
@@ -28,5 +27,5 @@ export default function StudentDashboard() {
     );
   }
 
-  return <StudentStepPage formId={nextStep.id} />;
+  return <StudentStepPage key={nextStep.id} formId={nextStep.id} />;
 }

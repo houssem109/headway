@@ -67,4 +67,5 @@ export type ApiErrorCode =
   | "INVALID_CODE"
   | "PROFILE_FAILED"
   | "FORM_FAILED"
+  | "FILE_FAILED"
   | "STEP_LOCKED";

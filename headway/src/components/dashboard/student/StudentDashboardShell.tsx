@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, LogOut, Menu, Settings, X } from "lucide-react";
+import { ChevronDown, Home, LogOut, Map, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -26,6 +26,7 @@ export default function StudentDashboardShell({
   const router = useRouter();
   const { user, errorCode, logout } = useDashboardSession("student");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pathOpen, setPathOpen] = useState(true);
   const [steps, setSteps] = useState<StudentStepSummary[]>([]);
   const [stepsLoaded, setStepsLoaded] = useState(false);
   const copy = dictionary.dashboard;
@@ -97,51 +98,63 @@ export default function StudentDashboardShell({
         );
       })}
       {user.profileComplete ? (
-        <div className="mt-4">
-          <p className="px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-[#a0b7a9] uppercase">
-            {copy.pathTitle}
-          </p>
-          <div className="mt-2 flex flex-col gap-1">
-            {steps.map((step) => {
-              const href = `/student/forms/${step.id}`;
-              const active = pathname === href;
-              const label = pickText(step.title, locale);
+        <div className="mt-4 rounded-[12px] bg-[#143528]/70 p-1.5">
+          <button
+            type="button"
+            aria-expanded={pathOpen}
+            onClick={() => setPathOpen((current) => !current)}
+            className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold transition-colors ${
+              pathOpen
+                ? "bg-[#214a38] text-white"
+                : "text-[#d7e6dc] hover:bg-[#214a38] hover:text-white"
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <Map className="h-4 w-4 shrink-0" />
+              <span className="truncate">{copy.pathTitle}</span>
+            </span>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10">
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${pathOpen ? "rotate-0" : "-rotate-90 rtl:rotate-90"}`}
+              />
+            </span>
+          </button>
+          {pathOpen ? (
+            <div className="mt-1.5 flex flex-col gap-1 px-1 pb-1">
+              {steps.map((step) => {
+                const href = `/student/forms/${step.id}`;
+                const active =
+                  pathname === href ||
+                  (pathname === "/student" &&
+                    (steps.find((item) => !item.complete) || steps[0])?.id === step.id);
+                const label = pickText(step.title, locale);
 
-              if (!step.unlocked) {
                 return (
-                  <span
+                  <Link
                     key={step.id}
-                    className="flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold text-white/40"
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
+                      active
+                        ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                        : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                    }`}
                   >
                     <StepBadgeIcon index={step.index} className="h-4 w-4" />
                     {label}
-                  </span>
+                  </Link>
                 );
-              }
-
-              return (
-                <Link
-                  key={step.id}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
-                    active
-                      ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                      : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
-                  }`}
-                >
-                  <StepBadgeIcon index={step.index} className="h-4 w-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
+              })}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </>
   );
 
   const activeStep = steps.find((step) => pathname === `/student/forms/${step.id}`);
+  const homeStep =
+    pathname === "/student" ? steps.find((step) => !step.complete) || steps[0] : undefined;
   const currentLabel =
     pathname === "/student/settings"
       ? copy.nav.settings
@@ -149,7 +162,9 @@ export default function StudentDashboardShell({
         ? copy.profileForm.profileTitle
         : activeStep
           ? pickText(activeStep.title, locale)
-          : copy.nav.home;
+          : homeStep
+            ? pickText(homeStep.title, locale)
+            : copy.nav.home;
 
   const logoutButton = (
     <button
@@ -172,11 +187,11 @@ export default function StudentDashboardShell({
               {copy.studentSpace}
             </p>
           </div>
-          <nav className="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto px-4">{nav}</nav>
+          <nav className="sidebar-scroll mt-4 flex flex-1 flex-col gap-1 overflow-y-auto px-4">{nav}</nav>
           <div className="border-t border-white/10 px-4 py-4">{logoutButton}</div>
         </aside>
 
-        <div className="min-w-0 flex-1 lg:h-dvh lg:overflow-y-auto">
+        <div className="page-scroll min-w-0 flex-1 lg:h-dvh lg:overflow-y-auto">
           <header className="sticky top-0 z-40 border-b border-line bg-header">
             <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-8">
               <div className="flex items-center gap-3 lg:hidden">
@@ -220,7 +235,7 @@ export default function StudentDashboardShell({
           </header>
 
           {menuOpen ? (
-            <div className="max-h-[70dvh] overflow-y-auto border-b border-line bg-[#173c2d] px-4 py-4 text-white lg:hidden">
+            <div className="sidebar-scroll max-h-[70dvh] overflow-y-auto border-b border-line bg-[#173c2d] px-4 py-4 text-white lg:hidden">
               <nav className="flex flex-col gap-1">{nav}</nav>
               <div className="mt-3">{logoutButton}</div>
             </div>

@@ -13,6 +13,7 @@ export const FIELD_TYPES = [
   "checkbox",
   "country",
   "phone",
+  "file",
 ] as const;
 
 export type FieldType = (typeof FIELD_TYPES)[number];
@@ -23,6 +24,11 @@ export type FormOption = {
   label: LocalizedText;
 };
 
+export type FieldCondition = {
+  key: string;
+  value?: string;
+};
+
 export type FormField = {
   id: string;
   key: string;
@@ -31,6 +37,7 @@ export type FormField = {
   label: LocalizedText;
   placeholder: LocalizedText;
   options: FormOption[];
+  showWhen: FieldCondition | null;
 };
 
 export type FormDefinition = {
@@ -51,6 +58,9 @@ const KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/;
 const ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE_PATTERN = /^\d{6,15}$/;
+const FILE_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const MAX_FILES_PER_FIELD = 10;
 
 export const COUNTRY_CODES = new Set([
   "TN",
@@ -83,6 +93,7 @@ function field(
   label: LocalizedText,
   placeholder: LocalizedText = text("", "", ""),
   options: FormOption[] = [],
+  showWhen: FieldCondition | null = null,
 ): FormField {
   return {
     id: key,
@@ -92,6 +103,7 @@ function field(
     label,
     placeholder,
     options,
+    showWhen,
   };
 }
 
@@ -215,6 +227,15 @@ export function defaultCatalog(): FormCatalog {
             text("Preferred university", "Université préférée", "الجامعة المفضلة"),
           ),
           field("program", "text", true, text("Program", "Programme", "البرنامج")),
+          field(
+            "address",
+            "text",
+            true,
+            text("Address", "Adresse", "العنوان"),
+            text("Street and number", "Rue et numéro", "الشارع والرقم"),
+            [],
+            { key: "preferredCity" },
+          ),
         ],
       },
       {
@@ -274,16 +295,47 @@ export function defaultCatalog(): FormCatalog {
         fields: [
           field("diploma", "checkbox", false, text("Diploma ready", "Diplôme prêt", "الشهادة جاهزة")),
           field(
+            "diplomaFile",
+            "file",
+            true,
+            text("Diploma file", "Fichier du diplôme", "ملف الشهادة"),
+            text("Upload any files", "Téléversez n'importe quels fichiers", "ارفع أي ملفات"),
+            [],
+            { key: "diploma" },
+          ),
+          field(
             "transcripts",
             "checkbox",
             false,
             text("Transcripts ready", "Relevés prêts", "كشوف الأعداد جاهزة"),
           ),
           field(
+            "transcriptsFile",
+            "file",
+            true,
+            text("Transcripts file", "Fichier des relevés", "ملف كشوف الأعداد"),
+            text("Upload any files", "Téléversez n'importe quels fichiers", "ارفع أي ملفات"),
+            [],
+            { key: "transcripts" },
+          ),
+          field(
             "languageCertificate",
             "checkbox",
             false,
             text("Language certificate ready", "Certificat de langue prêt", "شهادة اللغة جاهزة"),
+          ),
+          field(
+            "languageCertificateFile",
+            "file",
+            true,
+            text(
+              "Language certificate file",
+              "Fichier du certificat de langue",
+              "ملف شهادة اللغة",
+            ),
+            text("Upload any files", "Téléversez n'importe quels fichiers", "ارفع أي ملفات"),
+            [],
+            { key: "languageCertificate" },
           ),
         ],
       },
@@ -418,6 +470,19 @@ export function readFormDefinition(value: unknown, expectedId?: string): FormDef
       }
     }
 
+    let showWhen: FieldCondition | null = null;
+    if (item.showWhen != null) {
+      if (!item.showWhen || typeof item.showWhen !== "object" || Array.isArray(item.showWhen)) {
+        return null;
+      }
+      const condition = item.showWhen as Record<string, unknown>;
+      const conditionKey = typeof condition.key === "string" ? condition.key.trim() : "";
+      if (!KEY_PATTERN.test(conditionKey)) {
+        return null;
+      }
+      showWhen = { key: conditionKey };
+    }
+
     keys.add(key);
     fields.push({
       id: fieldId,
@@ -427,7 +492,13 @@ export function readFormDefinition(value: unknown, expectedId?: string): FormDef
       label,
       placeholder,
       options,
+      showWhen,
     });
+  }
+
+  const fieldKeys = new Set(fields.map((field) => field.key));
+  if (fields.some((field) => field.showWhen && !fieldKeys.has(field.showWhen.key))) {
+    return null;
   }
 
   return { id, title, description, fields };
@@ -472,6 +543,37 @@ function companionKey(field: FormField) {
   return field.key === "phone" ? "phoneCountry" : `${field.key}Country`;
 }
 
+export function isFieldFilled(value: string | undefined) {
+  return Boolean(value?.trim());
+}
+
+export function parseFileIds(value: string | undefined) {
+  if (!value?.trim()) {
+    return [] as string[];
+  }
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function isFileIdList(value: string) {
+  const ids = parseFileIds(value);
+  return (
+    ids.length > 0 &&
+    ids.length <= MAX_FILES_PER_FIELD &&
+    ids.every((id) => FILE_ID_PATTERN.test(id)) &&
+    new Set(ids).size === ids.length
+  );
+}
+
+export function isFieldVisible(field: FormField, values: Record<string, string>) {
+  if (!field.showWhen) {
+    return true;
+  }
+  return isFieldFilled(values[field.showWhen.key]);
+}
+
 export function readFormValues(
   form: FormDefinition,
   value: unknown,
@@ -488,6 +590,16 @@ export function readFormValues(
     const raw = input[field.key];
     const textValue = typeof raw === "string" ? raw.trim() : "";
     const limit = field.type === "textarea" ? 2000 : 500;
+    const visible = isFieldVisible(field, {
+      ...Object.fromEntries(
+        Object.entries(input).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+      ),
+    });
+
+    if (!visible) {
+      result[field.key] = textValue.length <= limit ? textValue : "";
+      continue;
+    }
 
     if (textValue.length > limit) {
       return null;
@@ -502,6 +614,10 @@ export function readFormValues(
         result[companionKey(field)] = "";
       }
       continue;
+    }
+
+    if (field.type === "file" && !isFileIdList(textValue)) {
+      return null;
     }
 
     if (field.type === "date" && !DATE_PATTERN.test(textValue)) {
@@ -534,7 +650,12 @@ export function readFormValues(
       continue;
     }
 
-    result[field.key] = field.type === "country" ? textValue.toUpperCase() : textValue;
+    result[field.key] =
+      field.type === "file"
+        ? parseFileIds(textValue).join(",")
+        : field.type === "country"
+          ? textValue.toUpperCase()
+          : textValue;
   }
 
   return result;
@@ -542,7 +663,9 @@ export function readFormValues(
 
 export function isFormComplete(form: FormDefinition, values: Record<string, string> | undefined) {
   const answers = values ?? {};
-  const requiredFields = form.fields.filter((field) => field.required);
+  const requiredFields = form.fields.filter(
+    (field) => field.required && isFieldVisible(field, answers),
+  );
 
   if (requiredFields.length === 0) {
     return answers._saved === "true";
@@ -558,6 +681,9 @@ export function isFormComplete(form: FormDefinition, values: Record<string, stri
     }
     if (field.type === "checkbox") {
       return current === "true";
+    }
+    if (field.type === "file") {
+      return isFileIdList(current);
     }
     return true;
   });

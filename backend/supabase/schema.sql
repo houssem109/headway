@@ -132,5 +132,27 @@ create table if not exists public.form_catalog (
 
 alter table public.form_catalog enable row level security;
 
+create table if not exists public.student_files (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.profiles (id) on delete cascade,
+  form_id text not null,
+  field_key text not null,
+  file_name text not null,
+  mime_type text not null default 'application/octet-stream',
+  size_bytes integer not null check (size_bytes > 0),
+  content_base64 text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists student_files_student_idx on public.student_files (student_id, form_id, field_key);
+
+alter table public.student_files enable row level security;
+
+drop policy if exists "student_files_select_own_or_admin" on public.student_files;
+create policy "student_files_select_own_or_admin"
+on public.student_files
+for select
+using (student_id = auth.uid() or public.is_admin());
+
 -- Make an admin after that person has registered:
 -- update public.profiles set role = 'admin' where email = 'admin@example.com';

@@ -179,7 +179,7 @@
     "studentSpace": "Student space",
     "adminSpace": "Admin space",
     "studentEyebrow": "Your study project",
-    "studentTitle": "My student file",
+    "studentTitle": "My student application",
     "studentSubtitle": "Prepare for your move to Germany, one step at a time.",
     "welcome": "Welcome, {name}",
     "inPreparation": "Application in preparation",
@@ -194,11 +194,14 @@
     "tunisia": "Tunisia",
     "germany": "Germany",
     "stepLabel": "Step",
+    "stepProgress": "STEP {index} OF {total}",
+    "scrollStepsLeft": "Scroll forms left",
+    "scrollStepsRight": "Scroll forms right",
     "sectionHelp": "Save what you know now. You can add more fields later.",
     "save": "Save section",
     "saving": "Saving...",
     "saved": "Section saved.",
-    "followTitle": "File follow-up",
+    "followTitle": "Application tracker",
     "followText": "Your preparation steps",
     "completed": "Completed",
     "toComplete": "To complete",
@@ -285,6 +288,7 @@
       "VALIDATION": "Complete every profile field.",
       "REQUEST_FAILED": "Something went wrong. Please try again.",
       "FORM_FAILED": "Could not load or save the forms. Please try again.",
+      "FILE_FAILED": "Could not save this file. Please try again.",
       "STEP_LOCKED": "Complete the previous step first."
     },
     "pathTitle": "My study path",
@@ -324,6 +328,15 @@
       "saveContinue": "Save and continue",
       "completeRequired": "Complete every required field before continuing.",
       "openStep": "Open {title}",
+      "showWhenField": "Show this field when",
+      "showWhenAlways": "Always visible",
+      "showWhenFilled": "This field appears after the selected field is filled.",
+      "uploadAnyFile": "Upload any files",
+      "uploading": "Uploading...",
+      "uploadedFile": "Uploaded: {name}",
+      "downloadFile": "Download",
+      "uploadFailed": "Could not upload this file. Please try again.",
+      "uploadTooMany": "You can upload up to 10 files in this field.",
       "languages": {
         "en": "English",
         "fr": "French",
@@ -338,7 +351,8 @@
         "radio": "Radio buttons",
         "checkbox": "Checkbox",
         "country": "Country",
-        "phone": "Phone"
+        "phone": "Phone",
+        "file": "File upload"
       }
     },
     "profileForm": {

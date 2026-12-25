@@ -3,6 +3,8 @@
 import {
   BookOpen,
   Check,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   GraduationCap,
   Landmark,
@@ -10,7 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { pickText, type StudentStepSummary } from "@/lib/forms";
 
@@ -130,11 +132,7 @@ export function ApplicationTracker({
           const title = pickText(step.title, locale);
           const href = `/student/forms/${step.id}`;
           const active = activeId === step.id;
-          const status = step.complete
-            ? copy.completed
-            : step.unlocked
-              ? copy.toComplete
-              : copy.locked;
+          const status = step.complete ? copy.completed : copy.toComplete;
           const row = (
             <>
               <span
@@ -154,17 +152,6 @@ export function ApplicationTracker({
               </span>
             </>
           );
-
-          if (!step.unlocked) {
-            return (
-              <li
-                key={step.id}
-                className="flex items-center gap-3 border-b border-line/70 py-3 last:border-0"
-              >
-                {row}
-              </li>
-            );
-          }
 
           return (
             <li key={step.id} className="border-b border-line/70 last:border-0">
@@ -189,57 +176,112 @@ export function StepStrip({
   steps: StudentStepSummary[];
   activeId?: string;
 }) {
-  const { locale } = useLanguage();
+  const { locale, dictionary } = useLanguage();
+  const copy = dictionary.dashboard;
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  function updateScrollState() {
+    const node = stripRef.current;
+    if (!node) return;
+    const max = Math.max(0, node.scrollWidth - node.clientWidth);
+    const left = Math.abs(node.scrollLeft);
+    setCanScrollLeft(left > 2);
+    setCanScrollRight(left < max - 2);
+  }
+
+  function scrollStrip(direction: -1 | 1) {
+    const node = stripRef.current;
+    if (!node) return;
+    const amount = Math.max(180, Math.round(node.clientWidth * 0.65));
+    const rtl = document.documentElement.dir === "rtl";
+    node.scrollBy({
+      left: (rtl ? -direction : direction) * amount,
+      behavior: "smooth",
+    });
+  }
+
+  useEffect(() => {
+    const node = stripRef.current;
+    if (!node) return;
+
+    updateScrollState();
+    const active = node.querySelector<HTMLElement>('[aria-current="step"]');
+    active?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+
+    node.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      node.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [activeId, steps.length, locale]);
 
   if (steps.length === 0) return null;
 
   return (
-    <div className="mb-6 flex items-center justify-between gap-1 overflow-x-auto border-b border-line pb-5">
-      {steps.map((step) => {
-        const title = pickText(step.title, locale);
-        const href = `/student/forms/${step.id}`;
-        const current = activeId === step.id;
-        const content = (
-          <>
-            <span
-              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] ${
-                current
-                  ? "border-primary bg-primary text-on-primary"
-                  : step.complete
-                    ? "border-[#dcebd6] bg-[#dcebd6] text-[#2d6845]"
-                    : "border-line text-muted"
-              }`}
-            >
-              {step.complete && !current ? <Check className="h-3.5 w-3.5" /> : step.index}
-            </span>
-            <span
-              className={`max-w-[5.5rem] truncate ${
-                steps.length > 6 ? "hidden" : "hidden sm:inline"
-              }`}
-            >
-              {title}
-            </span>
-          </>
-        );
-
-        const className = `flex items-center gap-1.5 px-1 py-1 text-[11px] ${
-          current ? "font-bold text-primary" : "text-muted"
-        }`;
-
-        if (!step.unlocked) {
-          return (
-            <span key={step.id} className={`${className} cursor-default opacity-50`}>
-              {content}
-            </span>
+    <div className="mb-6 flex items-center gap-2 border-b border-line pb-5">
+      <button
+        type="button"
+        aria-label={copy.scrollStepsLeft}
+        disabled={!canScrollLeft}
+        onClick={() => scrollStrip(-1)}
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface text-primary shadow-[0_2px_8px_rgba(23,63,50,0.08)] disabled:cursor-default disabled:opacity-35"
+      >
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+      </button>
+      <div
+        ref={stripRef}
+        className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {steps.map((step) => {
+          const title = pickText(step.title, locale);
+          const href = `/student/forms/${step.id}`;
+          const current = activeId === step.id;
+          const content = (
+            <>
+              <span
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] ${
+                  current
+                    ? "border-primary bg-primary text-on-primary"
+                    : step.complete
+                      ? "border-[#dcebd6] bg-[#dcebd6] text-[#2d6845]"
+                      : "border-line text-muted"
+                }`}
+              >
+                {step.complete && !current ? <Check className="h-3.5 w-3.5" /> : step.index}
+              </span>
+              <span className="hidden whitespace-nowrap sm:inline">{title}</span>
+            </>
           );
-        }
 
-        return (
-          <Link key={step.id} href={href} className={className} aria-current={current ? "step" : undefined}>
-            {content}
-          </Link>
-        );
-      })}
+          const className = `flex shrink-0 items-center gap-1.5 px-1 py-1 text-[11px] ${
+            current ? "font-bold text-primary" : "text-muted hover:text-primary"
+          }`;
+
+          return (
+            <Link
+              key={step.id}
+              href={href}
+              className={className}
+              aria-current={current ? "step" : undefined}
+              aria-label={copy.forms.openStep.replace("{title}", title)}
+            >
+              {content}
+            </Link>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        aria-label={copy.scrollStepsRight}
+        disabled={!canScrollRight}
+        onClick={() => scrollStrip(1)}
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface text-primary shadow-[0_2px_8px_rgba(23,63,50,0.08)] disabled:cursor-default disabled:opacity-35"
+      >
+        <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+      </button>
     </div>
   );
 }
@@ -288,19 +330,19 @@ export default function StudentJourney({
             {copy.journeyText}
           </p>
         </div>
-        <PassportArt className="hidden h-[100px] w-[110px] shrink-0 opacity-90 xl:block" />
-        <div className="min-w-[170px]">
-          <p className="text-xs text-muted">{copy.applicationProgress}</p>
-          <p className="mt-1 text-[32px] leading-none font-bold tracking-[-0.04em] text-ink">
+        <PassportArt className="hidden h-[100px] w-[110px] shrink-0 opacity-90 lg:block" />
+        <div className="min-w-[190px] rounded-2xl bg-surface/80 px-4 py-3 shadow-[0_8px_20px_rgba(23,63,50,0.08)]">
+          <p className="text-xs font-bold tracking-[0.04em] text-primary">{copy.applicationProgress}</p>
+          <p className="mt-1 text-[32px] leading-none font-bold tracking-[-0.04em] text-primary">
             {percent}%
           </p>
-          <div className="mt-2 h-[7px] overflow-hidden rounded-full bg-line">
+          <div className="progress-track mt-3 h-2.5 overflow-hidden rounded-full">
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
+              className="progress-fill h-full rounded-full transition-[width] duration-300"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="mt-1 text-[11px] text-muted">
+          <p className="mt-2 text-xs font-semibold text-ink">
             {copy.ofSections
               .replace("{completed}", String(completed))
               .replace("{total}", String(total))}

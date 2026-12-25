@@ -3,7 +3,16 @@
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { countries, dialForCountry } from "@/lib/countries";
-import { phoneCountryKey, pickText, type FormField } from "@/lib/forms";
+import { uploadFile, ApiError } from "@/lib/api";
+import {
+  isFieldVisible,
+  MAX_FILES_PER_FIELD,
+  parseFileIds,
+  phoneCountryKey,
+  pickText,
+  type FormField,
+  type StoredFile,
+} from "@/lib/forms";
 
 const inputClass =
   "mt-2 w-full rounded-[8px] border border-line bg-surface px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-highlight";
@@ -12,14 +21,23 @@ export default function DynamicForm({
   fields,
   values,
   onChange,
+  formId,
+  files = [],
+  onFilesChange,
 }: {
   fields: FormField[];
   values: Record<string, string>;
   onChange: (values: Record<string, string>) => void;
+  formId?: string;
+  files?: StoredFile[];
+  onFilesChange?: (files: StoredFile[]) => void;
 }) {
   const { locale, dictionary } = useLanguage();
   const copy = dictionary.dashboard.profileForm;
+  const formsCopy = dictionary.dashboard.forms;
   const [phoneTouched, setPhoneTouched] = useState<Record<string, boolean>>({});
+  const [uploadingKey, setUploadingKey] = useState("");
+  const [fileError, setFileError] = useState("");
 
   const countryOptions = useMemo(
     () =>
@@ -47,13 +65,62 @@ export default function DynamicForm({
     onChange(next);
   }
 
+  async function uploadSelectedFiles(field: FormField, incoming: File[]) {
+    if (incoming.length === 0 || !formId) return;
+
+    const currentIds = parseFileIds(values[field.key]);
+    if (currentIds.length + incoming.length > MAX_FILES_PER_FIELD) {
+      setFileError(formsCopy.uploadTooMany);
+      return;
+    }
+
+    setUploadingKey(field.key);
+    setFileError("");
+
+    const uploaded: StoredFile[] = [];
+    try {
+      for (const file of incoming) {
+        const body = new FormData();
+        body.append("fieldKey", field.key);
+        body.append("file", file);
+        uploaded.push(await uploadFile<StoredFile>(`/student/forms/${formId}/files`, body));
+      }
+    } catch (caught) {
+      const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
+      setFileError(
+        dictionary.dashboard.errors[code as keyof typeof dictionary.dashboard.errors] ||
+          formsCopy.uploadFailed,
+      );
+    } finally {
+      if (uploaded.length > 0) {
+        onChange({
+          ...values,
+          [field.key]: [...currentIds, ...uploaded.map((item) => item.id)].join(","),
+        });
+        onFilesChange?.([...files, ...uploaded]);
+      }
+      setUploadingKey("");
+    }
+  }
+
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {fields.map((field) => {
+        if (!isFieldVisible(field, values)) {
+          return null;
+        }
+
         const label = pickText(field.label, locale);
         const placeholder = pickText(field.placeholder, locale);
-        const wide = field.type === "textarea" || field.type === "phone" || field.type === "radio";
+        const wide =
+          field.type === "textarea" ||
+          field.type === "phone" ||
+          field.type === "radio" ||
+          field.type === "file";
         const requiredMark = field.required ? " *" : "";
+        const storedFiles = parseFileIds(values[field.key])
+          .map((id) => files.find((item) => item.id === id))
+          .filter((item): item is StoredFile => Boolean(item));
 
         if (field.type === "checkbox") {
           return (
@@ -67,6 +134,47 @@ export default function DynamicForm({
               {label}
               {requiredMark}
             </label>
+          );
+        }
+
+        if (field.type === "file") {
+          return (
+            <div key={field.id} className="md:col-span-2">
+              <p className="text-xs font-semibold text-ink">
+                {label}
+                {requiredMark}
+              </p>
+              <label className="mt-2 flex cursor-pointer flex-col gap-2 rounded-[8px] border border-dashed border-line bg-surface px-3 py-3 text-sm font-normal text-ink">
+                <span>{uploadingKey === field.key ? formsCopy.uploading : placeholder || formsCopy.uploadAnyFile}</span>
+                <input
+                  type="file"
+                  multiple
+                  className="text-sm"
+                  disabled={!formId || uploadingKey === field.key}
+                  onChange={(event) => {
+                    const selected = Array.from(event.target.files ?? []);
+                    event.target.value = "";
+                    void uploadSelectedFiles(field, selected);
+                  }}
+                />
+              </label>
+              {storedFiles.length > 0 ? (
+                <ul className="mt-2 space-y-1 text-xs text-muted">
+                  {storedFiles.map((stored) => (
+                    <li key={stored.id}>
+                      {formsCopy.uploadedFile.replace("{name}", stored.fileName)}{" "}
+                      <a
+                        href={`/backend/student/files/${stored.id}`}
+                        className="font-semibold text-primary"
+                      >
+                        {formsCopy.downloadFile}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {fileError ? <p className="mt-2 text-xs text-ink">{fileError}</p> : null}
+            </div>
           );
         }
 

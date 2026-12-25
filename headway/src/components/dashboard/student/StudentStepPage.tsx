@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import DynamicForm from "@/components/forms/DynamicForm";
 import { api, ApiError } from "@/lib/api";
-import { phoneCountryKey, pickText, type FormDefinition } from "@/lib/forms";
+import { phoneCountryKey, pickText, type FormDefinition, type StoredFile } from "@/lib/forms";
 import StudentJourney, {
   StepBadgeIcon,
   StepStrip,
@@ -38,6 +38,7 @@ type StepPayload = {
   previousId: string | null;
   nextId: string | null;
   complete: boolean;
+  files?: StoredFile[];
 };
 
 export default function StudentStepPage({ formId }: { formId: string }) {
@@ -47,29 +48,46 @@ export default function StudentStepPage({ formId }: { formId: string }) {
   const studentSteps = useStudentSteps();
   const steps = studentSteps?.steps ?? [];
   const [step, setStep] = useState<StepPayload | null>(null);
+  const [loadedFormId, setLoadedFormId] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [files, setFiles] = useState<StoredFile[]>([]);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const stepReady = Boolean(step) && loadedFormId === formId;
 
   useEffect(() => {
+    let cancelled = false;
+
     api<StepPayload>(`/student/forms/${formId}`)
       .then((result) => {
+        if (cancelled) return;
         setStep(result);
         setValues(withDefaults(result.form, result.values || {}));
+        setFiles(result.files || []);
+        setError("");
+        setStatus("");
+        setLoadedFormId(formId);
       })
       .catch((caught) => {
-        if (caught instanceof ApiError && caught.code === "STEP_LOCKED") {
-          router.replace("/student");
-          return;
-        }
+        if (cancelled) return;
         const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
+        setStep(null);
+        setValues({});
+        setFiles([]);
         setError(copy.errors[code as keyof typeof copy.errors] || copy.errors.REQUEST_FAILED);
+        setStatus("");
+        setLoadedFormId(formId);
       });
-  }, [copy.errors, formId, router]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [copy.errors, formId]);
 
   async function save(goNext: boolean) {
-    if (!step) return;
+    if (!step || loadedFormId !== formId) return;
     setPending(true);
     setError("");
     setStatus("");
@@ -102,14 +120,43 @@ export default function StudentStepPage({ formId }: { formId: string }) {
     void save(true);
   }
 
-  if (!step) {
-    return <p className="text-sm text-muted">{error || copy.loading}</p>;
+  useEffect(() => {
+    if (!stepReady) return;
+    if (!window.location.pathname.startsWith("/student/forms/")) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const form = formRef.current;
+      if (!form) return;
+      const scroller = form.closest(".page-scroll");
+      if (scroller instanceof HTMLElement) {
+        const formTop = form.getBoundingClientRect().top;
+        const scrollerTop = scroller.getBoundingClientRect().top;
+        scroller.scrollTo({
+          top: Math.max(0, scroller.scrollTop + (formTop - scrollerTop) - 16),
+          behavior: "smooth",
+        });
+        return;
+      }
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [formId, stepReady]);
+
+  if (!stepReady || !step) {
+    return (
+      <p className="text-sm text-muted">
+        {loadedFormId === formId ? error || copy.loading : copy.loading}
+      </p>
+    );
   }
 
   return (
     <StudentJourney steps={steps} activeId={formId}>
       <form
-        className="rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_rgba(35,58,44,0.04)] md:p-6"
+        id="student-form"
+        ref={formRef}
+        className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_rgba(35,58,44,0.04)] md:p-6"
         onSubmit={onSubmit}
       >
         <StepStrip steps={steps} activeId={formId} />
@@ -118,8 +165,10 @@ export default function StudentStepPage({ formId }: { formId: string }) {
             <StepBadgeIcon index={step.index} className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-[11px] font-bold tracking-[0.16em] text-muted uppercase">
-              {copy.stepLabel} {step.index} {copy.ofWord} {step.total}
+            <p className="text-[11px] font-bold tracking-[0.16em] text-muted uppercase" dir={locale === "ar" ? "rtl" : "ltr"}>
+              {copy.stepProgress
+                .replace("{index}", `\u2068${step.index}\u2069`)
+                .replace("{total}", `\u2068${step.total}\u2069`)}
             </p>
             <h2 className="mt-1 text-[21px] font-bold tracking-[-0.03em] text-ink">
               {pickText(step.form.title, locale)}
@@ -128,7 +177,14 @@ export default function StudentStepPage({ formId }: { formId: string }) {
           </div>
         </div>
 
-        <DynamicForm fields={step.form.fields} values={values} onChange={setValues} />
+        <DynamicForm
+          fields={step.form.fields}
+          values={values}
+          onChange={setValues}
+          formId={formId}
+          files={files}
+          onFilesChange={setFiles}
+        />
         {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
         {status ? <p className="mt-4 text-sm text-highlight">{status}</p> : null}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
@@ -137,14 +193,14 @@ export default function StudentStepPage({ formId }: { formId: string }) {
               href={`/student/forms/${step.previousId}`}
               className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
             >
-              {copy.forms.previous}
+              {locale === "ar" ? `${copy.forms.previous} →` : `← ${copy.forms.previous}`}
             </Link>
           ) : (
             <Link
               href="/student"
               className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
             >
-              {copy.forms.previous}
+              {locale === "ar" ? `${copy.forms.previous} →` : `← ${copy.forms.previous}`}
             </Link>
           )}
           <button
@@ -152,7 +208,11 @@ export default function StudentStepPage({ formId }: { formId: string }) {
             disabled={pending}
             className="rounded-[9px] bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary disabled:opacity-70"
           >
-            {pending ? copy.saving : copy.forms.saveContinue}
+            {pending
+              ? copy.saving
+              : locale === "ar"
+                ? `← ${copy.forms.saveContinue}`
+                : `${copy.forms.saveContinue} →`}
           </button>
         </div>
       </form>
