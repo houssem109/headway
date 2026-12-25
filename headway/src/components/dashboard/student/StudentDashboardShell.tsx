@@ -192,7 +192,7 @@ export default function StudentDashboardShell({
           </div>
         ) : null}
 
-        <main className="px-4 py-6 md:px-6 md:py-8">{children}</main>
+        <main className="px-4 py-6 md:px-8 md:py-7">{children}</main>
       </div>
     </div>
   );
