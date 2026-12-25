@@ -1,6 +1,7 @@
 import { chromium, type Browser } from "playwright";
 import { fetchAnabinDetail } from "./client.js";
 import { officialFicheHtml } from "./ficheHtml.js";
+import { renderFichePdf } from "./fichePdf.js";
 import type { AnabinRecordType } from "./types.js";
 
 const CACHE_TTL_MS = Number(process.env.ANABIN_PDF_CACHE_MS || 8 * 60 * 1000);
@@ -14,6 +15,9 @@ const hits = new Map<string, number[]>();
 
 let browser: Browser | null = null;
 let launching: Promise<Browser> | null = null;
+let chromiumUnavailable = false;
+
+const LAUNCH_ARGS = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"];
 
 export class AnabinPdfError extends Error {
   status: number;
@@ -28,12 +32,12 @@ export class AnabinPdfError extends Error {
 
 async function launchBrowser() {
   try {
-    return await chromium.launch({ headless: true });
+    return await chromium.launch({ headless: true, args: LAUNCH_ARGS });
   } catch {
     try {
-      return await chromium.launch({ headless: true, channel: "chrome" });
+      return await chromium.launch({ headless: true, channel: "chrome", args: LAUNCH_ARGS });
     } catch {
-      return await chromium.launch({ headless: true, channel: "msedge" });
+      return await chromium.launch({ headless: true, channel: "msedge", args: LAUNCH_ARGS });
     }
   }
 }
@@ -93,9 +97,7 @@ export function allowPdfRequest(ip: string, now = Date.now(), limit = 12, window
   return true;
 }
 
-async function printLiveFiche(type: AnabinRecordType, id: string): Promise<Buffer> {
-  const detail = await fetchAnabinDetail(type, id);
-  const html = officialFicheHtml(type, detail);
+async function printWithBrowser(html: string): Promise<Buffer> {
   const instance = await getBrowser();
   const page = await instance.newPage();
 
@@ -111,6 +113,22 @@ async function printLiveFiche(type: AnabinRecordType, id: string): Promise<Buffe
   } finally {
     await page.close();
   }
+}
+
+async function printLiveFiche(type: AnabinRecordType, id: string): Promise<Buffer> {
+  const detail = await fetchAnabinDetail(type, id);
+  const forceBuiltin = process.env.ANABIN_PDF_ENGINE === "pdfkit";
+
+  if (!forceBuiltin && !chromiumUnavailable) {
+    try {
+      return await printWithBrowser(officialFicheHtml(type, detail));
+    } catch (error) {
+      chromiumUnavailable = true;
+      console.error("Anabin Chromium print is unavailable. Writing the fiche PDF directly.", error);
+    }
+  }
+
+  return renderFichePdf(type, detail);
 }
 
 export async function getAnabinPdf(
@@ -141,6 +159,7 @@ export async function getAnabinPdf(
       if (error instanceof AnabinPdfError) {
         throw error;
       }
+      console.error("Anabin PDF print failed.", error);
       throw new AnabinPdfError(
         "ANABIN_PDF_FAILED",
         "The Anabin fiche could not be printed. Open the official record and try again.",
