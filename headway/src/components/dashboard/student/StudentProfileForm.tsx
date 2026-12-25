@@ -98,7 +98,7 @@ export default function StudentProfileForm({
             value={user.email}
             disabled
             readOnly
-            className="mt-2 w-full cursor-not-allowed rounded-2xl border border-line bg-surface-muted px-4 py-3 text-sm font-normal text-muted outline-none"
+            className="mt-2 w-full cursor-not-allowed rounded-[8px] border border-line bg-surface-muted px-3 py-2.5 text-sm font-normal text-muted outline-none"
             autoComplete="email"
           />
         </label>
@@ -112,7 +112,7 @@ export default function StudentProfileForm({
         <button
           type="submit"
           disabled={pending || !form}
-          className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:opacity-70"
+          className="rounded-[9px] bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:opacity-70"
         >
           {pending ? copy.saving : copy.save}
         </button>

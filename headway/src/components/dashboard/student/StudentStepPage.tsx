@@ -7,6 +7,11 @@ import { useLanguage } from "@/components/language/LanguageProvider";
 import DynamicForm from "@/components/forms/DynamicForm";
 import { api, ApiError } from "@/lib/api";
 import { phoneCountryKey, pickText, type FormDefinition } from "@/lib/forms";
+import StudentJourney, {
+  StepBadgeIcon,
+  StepStrip,
+  useStudentSteps,
+} from "@/components/dashboard/student/StudentJourney";
 
 function withDefaults(form: FormDefinition, values: Record<string, string>) {
   const next = { ...values };
@@ -39,6 +44,8 @@ export default function StudentStepPage({ formId }: { formId: string }) {
   const router = useRouter();
   const { locale, dictionary } = useLanguage();
   const copy = dictionary.dashboard;
+  const studentSteps = useStudentSteps();
+  const steps = studentSteps?.steps ?? [];
   const [step, setStep] = useState<StepPayload | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -73,6 +80,7 @@ export default function StudentStepPage({ formId }: { formId: string }) {
         body: JSON.stringify({ values }),
       });
       setStatus(copy.saved);
+      studentSteps?.refreshSteps();
       if (goNext) {
         if (!result.complete) {
           setError(copy.forms.completeRequired);
@@ -99,39 +107,55 @@ export default function StudentStepPage({ formId }: { formId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <p className="text-xs font-semibold tracking-[0.18em] text-highlight uppercase">
-        {copy.stepLabel} {step.index} / {step.total}
-      </p>
-      <h1 className="mt-3 text-3xl font-bold text-ink">{pickText(step.form.title, locale)}</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">{pickText(step.form.description, locale)}</p>
+    <StudentJourney steps={steps} activeId={formId}>
+      <form
+        className="rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_rgba(35,58,44,0.04)] md:p-6"
+        onSubmit={onSubmit}
+      >
+        <StepStrip steps={steps} activeId={formId} />
+        <div className="mb-6 flex items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-chip text-primary">
+            <StepBadgeIcon index={step.index} className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.16em] text-muted uppercase">
+              {copy.stepLabel} {step.index} {copy.ofWord} {step.total}
+            </p>
+            <h2 className="mt-1 text-[21px] font-bold tracking-[-0.03em] text-ink">
+              {pickText(step.form.title, locale)}
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-muted">{pickText(step.form.description, locale)}</p>
+          </div>
+        </div>
 
-      <form className="mt-6 rounded-[28px] border border-line bg-surface p-5 md:p-7" onSubmit={onSubmit}>
         <DynamicForm fields={step.form.fields} values={values} onChange={setValues} />
         {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
         {status ? <p className="mt-4 text-sm text-highlight">{status}</p> : null}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           {step.previousId ? (
             <Link
               href={`/student/forms/${step.previousId}`}
-              className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink"
+              className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
             >
               {copy.forms.previous}
             </Link>
           ) : (
-            <Link href="/student" className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ink">
+            <Link
+              href="/student"
+              className="rounded-[9px] border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink"
+            >
               {copy.forms.previous}
             </Link>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary disabled:opacity-70"
+            className="rounded-[9px] bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary disabled:opacity-70"
           >
             {pending ? copy.saving : copy.forms.saveContinue}
           </button>
         </div>
       </form>
-    </div>
+    </StudentJourney>
   );
 }
