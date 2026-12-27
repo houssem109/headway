@@ -482,7 +482,7 @@
     "title": "Reconnaissance anabin et fiches",
     "subtitle": "Trouvez un diplôme, une université ou une section de bac tunisien, puis imprimez la fiche en direct depuis anabin.kmk.org.",
     "openAnabin": "Ouvrir anabin.kmk.org",
-    "disclaimer": "Headaway imprime ces PDF en direct depuis anabin pour vous aider à préparer votre dossier. Ils sont réservés à un usage personnel et non commercial. Ils ne remplacent pas une attestation ZAB. Vérifiez toujours le titre et les conditions sur la fiche.",
+    "disclaimer": "anabin ne conserve pas de fichiers PDF pour ces fiches. Télécharger le PDF imprime la vue d’impression officielle anabin de la fiche en direct. Ces impressions sont réservées à un usage personnel et non commercial. Elles ne remplacent pas une attestation ZAB. Vérifiez toujours le titre et les conditions sur la fiche.",
     "officialSearchCopied": "anabin ne peut pas recevoir une recherche depuis le lien. La Tunisie est déjà sélectionnée. Collez « {term} » dans Ihre Suche pour afficher cette fiche.",
     "officialSearchHint": "Sur anabin, collez cet intitulé officiel dans Ihre Suche :",
     "tabs": {

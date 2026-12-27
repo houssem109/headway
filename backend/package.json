@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "postinstall": "playwright install chromium",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/anabin/search.test.ts src/anabin/normalize.test.ts src/anabin/sync.test.ts src/anabin/pdf.test.ts src/anabin/fichePdf.test.ts"
+    "test": "tsx --test src/anabin/search.test.ts src/anabin/normalize.test.ts src/anabin/sync.test.ts src/anabin/pdf.test.ts src/anabin/fichePdf.test.ts src/anabin/printLayout.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

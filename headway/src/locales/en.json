@@ -482,7 +482,7 @@
     "title": "Anabin recognition and fiche finder",
     "subtitle": "Find a Tunisian degree, university, or bac section, then print the live fiche from anabin.kmk.org.",
     "openAnabin": "Open anabin.kmk.org",
-    "disclaimer": "Headaway prints these PDFs live from Anabin so you can prepare your own file. They are for personal, non-commercial use. They do not replace an official ZAB attestation. Always check the title and conditions on the fiche.",
+    "disclaimer": "Anabin does not store PDF files for these fiches. Download PDF prints the official Anabin print view of the live record. These printouts are for personal, non-commercial use. They do not replace an official ZAB attestation. Always check the title and conditions on the fiche.",
     "officialSearchCopied": "Anabin cannot take a search from the link. Tunisia is already selected. Paste “{term}” into Ihre Suche to show this fiche.",
     "officialSearchHint": "On Anabin, paste this official title into Ihre Suche:",
     "tabs": {
