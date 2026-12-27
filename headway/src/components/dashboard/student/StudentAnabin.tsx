@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ExternalLink, FileText, RotateCcw } from "lucide-react";
+import { Check, Copy, ExternalLink, RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
@@ -47,9 +47,7 @@ export default function StudentAnabin() {
   const [filters, setFilters] = useState<AnabinFilters>(emptyFilters);
   const [visible, setVisible] = useState(12);
   const [highlight, setHighlight] = useState("");
-  const [pdfBusy, setPdfBusy] = useState("");
-  const [pdfError, setPdfError] = useState("");
-  const [officialSearch, setOfficialSearch] = useState("");
+  const [copiedSearch, setCopiedSearch] = useState("");
   const [schoolOpen, setSchoolOpen] = useState(false);
   const [schoolIndex, setSchoolIndex] = useState(-1);
   const schoolRef = useRef<HTMLInputElement>(null);
@@ -127,17 +125,30 @@ export default function StudentAnabin() {
     setFilters(emptyFilters);
     setVisible(12);
     setHighlight("");
-    setOfficialSearch("");
+    setCopiedSearch("");
   }
 
-  function rememberOfficialSearch(term: string) {
+  async function copyOfficialSearch(term: string) {
     const value = term.trim();
     if (!value) {
-      setOfficialSearch("");
       return;
     }
-    void navigator.clipboard?.writeText(value).catch(() => undefined);
-    setOfficialSearch(value);
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedSearch(value);
+      return;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(area);
+      setCopiedSearch(copied ? value : "");
+    }
   }
 
   function chooseGoal(goal: AnabinFilters["goal"]) {
@@ -181,35 +192,6 @@ export default function StudentAnabin() {
     }
     setVisible(12);
     setHighlight(parent.id);
-  }
-
-  async function openPdf(type: "degree" | "institution" | "bac", id: string, download: boolean) {
-    setPdfError("");
-    setPdfBusy(`${type}:${id}:${download ? "download" : "view"}`);
-    const href = `/backend/api/anabin/pdf/${type}/${id}${download ? "?download=1" : ""}`;
-    const preview = download ? null : window.open(href, "_blank");
-    try {
-      const response = await fetch(href, { credentials: "include" });
-      if (!response.ok) {
-        preview?.close();
-        const data = (await response.json().catch(() => ({}))) as { code?: string };
-        throw new ApiError(data.code || "ANABIN_PDF_FAILED", response.status);
-      }
-      if (download) {
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `anabin-${type}-${id}.pdf`;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      }
-    } catch (caught) {
-      const code = caught instanceof ApiError ? caught.code : "ANABIN_PDF_FAILED";
-      setPdfError(copy.errors[code as keyof typeof copy.errors] || copy.errors.ANABIN_PDF_FAILED);
-    } finally {
-      setPdfBusy("");
-    }
   }
 
   const syncedLabel = catalog?.lastSyncedAt
@@ -482,13 +464,9 @@ export default function StudentAnabin() {
               {copy.lastSynced}: <span dir="ltr">{syncedLabel}</span>
             </p>
           </div>
-          <p className="mt-3 rounded-2xl bg-[#eaf5ee] px-4 py-3 text-sm leading-6 text-muted">
-            {tab === "institutions" ? copy.institutionHelp : tab === "bac" ? copy.bacHelp : copy.degreeHelp}
-          </p>
-          {pdfError ? <p className="mt-3 text-sm text-[#8a2d24]">{pdfError}</p> : null}
-          {officialSearch ? (
-            <p className="mt-3 rounded-2xl bg-chip px-4 py-3 text-sm leading-6 text-ink">
-              {copy.officialSearchCopied.replace("{term}", officialSearch)}
+          {tab === "institutions" || tab === "bac" ? (
+            <p className="mt-3 rounded-2xl bg-[#eaf5ee] px-4 py-3 text-sm leading-6 text-muted">
+              {tab === "institutions" ? copy.institutionHelp : copy.bacHelp}
             </p>
           ) : null}
 
@@ -501,7 +479,7 @@ export default function StudentAnabin() {
                   href={sourceLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => rememberOfficialSearch(filters.query)}
+                  onClick={() => copyOfficialSearch(filters.query)}
                   className="inline-flex min-h-11 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary"
                 >
                   {copy.checkLive}
@@ -541,17 +519,13 @@ export default function StudentAnabin() {
                           {copy.germanReference}: <strong>{degree.germanReference}</strong>
                         </p>
                       ) : null}
-                      <PdfActions
-                        busy={pdfBusy}
+                      <OfficialPrintActions
                         copy={copy}
-                        onDownload={() => openPdf("degree", degree.id, true)}
-                        onView={() => openPdf("degree", degree.id, false)}
+                        copied={copiedSearch === officialSearchTerm(degree)}
                         officialUrl={degree.officialUrl}
                         officialSearch={officialSearchTerm(degree)}
-                        onOpenOfficial={rememberOfficialSearch}
-                        searchHint={copy.officialSearchHint}
+                        onCopy={copyOfficialSearch}
                         id={degree.id}
-                        type="degree"
                       />
                       {degree.institutionIds.length ? (
                         <details className="mt-3 text-sm text-muted">
@@ -601,17 +575,13 @@ export default function StudentAnabin() {
                       <p className="mt-1 text-sm text-muted">
                         {[institution.city, institution.parentName].filter(Boolean).join(" · ")}
                       </p>
-                      <PdfActions
-                        busy={pdfBusy}
+                      <OfficialPrintActions
                         copy={copy}
-                        onDownload={() => openPdf("institution", institution.id, true)}
-                        onView={() => openPdf("institution", institution.id, false)}
+                        copied={copiedSearch === officialSearchTerm(institution)}
                         officialUrl={institution.officialUrl}
                         officialSearch={officialSearchTerm(institution)}
-                        onOpenOfficial={rememberOfficialSearch}
-                        searchHint={copy.officialSearchHint}
+                        onCopy={copyOfficialSearch}
                         id={institution.id}
-                        type="institution"
                       />
                       {linked.length ? (
                         <button
@@ -658,18 +628,14 @@ export default function StudentAnabin() {
                       {bac.accessRules[0]?.access || copy.bacHelp}
                       {bac.accessRules[0]?.bindingComment ? ` · ${bac.accessRules[0].bindingComment}` : ""}
                     </p>
-                    <PdfActions
-                      busy={pdfBusy}
+                    <OfficialPrintActions
                       copy={copy}
-                      onDownload={() => openPdf("bac", bac.id, true)}
-                      onView={() => openPdf("bac", bac.id, false)}
+                      copied={copiedSearch === officialSearchTerm(bac)}
                       officialUrl={bac.officialUrl}
                       officialSearch={officialSearchTerm(bac)}
-                      onOpenOfficial={rememberOfficialSearch}
-                      searchHint={copy.officialSearchHint}
+                      onCopy={copyOfficialSearch}
                       id={bac.id}
                       displayId={bac.code || bac.id}
-                      type="bac"
                     />
                   </article>
                 );
@@ -703,77 +669,76 @@ export default function StudentAnabin() {
   );
 }
 
-function PdfActions({
-  busy,
+function boldIhreSuche(hint: string) {
+  const marker = "Ihre Suche";
+  const index = hint.indexOf(marker);
+  if (index < 0) return hint;
+  return (
+    <>
+      {hint.slice(0, index)}
+      <strong className="font-bold text-ink">{marker}</strong>
+      {hint.slice(index + marker.length)}
+    </>
+  );
+}
+
+function OfficialPrintActions({
   copy,
-  onDownload,
-  onView,
+  copied,
   officialUrl,
   officialSearch,
-  onOpenOfficial,
-  searchHint,
+  onCopy,
   id,
   displayId,
-  type,
 }: {
-  busy: string;
   copy: {
-    downloadPdf: string;
-    viewPdf: string;
-    printing: string;
+    copySearch: string;
+    copiedSearch: string;
     openOfficial: string;
+    officialSearchHint: string;
   };
-  onDownload: () => void;
-  onView: () => void;
+  copied: boolean;
   officialUrl: string;
   officialSearch: string;
-  onOpenOfficial: (term: string) => void;
-  searchHint: string;
+  onCopy: (term: string) => void;
   id: string;
   displayId?: string;
-  type: "degree" | "institution" | "bac";
 }) {
-  const downloading = busy === `${type}:${id}:download`;
-  const viewing = busy === `${type}:${id}:view`;
-
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        onClick={onDownload}
-        disabled={Boolean(busy)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-primary px-3 text-sm font-semibold text-on-primary disabled:opacity-70"
-      >
-        <Download className="h-4 w-4" />
-        {downloading ? copy.printing : copy.downloadPdf}
-      </button>
-      <button
-        type="button"
-        onClick={onView}
-        disabled={Boolean(busy)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3 text-sm font-semibold text-primary disabled:opacity-70"
-      >
-        <FileText className="h-4 w-4" />
-        {viewing ? copy.printing : copy.viewPdf}
-      </button>
-      <a
-        href={officialUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => onOpenOfficial(officialSearch)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3 text-sm font-semibold text-primary"
-      >
-        {copy.openOfficial}
-        <ExternalLink className="h-4 w-4" />
-      </a>
-      <small className="ms-auto text-muted" dir="ltr">
-        {displayId || id}
-      </small>
+    <div className="mt-4 grid gap-3">
       {officialSearch ? (
-        <p className="basis-full text-sm leading-6 text-muted">
-          {searchHint} <strong className="text-ink">{officialSearch}</strong>
-        </p>
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-chip px-3 py-2">
+          <p className="min-w-0 flex-1 text-sm leading-6 text-muted">
+            {boldIhreSuche(copy.officialSearchHint)}{" "}
+            <strong className="text-ink" dir="ltr">
+              {officialSearch}
+            </strong>
+          </p>
+          <button
+            type="button"
+            onClick={() => onCopy(officialSearch)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-primary px-3 text-sm font-semibold text-on-primary"
+          >
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? copy.copiedSearch : copy.copySearch}
+          </button>
+        </div>
       ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={officialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onCopy(officialSearch)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3 text-sm font-semibold text-primary"
+        >
+          {copy.openOfficial}
+          <ExternalLink className="h-4 w-4" />
+        </a>
+        <small className="ms-auto text-muted" dir="ltr">
+          {displayId || id}
+        </small>
+      </div>
     </div>
   );
 }
