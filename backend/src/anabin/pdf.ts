@@ -1,5 +1,8 @@
 import { chromium, type Browser } from "playwright";
+import { fetchAnabinDetail } from "./client.js";
 import { captureOfficialAnabinPrint } from "./officialPrint.js";
+import { officialPrintDocumentFromDetail } from "./printModel.js";
+import { renderOfficialPrintPdf } from "./printPdf.js";
 import type { AnabinRecordType } from "./types.js";
 
 const CACHE_TTL_MS = Number(process.env.ANABIN_PDF_CACHE_MS || 8 * 60 * 1000);
@@ -12,6 +15,7 @@ const hits = new Map<string, number[]>();
 
 let browser: Browser | null = null;
 let launching: Promise<Browser> | null = null;
+let browserUnavailable = false;
 
 const LAUNCH_ARGS = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"];
 
@@ -27,15 +31,26 @@ export class AnabinPdfError extends Error {
 }
 
 async function launchBrowser() {
+  const errors: string[] = [];
   try {
     return await chromium.launch({ headless: true, args: LAUNCH_ARGS });
-  } catch {
-    try {
-      return await chromium.launch({ headless: true, channel: "chrome", args: LAUNCH_ARGS });
-    } catch {
-      return await chromium.launch({ headless: true, channel: "msedge", args: LAUNCH_ARGS });
-    }
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error));
   }
+
+  try {
+    return await chromium.launch({ headless: true, channel: "chrome", args: LAUNCH_ARGS });
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error));
+  }
+
+  try {
+    return await chromium.launch({ headless: true, channel: "msedge", args: LAUNCH_ARGS });
+  } catch (error) {
+    errors.push(error instanceof Error ? error.message : String(error));
+  }
+
+  throw new Error(errors.filter(Boolean).join(" | ") || "Chromium could not be launched.");
 }
 
 async function getBrowser() {
@@ -43,11 +58,19 @@ async function getBrowser() {
     return browser;
   }
 
+  if (browserUnavailable) {
+    throw new Error("Chromium could not be launched.");
+  }
+
   if (!launching) {
     launching = launchBrowser()
       .then((instance) => {
         browser = instance;
         return instance;
+      })
+      .catch((error) => {
+        browserUnavailable = true;
+        throw error;
       })
       .finally(() => {
         launching = null;
@@ -94,8 +117,14 @@ export function allowPdfRequest(ip: string, now = Date.now(), limit = 12, window
 }
 
 async function printLiveFiche(type: AnabinRecordType, id: string): Promise<Buffer> {
-  const instance = await getBrowser();
-  return captureOfficialAnabinPrint(instance, type, id);
+  try {
+    const instance = await getBrowser();
+    return await captureOfficialAnabinPrint(instance, type, id);
+  } catch (error) {
+    console.error("Anabin Chromium print is unavailable. Writing the fiche PDF from live Anabin data.", error);
+    const detail = await fetchAnabinDetail(type, id);
+    return renderOfficialPrintPdf(officialPrintDocumentFromDetail(type, detail));
+  }
 }
 
 export async function getAnabinPdf(
