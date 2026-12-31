@@ -12,7 +12,7 @@ describe("Anabin sync fallback", () => {
     const previousCwd = process.cwd();
     const temp = await mkdtemp(path.join(os.tmpdir(), "anabin-sync-"));
     process.chdir(temp);
-    process.env.ANABIN_FORCE_FILE_STORE = "1";
+    process.env.ANABIN_FORCE_MEMORY_STORE = "1";
     resetAnabinCatalogMemory();
 
     try {

@@ -1,5 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readLocalFormCatalog } from "../db/seedFromLocal.js";
+import { getPrisma, isPrismaEnabled } from "../lib/prisma.js";
 import { getAdminClient } from "../lib/supabase.js";
 import { isSchemaMissing } from "../utils/http.js";
 import {
@@ -10,63 +10,63 @@ import {
 } from "../utils/forms.js";
 
 const CATALOG_ID = "default";
-const FILE_PATH = path.join(process.cwd(), "data", "form-catalog.json");
 
 let memoryCatalog: FormCatalog | null = null;
-let warnedMissingTable = false;
-
-async function readFileCatalog(): Promise<FormCatalog | null> {
-  try {
-    const raw = await readFile(FILE_PATH, "utf8");
-    return readCatalog(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-async function writeFileCatalog(catalog: FormCatalog) {
-  await mkdir(path.dirname(FILE_PATH), { recursive: true });
-  await writeFile(FILE_PATH, JSON.stringify(catalog, null, 2), "utf8");
-}
 
 async function readTableCatalog(): Promise<FormCatalog | "missing" | null> {
-  const admin = getAdminClient();
-  const { data, error } = await admin
-    .from("form_catalog")
-    .select("catalog")
-    .eq("id", CATALOG_ID)
-    .maybeSingle();
-
-  if (error) {
-    if (isSchemaMissing(error)) {
-      return "missing";
+  if (!isPrismaEnabled()) {
+    // Same database through the Supabase API until DATABASE_URL is set.
+    const { data, error } = await getAdminClient()
+      .from("form_catalog")
+      .select("catalog")
+      .eq("id", CATALOG_ID)
+      .maybeSingle();
+    if (error) {
+      if (isSchemaMissing(error)) {
+        return "missing";
+      }
+      throw error;
     }
-    throw error;
+    return data ? parseStoredCatalog(data.catalog) : null;
   }
 
-  if (!data) {
-    return null;
-  }
-
-  return readCatalog(data.catalog);
+  const row = await getPrisma().formCatalog.findUnique({ where: { id: CATALOG_ID } });
+  return row ? parseStoredCatalog(row.catalog) : null;
 }
 
-async function writeTableCatalog(catalog: FormCatalog): Promise<boolean> {
-  const admin = getAdminClient();
-  const { error } = await admin.from("form_catalog").upsert({
-    id: CATALOG_ID,
-    catalog,
-    updated_at: new Date().toISOString(),
-  });
+function parseStoredCatalog(value: unknown): FormCatalog {
+  const catalog = readCatalog(value);
+  if (!catalog) {
+    // Never replace a stored catalog we failed to read with the default one.
+    throw new Error("The stored form catalog could not be read.");
+  }
+  return catalog;
+}
 
-  if (error) {
-    if (isSchemaMissing(error)) {
-      return false;
+async function writeTableCatalog(catalog: FormCatalog): Promise<void> {
+  if (!isPrismaEnabled()) {
+    const { error } = await getAdminClient().from("form_catalog").upsert({
+      id: CATALOG_ID,
+      catalog,
+      updated_at: new Date().toISOString(),
+    });
+    if (error && !isSchemaMissing(error)) {
+      throw error;
     }
-    throw error;
+    return;
   }
 
-  return true;
+  await getPrisma().formCatalog.upsert({
+    where: { id: CATALOG_ID },
+    create: {
+      id: CATALOG_ID,
+      catalog,
+    },
+    update: {
+      catalog,
+      updatedAt: new Date(),
+    },
+  });
 }
 
 function documentFileField(
@@ -215,56 +215,22 @@ export async function loadCatalog(): Promise<FormCatalog> {
     return withCatalogExamples(memoryCatalog);
   }
 
-  try {
-    const tableCatalog = await readTableCatalog();
-    if (tableCatalog && tableCatalog !== "missing") {
-      memoryCatalog = tableCatalog;
-      return withCatalogExamples(tableCatalog);
-    }
-
-    if (tableCatalog === null) {
-      const seeded = defaultCatalog();
-      const saved = await writeTableCatalog(seeded);
-      if (saved) {
-        memoryCatalog = seeded;
-        return seeded;
-      }
-    }
-
-    if (tableCatalog === "missing" && !warnedMissingTable) {
-      warnedMissingTable = true;
-      console.log("form_catalog table is missing. Using backend/data/form-catalog.json until the schema is updated.");
-    }
-  } catch (error) {
-    if (!isSchemaMissing(error as { code?: string; message?: string })) {
-      console.log("Could not read the form catalog from the database. Using the local copy.");
-    }
+  const tableCatalog = await readTableCatalog();
+  if (tableCatalog === "missing") {
+    memoryCatalog = (await readLocalFormCatalog()) || defaultCatalog();
+    return withCatalogExamples(memoryCatalog);
   }
 
-  const fileCatalog = await readFileCatalog();
-  if (fileCatalog) {
-    memoryCatalog = fileCatalog;
-    return withCatalogExamples(fileCatalog);
+  if (tableCatalog) {
+    memoryCatalog = tableCatalog;
+    return withCatalogExamples(tableCatalog);
   }
 
-  const seeded = defaultCatalog();
-  await writeFileCatalog(seeded);
-  memoryCatalog = seeded;
-  return seeded;
+  return saveCatalog(defaultCatalog());
 }
 
 export async function saveCatalog(catalog: FormCatalog): Promise<FormCatalog> {
+  await writeTableCatalog(catalog);
   memoryCatalog = catalog;
-
-  try {
-    const saved = await writeTableCatalog(catalog);
-    if (saved) {
-      return catalog;
-    }
-  } catch {
-    console.log("Could not save the form catalog to the database. Saving the local copy.");
-  }
-
-  await writeFileCatalog(catalog);
   return catalog;
 }

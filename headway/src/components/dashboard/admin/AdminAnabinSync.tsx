@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { api, ApiError } from "@/lib/api";
+import { formatSyncedAt } from "@/lib/anabin";
 
 type SyncStatus = {
   lastSyncedAt: string | null;
@@ -12,11 +13,14 @@ type SyncStatus = {
 };
 
 export default function AdminAnabinSync() {
-  const { dictionary } = useLanguage();
+  const { locale, dictionary } = useLanguage();
   const copy = dictionary.anabin;
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const syncedLabel = status?.lastSyncedAt
+    ? formatSyncedAt(status.lastSyncedAt, locale)
+    : copy.notSynced;
 
   function load() {
     api<SyncStatus>("/api/anabin/sync")
@@ -53,7 +57,7 @@ export default function AdminAnabinSync() {
       {error ? <p className="mt-4 rounded-2xl bg-surface-muted px-4 py-3 text-sm">{error}</p> : null}
       <section className="mt-6 rounded-[24px] border border-line bg-surface p-5">
         <p className="text-sm text-muted">
-          {copy.lastSynced}: <span dir="ltr">{status?.lastSyncedAt || copy.notSynced}</span>
+          {copy.lastSynced}: <span dir="ltr">{status ? syncedLabel : copy.loading}</span>
         </p>
         <p className="mt-2 text-sm text-ink">
           {copy.statusLabel}: {status?.status || copy.loading}

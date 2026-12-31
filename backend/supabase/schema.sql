@@ -155,6 +155,19 @@ create index if not exists student_files_student_idx on public.student_files (st
 
 alter table public.student_files enable row level security;
 
+create table if not exists public.pending_registrations (
+  email text primary key,
+  password_enc text not null,
+  code_hash text not null,
+  expires_at bigint not null,
+  attempts integer not null default 0,
+  last_sent_at bigint not null default 0,
+  mode text not null,
+  user_id text not null default ''
+);
+
+alter table public.pending_registrations enable row level security;
+
 drop policy if exists "student_files_select_own_or_admin" on public.student_files;
 create policy "student_files_select_own_or_admin"
 on public.student_files

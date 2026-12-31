@@ -243,6 +243,13 @@ export function findFiche(catalog: AnabinCatalog, fiche: string) {
   );
 }
 
+export function formatSyncedAt(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-TN" : locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
 export function officialSearchTerm(record: AnabinDegree | AnabinInstitution | AnabinBac): string {
   if ("title" in record) {
     return record.title.trim();

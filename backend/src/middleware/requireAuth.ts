@@ -25,7 +25,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
 

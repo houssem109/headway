@@ -46,7 +46,7 @@ export async function uploadStudentFile(req: Request, res: Response) {
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
     return sendError(res, 500, "FORM_FAILED", "Could not save this file.");
@@ -77,7 +77,7 @@ export async function downloadStudentFile(req: Request, res: Response) {
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
     return sendError(res, 500, "FORM_FAILED", "Could not load this file.");

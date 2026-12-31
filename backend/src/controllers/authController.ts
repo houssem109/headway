@@ -82,7 +82,7 @@ export async function register(req: Request, res: Response) {
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
 
@@ -133,7 +133,7 @@ export async function login(req: Request, res: Response) {
             res,
             503,
             "SCHEMA_MISSING",
-            "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+            "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
           );
         }
 
@@ -178,7 +178,7 @@ export async function login(req: Request, res: Response) {
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
 
@@ -194,12 +194,12 @@ export async function verifyEmail(req: Request, res: Response) {
     return sendError(res, 400, "VALIDATION", "Enter the 6-digit code sent to your email.");
   }
 
-  if (verifyPendingCode(email, code) !== "ok") {
+  if ((await verifyPendingCode(email, code)) !== "ok") {
     return sendError(res, 400, "INVALID_CODE", "That code is invalid or expired.");
   }
 
-  const pending = getPending(email);
-  const password = readPendingPassword(email);
+  const pending = await getPending(email);
+  const password = await readPendingPassword(email);
   if (!pending || !password) {
     return sendError(res, 400, "INVALID_CODE", "That code is invalid or expired.");
   }
@@ -210,7 +210,7 @@ export async function verifyEmail(req: Request, res: Response) {
     } else {
       const existing = await findAuthUserByEmail(email);
       if (existing && isEmailConfirmed(existing)) {
-        deletePending(email);
+        await deletePending(email);
         return sendError(res, 409, "EMAIL_TAKEN", "This email is already registered.");
       }
 
@@ -243,7 +243,7 @@ export async function verifyEmail(req: Request, res: Response) {
       return sendError(res, 500, "AUTH_FAILED", "Could not open the account.");
     }
 
-    deletePending(email);
+    await deletePending(email);
     return res.json({ user });
   } catch (profileError) {
     if (readErrorCode(profileError) === "SCHEMA_MISSING") {
@@ -251,7 +251,7 @@ export async function verifyEmail(req: Request, res: Response) {
         res,
         503,
         "SCHEMA_MISSING",
-        "Run backend/supabase/schema.sql in the Supabase SQL editor.",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
       );
     }
 

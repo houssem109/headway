@@ -12,6 +12,7 @@ import {
   filterInstitutions,
   filtersAreActive,
   findFiche,
+  formatSyncedAt,
   isNotFound,
   linkedDegreeIds,
   matchesSearch,
@@ -195,10 +196,7 @@ export default function StudentAnabin() {
   }
 
   const syncedLabel = catalog?.lastSyncedAt
-    ? new Intl.DateTimeFormat(locale === "ar" ? "ar-TN" : locale, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(catalog.lastSyncedAt))
+    ? formatSyncedAt(catalog.lastSyncedAt, locale)
     : copy.notSynced;
 
   if (error) {

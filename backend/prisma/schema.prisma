@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id        String         @id @db.Uuid
+  email     String         @unique
+  fullName  String         @default("") @map("full_name")
+  role      String         @default("student")
+  extra     Json           @default("{}")
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  dossier   StudentDossier?
+  files     StudentFile[]
+
+  @@index([role], map: "profiles_role_idx")
+  @@map("profiles")
+}
+
+model StudentDossier {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId         String   @unique @map("student_id") @db.Uuid
+  status            String   @default("draft")
+  profileSection    Json     @default("{}") @map("profile_section")
+  passportSection   Json     @default("{}") @map("passport_section")
+  studiesSection    Json     @default("{}") @map("studies_section")
+  universitySection Json     @default("{}") @map("university_section")
+  financeSection    Json     @default("{}") @map("finance_section")
+  documentsSection  Json     @default("{}") @map("documents_section")
+  progress          Int      @default(0) @db.SmallInt
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  student           Profile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([status], map: "student_dossiers_status_idx")
+  @@map("student_dossiers")
+}
+
+model FormCatalog {
+  id        String   @id
+  catalog   Json
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("form_catalog")
+}
+
+model AnabinCatalog {
+  id        String   @id
+  catalog   Json
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("anabin_catalog")
+}
+
+model StudentFile {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId     String   @map("student_id") @db.Uuid
+  formId        String   @map("form_id")
+  fieldKey      String   @map("field_key")
+  fileName      String   @map("file_name")
+  mimeType      String   @default("application/octet-stream") @map("mime_type")
+  sizeBytes     Int      @map("size_bytes")
+  contentBase64 String   @map("content_base64")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  student       Profile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, formId, fieldKey], map: "student_files_student_idx")
+  @@map("student_files")
+}
+
+model PendingRegistration {
+  email       String @id
+  passwordEnc String @map("password_enc")
+  codeHash    String @map("code_hash")
+  expiresAt   BigInt @map("expires_at")
+  attempts    Int    @default(0)
+  lastSentAt  BigInt @default(0) @map("last_sent_at")
+  mode        String
+  userId      String @default("") @map("user_id")
+
+  @@map("pending_registrations")
+}

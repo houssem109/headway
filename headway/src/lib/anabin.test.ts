@@ -5,6 +5,7 @@ import {
   filterInstitutions,
   isNotFound,
   matchesSearch,
+  formatSyncedAt,
   officialSearchTerm,
   parentUniversityFallback,
   searchTokens,
@@ -108,5 +109,12 @@ describe("Anabin student finder helpers", () => {
     assert.equal(officialSearchTerm(degree), "Licence");
     assert.equal(officialSearchTerm(parent), parent.name);
     assert.equal(officialSearchTerm(bac), "Informatique");
+  });
+
+  it("formats the last sync time as a date and time", () => {
+    const formatted = formatSyncedAt("2026-12-30T21:29:54.841Z", "en");
+    assert.equal(formatted.includes("2026-12-30T21:29:54.841Z"), false);
+    assert.match(formatted, /2026/);
+    assert.match(formatted, /\d{1,2}:\d{2}/);
   });
 });

@@ -65,12 +65,12 @@ export async function issueVerificationCode(input: {
   mode: PendingMode;
   userId?: string;
 }): Promise<{ status: "sent" | "cooldown" | "failed"; previewUrl: string }> {
-  if (pendingCooldownActive(input.email) && getPending(input.email)) {
+  if ((await pendingCooldownActive(input.email)) && (await getPending(input.email))) {
     return { status: "cooldown", previewUrl: readMailPreview(input.email) };
   }
 
   const code = createVerificationCode();
-  savePending({
+  await savePending({
     email: input.email,
     password: input.password,
     code,
@@ -80,25 +80,25 @@ export async function issueVerificationCode(input: {
 
   const sent = await sendConfirmationEmail(input.email, code);
   if (!sent.sent) {
-    deletePending(input.email);
+    await deletePending(input.email);
     return { status: "failed", previewUrl: "" };
   }
 
-  markPendingSent(input.email);
+  await markPendingSent(input.email);
   return { status: "sent", previewUrl: sent.previewUrl };
 }
 
 export async function resendPendingCode(
   email: string,
 ): Promise<{ status: "sent" | "cooldown" | "failed" | "missing"; previewUrl: string }> {
-  const pending = getPending(email);
+  const pending = await getPending(email);
   if (!pending) {
     return { status: "missing", previewUrl: "" };
   }
 
-  const password = readPendingPassword(email);
+  const password = await readPendingPassword(email);
   if (!password) {
-    deletePending(email);
+    await deletePending(email);
     return { status: "missing", previewUrl: "" };
   }
 
@@ -110,7 +110,7 @@ export async function resendPendingCode(
   });
 }
 
-export function verifyPendingCode(email: string, code: string) {
+export async function verifyPendingCode(email: string, code: string) {
   return checkPendingCode(email, code);
 }
 

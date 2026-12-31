@@ -1,3 +1,4 @@
+import { getPrisma, isPrismaEnabled } from "../lib/prisma.js";
 import { getAdminClient } from "../lib/supabase.js";
 import { isSchemaMissing } from "../utils/http.js";
 
@@ -33,7 +34,25 @@ function cleanFileName(name: string) {
   return base.replace(/[\u0000-\u001f<>:"|?*]/g, "_").slice(0, 180) || "upload";
 }
 
-function toMeta(row: StudentFileRow): StoredFileMeta {
+function toMeta(row: {
+  id: string;
+  formId: string;
+  fieldKey: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+}): StoredFileMeta {
+  return {
+    id: row.id,
+    formId: row.formId,
+    fieldKey: row.fieldKey,
+    fileName: row.fileName,
+    mimeType: row.mimeType,
+    size: row.sizeBytes,
+  };
+}
+
+function fromSupabaseRow(row: StudentFileRow): StoredFileMeta {
   return {
     id: row.id,
     formId: row.form_id,
@@ -102,7 +121,7 @@ async function readCatalogFileById(fileId: string) {
   return readCatalogFile(data?.catalog);
 }
 
-export async function saveStudentFile(input: {
+async function saveStudentFileWithSupabase(input: {
   studentId: string;
   formId: string;
   fieldKey: string;
@@ -128,7 +147,7 @@ export async function saveStudentFile(input: {
     .single();
 
   if (!error && data) {
-    return toMeta(data as StudentFileRow);
+    return fromSupabaseRow(data as StudentFileRow);
   }
 
   if (error && !isSchemaMissing(error)) {
@@ -157,7 +176,64 @@ export async function saveStudentFile(input: {
   };
 }
 
+export async function saveStudentFile(input: {
+  studentId: string;
+  formId: string;
+  fieldKey: string;
+  fileName: string;
+  mimeType: string;
+  bytes: Buffer;
+}): Promise<StoredFileMeta> {
+  if (!isPrismaEnabled()) {
+    return saveStudentFileWithSupabase(input);
+  }
+
+  const row = await getPrisma().studentFile.create({
+    data: {
+      studentId: input.studentId,
+      formId: input.formId,
+      fieldKey: input.fieldKey,
+      fileName: cleanFileName(input.fileName),
+      mimeType: input.mimeType || "application/octet-stream",
+      sizeBytes: input.bytes.length,
+      contentBase64: input.bytes.toString("base64"),
+    },
+  });
+
+  return toMeta(row);
+}
+
+function isUuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 export async function getStudentFile(studentId: string, fileId: string) {
+  if (isPrismaEnabled()) {
+    if (!isUuid(fileId)) {
+      return null;
+    }
+
+
+    const row = await getPrisma().studentFile.findFirst({
+      where: { id: fileId, studentId },
+    });
+
+    if (!row) {
+      return null;
+    }
+
+    return {
+      id: row.id,
+      student_id: row.studentId,
+      form_id: row.formId,
+      field_key: row.fieldKey,
+      file_name: row.fileName,
+      mime_type: row.mimeType,
+      size_bytes: row.sizeBytes,
+      content_base64: row.contentBase64,
+    };
+  }
+
   const admin = getAdminClient();
   const { data, error } = await admin
     .from("student_files")
@@ -195,6 +271,25 @@ export async function listStudentFiles(studentId: string, fileIds: string[]) {
     return [] as StoredFileMeta[];
   }
 
+  if (isPrismaEnabled()) {
+    const rows = await getPrisma().studentFile.findMany({
+      where: {
+        studentId,
+        id: { in: ids.filter(isUuid) },
+      },
+      select: {
+        id: true,
+        formId: true,
+        fieldKey: true,
+        fileName: true,
+        mimeType: true,
+        sizeBytes: true,
+      },
+    });
+
+    return rows.map(toMeta);
+  }
+
   const admin = getAdminClient();
   const { data, error } = await admin
     .from("student_files")
@@ -204,7 +299,7 @@ export async function listStudentFiles(studentId: string, fileIds: string[]) {
 
   if (!error) {
     return ((data as Omit<StudentFileRow, "content_base64">[] | null) ?? []).map((row) =>
-      toMeta({ ...row, content_base64: "" }),
+      fromSupabaseRow({ ...row, content_base64: "" }),
     );
   }
   if (!isSchemaMissing(error)) {

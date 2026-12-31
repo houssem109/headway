@@ -185,7 +185,7 @@
       "EMAIL_SEND_FAILED": "Impossible d'envoyer le code de vérification. Veuillez réessayer.",
       "INVALID_CODE": "Ce code est invalide ou expiré.",
       "SUPABASE_NOT_CONFIGURED": "La base de données n'est pas encore connectée. Ajoutez les clés Supabase pour continuer.",
-      "SCHEMA_MISSING": "Les tables de la base sont absentes. Exécutez le schéma Headaway dans Supabase.",
+      "SCHEMA_MISSING": "Les tables de la base sont absentes. Redémarrez l'API après avoir défini DATABASE_URL.",
       "REGISTER_FAILED": "Impossible de créer le compte. Veuillez réessayer.",
       "AUTH_FAILED": "Impossible d'ouvrir le compte. Veuillez réessayer.",
       "REQUEST_FAILED": "Une erreur est survenue. Veuillez réessayer."
@@ -381,7 +381,7 @@
     },
     "errors": {
       "SUPABASE_NOT_CONFIGURED": "La base de données n'est pas encore connectée. Ajoutez les clés Supabase pour continuer.",
-      "SCHEMA_MISSING": "Les tables de la base sont absentes. Exécutez le schéma Headaway dans Supabase.",
+      "SCHEMA_MISSING": "Les tables de la base sont absentes. Redémarrez l'API après avoir défini DATABASE_URL.",
       "FORBIDDEN": "Vous ne pouvez pas ouvrir cet espace.",
       "AUTH_FAILED": "Impossible d'ouvrir le compte. Veuillez réessayer.",
       "PROFILE_FAILED": "Impossible d'enregistrer le profil. Veuillez réessayer.",

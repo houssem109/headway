@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveDatabaseUrls } from "./databaseUrl.js";
 
 const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -38,6 +39,7 @@ export const env = {
   mailWebhookUrl: readEnv("MAIL_WEBHOOK_URL"),
   mailWebhookSecret: readEnv("MAIL_WEBHOOK_SECRET"),
   anabinSyncCron: readEnv("ANABIN_SYNC_CRON") || "0 4 * * *",
+  ...resolveDatabaseUrls(process.env),
   isProduction: process.env.NODE_ENV === "production",
 };
 
@@ -59,4 +61,8 @@ export function isMailWebhookConfigured(): boolean {
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(env.supabaseUrl && env.supabaseAnonKey && env.supabaseServiceRoleKey);
+}
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(env.databaseUrl);
 }

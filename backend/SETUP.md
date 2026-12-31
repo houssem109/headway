@@ -1,8 +1,8 @@
 # Connect Headaway to Supabase
 
 1. Create a project at https://supabase.com.
-2. Open the SQL editor and run `backend/supabase/schema.sql`.
-3. Copy `backend/.env.example` to `backend/.env`. Do not put real keys in `.env.example`.
+2. Copy `backend/.env.example` to `backend/.env`. Do not put real keys in `.env.example`.
+3. In Supabase, click **Connect**, copy the **Session pooler** connection string into `DATABASE_URL`, and replace `[YOUR-PASSWORD]` with your database password. On startup the API creates any missing tables and columns from `backend/prisma/schema.prisma`. It never drops tables or columns.
 4. Paste these values from Project Settings → API into `backend/.env`:
    - `SUPABASE_URL` as `https://YOUR_PROJECT.supabase.co`
    - `SUPABASE_ANON_KEY` with the anon or publishable key

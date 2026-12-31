@@ -185,7 +185,7 @@
       "EMAIL_SEND_FAILED": "Could not send the verification code. Please try again.",
       "INVALID_CODE": "That code is invalid or expired.",
       "SUPABASE_NOT_CONFIGURED": "The database is not connected yet. Add the Supabase keys to continue.",
-      "SCHEMA_MISSING": "The database tables are missing. Run the Headaway schema in Supabase.",
+      "SCHEMA_MISSING": "The database tables are missing. Restart the API after DATABASE_URL is set.",
       "REGISTER_FAILED": "Could not create the account. Please try again.",
       "AUTH_FAILED": "Could not open the account. Please try again.",
       "REQUEST_FAILED": "Something went wrong. Please try again."
@@ -381,7 +381,7 @@
     },
     "errors": {
       "SUPABASE_NOT_CONFIGURED": "The database is not connected yet. Add the Supabase keys to continue.",
-      "SCHEMA_MISSING": "The database tables are missing. Run the Headaway schema in Supabase.",
+      "SCHEMA_MISSING": "The database tables are missing. Restart the API after DATABASE_URL is set.",
       "FORBIDDEN": "You cannot open this area.",
       "AUTH_FAILED": "Could not open the account. Please try again.",
       "PROFILE_FAILED": "Could not save the profile. Please try again.",
