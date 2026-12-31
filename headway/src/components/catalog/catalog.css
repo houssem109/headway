@@ -1,0 +1,2 @@
+.uc-logo { width: 75px; height: 46px; object-fit: contain; background: #fff; border: 1px solid var(--uc-line, var(--border)); border-radius: 7px; flex: none; padding: 4px; }
+.uc-fallback { display: grid; place-items: center; background: var(--uc-mint, var(--surface-muted)); color: var(--uc-green, var(--primary)); font-weight: 750; font-size: 15px; }

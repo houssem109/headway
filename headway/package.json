@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/anabin.test.ts"
+    "test": "tsx --test src/lib/anabin.test.ts src/lib/catalog.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.95.0",

@@ -137,4 +137,35 @@ on public.student_files
 for select
 using (student_id = auth.uid() or public.is_admin());
 
+do $$
+declare
+  item record;
+begin
+  for item in
+    select * from (values
+      ('programs', 'programs_level_check', 'level in (''Bachelor'', ''Master'')'),
+      ('field_definitions', 'field_definitions_entity_check', 'entity in (''university'', ''program'', ''test'')'),
+      ('field_definitions', 'field_definitions_type_check', 'type in (''text'', ''long_text'', ''number'', ''url'', ''date'', ''boolean'', ''select'', ''multi_select'')'),
+      ('field_definitions', 'field_definitions_level_check', 'applies_to_level in (''Bachelor'', ''Master'', ''both'')')
+    ) as checks(tbl, name, expr)
+  loop
+    if to_regclass('public.' || item.tbl) is not null and not exists (
+      select 1 from pg_constraint where conname = item.name and conrelid = to_regclass('public.' || item.tbl)
+    ) then
+      execute format('alter table public.%I add constraint %I check (%s)', item.tbl, item.name, item.expr);
+    end if;
+  end loop;
+
+  -- Catalog tables are only reached through the API.
+  for item in
+    select t.tbl, r.rolname
+    from unnest(array['universities', 'university_logos', 'programs', 'tests', 'field_definitions', 'student_choices']) as t(tbl)
+    cross join pg_roles r
+    where r.rolname in ('anon', 'authenticated') and to_regclass('public.' || t.tbl) is not null
+  loop
+    execute format('revoke all on table public.%I from %I', item.tbl, item.rolname);
+  end loop;
+end
+$$;
+
 notify pgrst, 'reload schema';

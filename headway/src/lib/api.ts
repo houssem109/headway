@@ -28,13 +28,21 @@ export class ApiError extends Error {
   status: number;
   email?: string;
   previewUrl?: string;
+  fields: Record<string, string>;
 
-  constructor(code: string, status: number, email?: string, previewUrl?: string) {
+  constructor(
+    code: string,
+    status: number,
+    email?: string,
+    previewUrl?: string,
+    fields?: Record<string, string>,
+  ) {
     super(code);
     this.code = code;
     this.status = status;
     this.email = email;
     this.previewUrl = previewUrl;
+    this.fields = fields ?? {};
   }
 }
 
@@ -56,6 +64,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       response.status,
       data.email,
       data.previewUrl,
+      data.fields,
     );
   }
 
@@ -77,6 +86,7 @@ export async function uploadFile<T>(path: string, body: FormData): Promise<T> {
       response.status,
       data.email,
       data.previewUrl,
+      data.fields,
     );
   }
 

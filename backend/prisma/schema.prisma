@@ -17,6 +17,7 @@ model Profile {
   updatedAt DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
   dossier   StudentDossier?
   files     StudentFile[]
+  choices   StudentChoice[]
 
   @@index([role], map: "profiles_role_idx")
   @@map("profiles")
@@ -84,4 +85,103 @@ model PendingRegistration {
   userId      String @default("") @map("user_id")
 
   @@map("pending_registrations")
+}
+
+model University {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String          @unique
+  state          String          @default("")
+  city           String          @default("")
+  logo           String?
+  logoIsOfficial Boolean         @default(false) @map("logo_is_official")
+  website        String?
+  isPublished    Boolean         @default(true) @map("is_published")
+  sortOrder      Int             @default(0) @map("sort_order")
+  extra          Json            @default("{}")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  programs       Program[]
+  logoFile       UniversityLogo?
+
+  @@map("universities")
+}
+
+model UniversityLogo {
+  universityId  String     @id @map("university_id") @db.Uuid
+  mimeType      String     @map("mime_type")
+  sizeBytes     Int        @map("size_bytes")
+  contentBase64 String     @map("content_base64")
+  updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  university    University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@map("university_logos")
+}
+
+model Program {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  universityId String          @map("university_id") @db.Uuid
+  name         String
+  level        String
+  category     String          @default("")
+  isPublished  Boolean         @default(true) @map("is_published")
+  sortOrder    Int             @default(0) @map("sort_order")
+  extra        Json            @default("{}")
+  sourceIndex  Int?            @map("source_index")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  university   University      @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  choices      StudentChoice[]
+
+  @@index([universityId], map: "programs_university_id_idx")
+  @@index([level], map: "programs_level_idx")
+  @@index([category], map: "programs_category_idx")
+  @@index([isPublished], map: "programs_is_published_idx")
+  @@map("programs")
+}
+
+model Test {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String   @unique
+  name      String
+  extra     Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("tests")
+}
+
+model FieldDefinition {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entity               String
+  key                  String
+  label                String
+  type                 String
+  options              Json     @default("[]")
+  optionsSource        String   @default("") @map("options_source")
+  appliesToLevel       String   @default("both") @map("applies_to_level")
+  required             Boolean  @default(false)
+  showInStudentDetails Boolean  @default(true) @map("show_in_student_details")
+  section              String   @default("")
+  translations         Json     @default("{}")
+  sortOrder            Int      @default(0) @map("sort_order")
+  isArchived           Boolean  @default(false) @map("is_archived")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([entity, key], map: "field_definitions_entity_key_key")
+  @@map("field_definitions")
+}
+
+model StudentChoice {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  programId String?  @map("program_id") @db.Uuid
+  snapshot  Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  student   Profile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, programId], map: "student_choices_student_id_program_id_key")
+  @@index([programId], map: "student_choices_program_id_idx")
+  @@map("student_choices")
 }

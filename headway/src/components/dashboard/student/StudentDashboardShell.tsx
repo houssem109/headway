@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, FileSearch, Home, LogOut, Map, Menu, Settings, X } from "lucide-react";
+import { ChevronDown, FileSearch, Home, Landmark, LogOut, Map, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -72,6 +72,7 @@ export default function StudentDashboardShell({
 
   const links = [
     { href: "/student", label: copy.nav.home, icon: Home },
+    { href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark },
     { href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch },
     { href: "/student/settings", label: copy.nav.settings, icon: Settings },
   ];
@@ -159,6 +160,8 @@ export default function StudentDashboardShell({
   const currentLabel =
     pathname === "/student/settings"
       ? copy.nav.settings
+      : pathname === "/student/universities"
+        ? copy.nav.chooseUniversity
       : pathname === "/student/anabin"
         ? copy.nav.anabin
         : pathname === "/student/onboarding"
