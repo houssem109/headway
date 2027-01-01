@@ -274,11 +274,13 @@ export function validateAnswers(
     }
     const current = answers[field.key] ?? "";
 
+    const required = field.required !== false;
+
     if (field.type === "checkbox") {
       if (current && current !== "true" && current !== "false") {
         invalid("A checkbox answer is invalid.");
       }
-      if (field.required && current !== "true") {
+      if (required && current !== "true") {
         invalid("Complete every required field.");
       }
       cleaned[field.key] = current === "true" ? "true" : "false";
@@ -286,7 +288,7 @@ export function validateAnswers(
     }
 
     if (!current) {
-      if (field.required) {
+      if (required) {
         invalid("Complete every required field.");
       }
       cleaned[field.key] = "";

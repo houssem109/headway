@@ -45,7 +45,10 @@ export default function StudentContactForm() {
   return (
     <form onSubmit={onSubmit} className="mt-6 grid gap-4 rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_15px_rgba(35,58,44,0.04)] md:p-6">
       <label className="grid gap-2 text-sm font-semibold text-ink">
-        {contact.subject}
+        <span>
+          {contact.subject}
+          <span className="text-[#d0564a]"> *</span>
+        </span>
         <select
           required
           value={subject}
@@ -62,7 +65,10 @@ export default function StudentContactForm() {
       </label>
 
       <label className="grid gap-2 text-sm font-semibold text-ink">
-        {contact.description}
+        <span>
+          {contact.description}
+          <span className="text-[#d0564a]"> *</span>
+        </span>
         <textarea
           required
           minLength={10}

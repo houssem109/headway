@@ -445,6 +445,24 @@ describe("verification and manual actions", () => {
     assert.equal(removed.body.fields.some((field: { key: string }) => field.key === "housing"), false);
   });
 
+  it("accepts a profile submit when optional fields are empty", async () => {
+    const saved = await call("POST", "/student/parcours/profile/submit", "alice", {
+      answers: profileAnswers(),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.progress.status, "completed");
+    assert.equal(saved.body.progress.answers.homeUniversity, "");
+    assert.equal(saved.body.progress.answers.specialty, "");
+    assert.equal(saved.body.progress.answers.studyYear, "");
+    assert.equal(saved.body.progress.answers.certificates, "");
+
+    const missingRequired = await call("POST", "/student/parcours/profile/submit", "alice", {
+      answers: { ...profileAnswers(), firstName: "" },
+    });
+    assert.equal(missingRequired.status, 400);
+    assert.equal(missingRequired.body.code, "VALIDATION");
+  });
+
   it("rejects students on admin routes", async () => {
     assert.equal((await call("GET", "/admin/parcours/steps", "alice")).status, 403);
     assert.equal((await call("GET", "/admin/parcours/queue")).status, 401);

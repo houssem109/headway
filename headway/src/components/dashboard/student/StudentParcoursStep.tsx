@@ -25,6 +25,28 @@ type StepPayload = {
 const inputClass =
   "mt-2 w-full rounded-[8px] border border-line bg-surface px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-highlight";
 
+function isRequired(field: { required?: boolean }) {
+  return field.required !== false;
+}
+
+function RequiredMark({ required }: { required: boolean }) {
+  if (!required) return null;
+  return <span className="text-[#d0564a]"> *</span>;
+}
+
+function fieldFilled(
+  field: { key: string; type: string },
+  answers: Record<string, string>,
+  files: StepFileMeta[],
+) {
+  const value = (answers[field.key] ?? "").trim();
+  if (field.type === "checkbox") return value === "true";
+  if (field.type === "file") {
+    return value.split(",").some(Boolean) || files.some((file) => file.fieldKey === field.key);
+  }
+  return Boolean(value);
+}
+
 function answersFromStep(result: StepPayload, locale: keyof (typeof countries)[number]["names"]) {
   const nextAnswers = { ...result.progress.answers };
   for (const field of result.step.fields) {
@@ -128,7 +150,16 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!editable) return;
+    if (!editable || !payload) return;
+    const missing = payload.step.fields.find(
+      (field) => fieldVisible(field, answers) && isRequired(field) && !fieldFilled(field, answers, files),
+    );
+    if (missing) {
+      const sectionTitle = missing.section ? pickText(missing.section, locale) : "";
+      if (sectionTitle) setOpenSection(sectionTitle);
+      setError(copy.forms.completeRequired);
+      return;
+    }
     setPending(true);
     setError("");
     try {
@@ -270,7 +301,10 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                           }
                           return (
                             <section key={field.id} className={cardClass}>
-                              <h2 className="text-base font-bold text-ink">{label}</h2>
+                              <h2 className="text-base font-bold text-ink">
+                                {label}
+                                <RequiredMark required={isRequired(field)} />
+                              </h2>
                               <label className="mt-3 block text-xs font-semibold text-ink">
                                 {parcours.searchUniversity}
                                 <input
@@ -313,11 +347,15 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                                   className="mt-1"
                                   checked={answers[field.key] === "true"}
                                   disabled={!editable}
+                                  required={isRequired(field)}
                                   onChange={(event) =>
                                     setAnswers((current) => ({ ...current, [field.key]: event.target.checked ? "true" : "false" }))
                                   }
                                 />
-                                {label}
+                                <span>
+                                  {label}
+                                  <RequiredMark required={isRequired(field)} />
+                                </span>
                               </label>
                             </section>
                           );
@@ -326,13 +364,17 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                         if (field.type === "radio" || field.type === "select") {
                           return (
                             <fieldset key={field.id} className={cardClass}>
-                              <legend className="px-1 text-xs font-semibold text-ink">{label}</legend>
+                              <legend className="px-1 text-xs font-semibold text-ink">
+                                {label}
+                                <RequiredMark required={isRequired(field)} />
+                              </legend>
                               <div className="mt-2 grid gap-2">
                                 {field.options.map((option) => (
                                   <label key={option.id} className="flex items-center gap-2 text-sm text-ink">
                                     <input
                                       type="radio"
                                       name={field.key}
+                                      required={isRequired(field)}
                                       checked={answers[field.key] === option.value}
                                       disabled={!editable}
                                       onChange={() => setAnswers((current) => ({ ...current, [field.key]: option.value }))}
@@ -349,7 +391,10 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                           const ids = (answers[field.key] ?? "").split(",").filter(Boolean);
                           return (
                             <div key={field.id} className={cardClass}>
-                              <p className="text-xs font-semibold text-ink">{label}</p>
+                              <p className="text-xs font-semibold text-ink">
+                                {label}
+                                <RequiredMark required={isRequired(field)} />
+                              </p>
                               {help ? <p className="mt-1 text-xs text-muted">{help}</p> : null}
                               {editable ? (
                                 <input
@@ -381,11 +426,13 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                         return (
                           <label key={field.id} className={`block text-xs font-semibold text-ink ${cardClass}`}>
                             {label}
+                            <RequiredMark required={isRequired(field)} />
                             {fromSettings ? <span className="mt-1 block text-xs font-normal text-muted">{parcours.fromSettings}</span> : null}
                             {field.type === "textarea" ? (
                               <textarea
                                 value={answers[field.key] ?? ""}
                                 disabled={!editable}
+                                required={isRequired(field)}
                                 onChange={(event) => setAnswers((current) => ({ ...current, [field.key]: event.target.value }))}
                                 className={inputClass}
                               />
@@ -393,6 +440,7 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                               <input
                                 value={answers[field.key] ?? ""}
                                 disabled={!editable}
+                                required={isRequired(field)}
                                 type={field.type === "date" ? "date" : "text"}
                                 onChange={(event) => setAnswers((current) => ({ ...current, [field.key]: event.target.value }))}
                                 className={inputClass}

@@ -86,6 +86,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
   const [roadmapUnlockStepIds, setRoadmapUnlockStepIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<ProcedureStep | null>(null);
   const [openFieldId, setOpenFieldId] = useState("");
+  const [openRuleId, setOpenRuleId] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const steps = allSteps.filter((step) => (step.track || "verification") === track);
@@ -159,6 +160,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
           onClick={() => {
             setDraft(blankStep(track));
             setOpenFieldId("");
+            setOpenRuleId("");
           }}
         >
           {parcours.addStep}
@@ -172,6 +174,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                 onClick={() => {
                   setDraft(step);
                   setOpenFieldId("");
+                  setOpenRuleId("");
                 }}
               >
                 {pickText(step.title, locale)}
@@ -323,6 +326,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                   const field = blankField();
                   setDraft({ ...draft, fields: [...draft.fields, field] });
                   setOpenFieldId(field.id);
+                  setOpenRuleId("");
                 }}
               >
                 {copy.forms.addField}
@@ -339,7 +343,10 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                     type="button"
                     aria-expanded={open}
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
-                    onClick={() => setOpenFieldId((current) => (current === field.id ? "" : field.id))}
+                    onClick={() => {
+                      setOpenRuleId("");
+                      setOpenFieldId((current) => (current === field.id ? "" : field.id));
+                    }}
                   >
                     <span>
                       <span className="block text-sm font-semibold text-ink">{title}</span>
@@ -531,106 +538,170 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                     showContact: false,
                   };
                   setDraft({ ...draft, rules: [...draft.rules, rule] });
+                  setOpenFieldId("");
+                  setOpenRuleId(rule.id);
                 }}
               >
                 {parcours.addRule}
               </button>
             </div>
-            <div className="mt-3 grid gap-3">
-              {draft.rules.map((rule, index) => (
-                <article key={rule.id} className="grid gap-2 rounded-2xl border border-line p-4 md:grid-cols-2">
-                  <select
-                    value={rule.fieldKey}
-                    onChange={(event) => {
-                      const rules = [...draft.rules];
-                      rules[index] = { ...rule, fieldKey: event.target.value };
-                      setDraft({ ...draft, rules });
-                    }}
-                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
-                  >
-                    {draft.fields.map((field) => (
-                      <option key={field.key} value={field.key}>
-                        {field.key}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={rule.match}
-                    onChange={(event) => {
-                      const rules = [...draft.rules];
-                      rules[index] = { ...rule, match: event.target.value as StepRule["match"] };
-                      setDraft({ ...draft, rules });
-                    }}
-                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
-                  >
-                    <option value="equals">{parcours.matchAnswer}</option>
-                    <option value="status">{parcours.matchStatus}</option>
-                  </select>
-                  <input
-                    value={rule.value}
-                    onChange={(event) => {
-                      const rules = [...draft.rules];
-                      rules[index] = { ...rule, value: event.target.value };
-                      setDraft({ ...draft, rules });
-                    }}
-                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
-                    placeholder={parcours.ruleValue}
-                  />
-                  <select
-                    value={rule.outcome}
-                    onChange={(event) => {
-                      const rules = [...draft.rules];
-                      rules[index] = { ...rule, outcome: event.target.value as StepRule["outcome"] };
-                      setDraft({ ...draft, rules });
-                    }}
-                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
-                  >
-                    <option value="continue">{parcours.outcomeContinue}</option>
-                    <option value="verify">{parcours.outcomeVerify}</option>
-                    <option value="block">{parcours.outcomeBlock}</option>
-                  </select>
-                  <div className="md:col-span-2">
-                    <LocalizedInputs
-                      label={parcours.ruleMessage}
-                      value={rule.message}
-                      onChange={(message) => {
-                        const rules = [...draft.rules];
-                        rules[index] = { ...rule, message };
-                        setDraft({ ...draft, rules });
-                      }}
-                    />
-                  </div>
-                  <input
-                    value={rule.linkUrl}
-                    onChange={(event) => {
-                      const rules = [...draft.rules];
-                      rules[index] = { ...rule, linkUrl: event.target.value };
-                      setDraft({ ...draft, rules });
-                    }}
-                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm md:col-span-2"
-                    placeholder="https://"
-                  />
-                  <label className="flex items-center gap-2 text-sm text-ink">
-                    <input
-                      type="checkbox"
-                      checked={rule.showContact}
-                      onChange={(event) => {
-                        const rules = [...draft.rules];
-                        rules[index] = { ...rule, showContact: event.target.checked };
-                        setDraft({ ...draft, rules });
-                      }}
-                    />
-                    {parcours.showContact}
-                  </label>
+            <div className="mt-3 grid gap-2">
+              {draft.rules.map((rule, index) => {
+                const open = openRuleId === rule.id;
+                const linkedField = draft.fields.find((field) => field.key === rule.fieldKey);
+                const title = (linkedField && pickText(linkedField.label, locale)) || rule.fieldKey || parcours.untitledRule;
+                const matchLabel = rule.match === "status" ? parcours.matchStatus : parcours.matchAnswer;
+                const outcomeLabel =
+                  rule.outcome === "verify"
+                    ? parcours.outcomeVerify
+                    : rule.outcome === "block"
+                      ? parcours.outcomeBlock
+                      : parcours.outcomeContinue;
+                const summary = [matchLabel, rule.value, outcomeLabel].filter(Boolean).join(" · ");
+                return (
+                <article key={rule.id} className="overflow-hidden rounded-2xl border border-line">
                   <button
                     type="button"
-                    className="text-start text-xs font-semibold text-primary"
-                    onClick={() => setDraft({ ...draft, rules: draft.rules.filter((item) => item.id !== rule.id) })}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
+                    onClick={() => {
+                      setOpenFieldId("");
+                      setOpenRuleId((current) => (current === rule.id ? "" : rule.id));
+                    }}
                   >
-                    {parcours.removeRule}
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{title}</span>
+                      <span className="mt-1 block text-xs font-normal text-muted">{summary}</span>
+                    </span>
+                    <span className="text-lg text-muted">{open ? "−" : "+"}</span>
                   </button>
+                  {open ? (
+                  <div className="border-t border-line p-4">
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <label className="text-xs font-semibold text-ink">
+                        {parcours.ruleField}
+                        <select
+                          value={rule.fieldKey}
+                          onChange={(event) => {
+                            const rules = [...draft.rules];
+                            rules[index] = { ...rule, fieldKey: event.target.value };
+                            setDraft({ ...draft, rules });
+                          }}
+                          className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                        >
+                          {draft.fields.map((field) => (
+                            <option key={field.key} value={field.key}>
+                              {pickText(field.label, locale) || field.key}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="text-xs font-semibold text-ink">
+                        {parcours.ruleMatch}
+                        <select
+                          value={rule.match}
+                          onChange={(event) => {
+                            const rules = [...draft.rules];
+                            rules[index] = { ...rule, match: event.target.value as StepRule["match"] };
+                            setDraft({ ...draft, rules });
+                          }}
+                          className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                        >
+                          <option value="equals">{parcours.matchAnswer}</option>
+                          <option value="status">{parcours.matchStatus}</option>
+                        </select>
+                      </label>
+                      <label className="text-xs font-semibold text-ink">
+                        {parcours.ruleValue}
+                        <input
+                          value={rule.value}
+                          onChange={(event) => {
+                            const rules = [...draft.rules];
+                            rules[index] = { ...rule, value: event.target.value };
+                            setDraft({ ...draft, rules });
+                          }}
+                          className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                          placeholder={parcours.ruleValue}
+                        />
+                      </label>
+                      <label className="text-xs font-semibold text-ink">
+                        {parcours.ruleOutcome}
+                        <select
+                          value={rule.outcome}
+                          onChange={(event) => {
+                            const rules = [...draft.rules];
+                            rules[index] = { ...rule, outcome: event.target.value as StepRule["outcome"] };
+                            setDraft({ ...draft, rules });
+                          }}
+                          className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                        >
+                          <option value="continue">{parcours.outcomeContinue}</option>
+                          <option value="verify">{parcours.outcomeVerify}</option>
+                          <option value="block">{parcours.outcomeBlock}</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="mt-4">
+                      <p className="text-sm font-semibold text-ink">{parcours.ruleMessage}</p>
+                      <div className="mt-2 grid gap-2 md:grid-cols-3">
+                        {LOCALES.map((item) => (
+                          <label key={item} className="block text-xs font-semibold text-muted">
+                            {copy.forms.languages[item]}
+                            <input
+                              value={rule.message[item]}
+                              onChange={(event) => {
+                                const rules = [...draft.rules];
+                                rules[index] = { ...rule, message: { ...rule.message, [item]: event.target.value } };
+                                setDraft({ ...draft, rules });
+                              }}
+                              className="mt-1 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal text-ink outline-none focus:border-highlight"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <label className="mt-4 block text-xs font-semibold text-ink">
+                      {parcours.ruleLink}
+                      <input
+                        value={rule.linkUrl}
+                        onChange={(event) => {
+                          const rules = [...draft.rules];
+                          rules[index] = { ...rule, linkUrl: event.target.value };
+                          setDraft({ ...draft, rules });
+                        }}
+                        className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                        placeholder="https://"
+                      />
+                    </label>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      <label className="flex items-center gap-2 text-sm text-ink">
+                        <input
+                          type="checkbox"
+                          checked={rule.showContact}
+                          onChange={(event) => {
+                            const rules = [...draft.rules];
+                            rules[index] = { ...rule, showContact: event.target.checked };
+                            setDraft({ ...draft, rules });
+                          }}
+                        />
+                        {parcours.showContact}
+                      </label>
+                      <button
+                        type="button"
+                        className="text-xs font-semibold text-primary"
+                        onClick={() => {
+                          setDraft({ ...draft, rules: draft.rules.filter((item) => item.id !== rule.id) });
+                          setOpenRuleId((current) => (current === rule.id ? "" : current));
+                        }}
+                      >
+                        {parcours.removeRule}
+                      </button>
+                    </div>
+                  </div>
+                  ) : null}
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
 

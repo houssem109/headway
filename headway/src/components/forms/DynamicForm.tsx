@@ -117,7 +117,7 @@ export default function DynamicForm({
           field.type === "phone" ||
           field.type === "radio" ||
           field.type === "file";
-        const requiredMark = field.required ? " *" : "";
+        const requiredMark = field.required ? <span className="text-[#d0564a]"> *</span> : null;
         const storedFiles = parseFileIds(values[field.key])
           .map((id) => files.find((item) => item.id === id))
           .filter((item): item is StoredFile => Boolean(item));

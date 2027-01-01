@@ -626,8 +626,15 @@ export function readFormValues(
     if (field.type === "number" && !/^-?\d+(\.\d+)?$/.test(textValue)) {
       return null;
     }
-    if (field.type === "checkbox" && textValue !== "true") {
-      return null;
+    if (field.type === "checkbox") {
+      if (textValue !== "true" && textValue !== "false") {
+        return null;
+      }
+      if (requireComplete && field.required && textValue !== "true") {
+        return null;
+      }
+      result[field.key] = textValue === "true" ? "true" : "false";
+      continue;
     }
     if (field.type === "country" && !COUNTRY_CODES.has(textValue)) {
       return null;
