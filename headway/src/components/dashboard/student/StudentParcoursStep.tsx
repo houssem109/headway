@@ -182,8 +182,11 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={step.track === "roadmap" ? "/student/roadmap" : "/student/parcours"} className="text-sm font-semibold text-primary">
-        {step.track === "roadmap" ? parcours.backRoadmap : parcours.back}
+      <Link
+        href={step.slug === "profile" ? "/student" : step.track === "roadmap" ? "/student/roadmap" : "/student/parcours"}
+        className="text-sm font-semibold text-primary"
+      >
+        {step.slug === "profile" ? copy.nav.home : step.track === "roadmap" ? parcours.backRoadmap : parcours.back}
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-ink">{pickText(step.title, locale)}</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{pickText(step.description, locale)}</p>

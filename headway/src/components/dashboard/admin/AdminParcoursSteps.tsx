@@ -85,10 +85,12 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
   const [anabinUnlockStepIds, setAnabinUnlockStepIds] = useState<string[]>([]);
   const [roadmapUnlockStepIds, setRoadmapUnlockStepIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<ProcedureStep | null>(null);
+  const [openFieldId, setOpenFieldId] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const steps = allSteps.filter((step) => (step.track || "verification") === track);
   const verificationSteps = allSteps.filter((step) => (step.track || "verification") === "verification" && step.published);
+  const unlockChoices = verificationSteps.filter((step) => step.slug !== "profile");
 
   function load() {
     api<{
@@ -154,14 +156,24 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
         <button
           type="button"
           className="mt-4 w-full rounded-[10px] bg-primary px-3 py-2 text-sm font-semibold text-on-primary"
-          onClick={() => setDraft(blankStep(track))}
+          onClick={() => {
+            setDraft(blankStep(track));
+            setOpenFieldId("");
+          }}
         >
           {parcours.addStep}
         </button>
         <ul className="mt-4 grid gap-2">
           {steps.map((step) => (
             <li key={step.id} className="rounded-2xl border border-line p-3">
-              <button type="button" className="w-full text-start text-sm font-semibold text-ink" onClick={() => setDraft(step)}>
+              <button
+                type="button"
+                className="w-full text-start text-sm font-semibold text-ink"
+                onClick={() => {
+                  setDraft(step);
+                  setOpenFieldId("");
+                }}
+              >
                 {pickText(step.title, locale)}
               </button>
               <p className="mt-1 text-xs text-muted">{step.published ? parcours.published : parcours.unpublished}</p>
@@ -186,7 +198,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
           <fieldset className="mt-3">
             <legend className="text-xs font-semibold text-ink">{copy.nav.chooseUniversity}</legend>
             <div className="mt-2 grid gap-2">
-              {verificationSteps.map((step) => (
+              {unlockChoices.map((step) => (
                 <label key={`university-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
@@ -205,7 +217,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
           <fieldset className="mt-3">
             <legend className="text-xs font-semibold text-ink">{copy.nav.anabin}</legend>
             <div className="mt-2 grid gap-2">
-              {verificationSteps.map((step) => (
+              {unlockChoices.map((step) => (
                 <label key={`anabin-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
@@ -224,7 +236,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
           <fieldset className="mt-3">
             <legend className="text-xs font-semibold text-ink">{copy.nav.roadmap}</legend>
             <div className="mt-2 grid gap-2">
-              {verificationSteps.map((step) => (
+              {unlockChoices.map((step) => (
                 <label key={`roadmap-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
@@ -307,14 +319,39 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
               <button
                 type="button"
                 className="text-sm font-semibold text-primary"
-                onClick={() => setDraft({ ...draft, fields: [...draft.fields, blankField()] })}
+                onClick={() => {
+                  const field = blankField();
+                  setDraft({ ...draft, fields: [...draft.fields, field] });
+                  setOpenFieldId(field.id);
+                }}
               >
                 {copy.forms.addField}
               </button>
             </div>
-            <div className="mt-3 grid gap-4">
-              {draft.fields.map((field, index) => (
-                <article key={field.id} className="rounded-2xl border border-line p-4">
+            <div className="mt-3 grid gap-2">
+              {draft.fields.map((field, index) => {
+                const open = openFieldId === field.id;
+                const title = pickText(field.label, locale) || copy.forms.untitledField;
+                const section = pickText(field.section || emptyText(), locale);
+                return (
+                <article key={field.id} className="overflow-hidden rounded-2xl border border-line">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
+                    onClick={() => setOpenFieldId((current) => (current === field.id ? "" : field.id))}
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{title}</span>
+                      <span className="mt-1 block text-xs font-normal text-muted">
+                        {parcours.fieldTypes[field.type]}
+                        {section ? ` · ${section}` : ""}
+                      </span>
+                    </span>
+                    <span className="text-lg text-muted">{open ? "−" : "+"}</span>
+                  </button>
+                  {open ? (
+                  <div className="border-t border-line p-4">
                   <div className="grid gap-3 md:grid-cols-2">
                     <label className="text-xs font-semibold text-ink">
                       {copy.forms.fieldType}
@@ -460,12 +497,18 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                   <button
                     type="button"
                     className="mt-3 text-xs font-semibold text-primary"
-                    onClick={() => setDraft({ ...draft, fields: draft.fields.filter((item) => item.id !== field.id) })}
+                    onClick={() => {
+                      setDraft({ ...draft, fields: draft.fields.filter((item) => item.id !== field.id) });
+                      setOpenFieldId((current) => (current === field.id ? "" : current));
+                    }}
                   >
                     {copy.forms.removeField}
                   </button>
+                  </div>
+                  ) : null}
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
 

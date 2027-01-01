@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, FileSearch, Home, Landmark, Lock, LogOut, Mail, Map, Menu, Settings, ShieldCheck, Star, X } from "lucide-react";
+import { Check, ChevronDown, FileSearch, Home, Landmark, Lock, LogOut, Mail, Map, Menu, Settings, ShieldCheck, Star, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -51,8 +51,8 @@ export default function StudentDashboardShell({
         if (pathname === "/student/anabin" && (!result.showRoadmap || !result.showAnabin)) {
           router.replace("/student");
         }
-        if ((pathname === "/student/roadmap" || (result.roadmapSteps || []).some((step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`)) && !result.showRoadmap) {
-          router.replace("/student");
+        if ((result.roadmapSteps || []).some((step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`) && !result.showRoadmap) {
+          router.replace("/student/roadmap");
         }
       })
       .catch(() => setParcours(null));
@@ -112,6 +112,25 @@ export default function StudentDashboardShell({
 
       {user.profileComplete ? (
         <div className="mt-4 border-t border-white/15 pt-4">
+          {parcours?.profileStep ? (
+            <Link
+              href={`/student/parcours/${parcours.profileStep.slug || parcours.profileStep.id}`}
+              onClick={() => setMenuOpen(false)}
+              className={`mb-2 flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
+                pathname === `/student/parcours/${parcours.profileStep.slug}` ||
+                pathname === `/student/parcours/${parcours.profileStep.id}`
+                  ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                  : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+              }`}
+            >
+              {parcours.profileStep.status === "completed" ? (
+                <Check className="h-4 w-4 shrink-0" />
+              ) : (
+                <UserRound className="h-4 w-4 shrink-0" />
+              )}
+              <span className="truncate">{pickText(parcours.profileStep.title, locale)}</span>
+            </Link>
+          ) : null}
           <div className="rounded-[12px] bg-[#143528]/70 p-1.5">
             <button
               type="button"
@@ -169,7 +188,7 @@ export default function StudentDashboardShell({
               </div>
             ) : null}
           </div>
-          {parcours?.showRoadmap ? (
+          {parcours ? (
             <div className="mt-2 rounded-[12px] bg-[#143528]/70 p-1.5">
               <button
                 type="button"
@@ -193,7 +212,7 @@ export default function StudentDashboardShell({
                 <div className="mt-1.5 flex flex-col gap-1 px-1 pb-1">
                   {(parcours.roadmapSteps || []).map((step) => {
                     const href = `/student/parcours/${step.slug || step.id}`;
-                    const locked = step.status === "locked";
+                    const locked = step.status === "locked" || !parcours.showRoadmap;
                     const active = pathname === href || pathname === `/student/parcours/${step.id}`;
                     const label = pickText(step.title, locale);
                     const rowClass = `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
@@ -206,7 +225,7 @@ export default function StudentDashboardShell({
 
                     if (locked) {
                       return (
-                        <div key={step.id} className={rowClass} title={copy.parcours.lockReason}>
+                        <div key={step.id} className={rowClass} title={copy.parcours.roadmapLocked}>
                           <Lock className="h-4 w-4 shrink-0" />
                           <span className="truncate">{label}</span>
                         </div>
@@ -252,7 +271,7 @@ export default function StudentDashboardShell({
     </>
   );
 
-  const activeStep = [...(parcours?.steps || []), ...(parcours?.roadmapSteps || [])].find(
+  const activeStep = [...(parcours?.profileStep ? [parcours.profileStep] : []), ...(parcours?.steps || []), ...(parcours?.roadmapSteps || [])].find(
     (step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`,
   );
   const currentLabel =

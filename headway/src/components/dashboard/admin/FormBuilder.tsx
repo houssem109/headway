@@ -82,7 +82,7 @@ export default function FormBuilder({ mode }: { mode: "steps" | "profile" }) {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
-  const [focusFieldId, setFocusFieldId] = useState("");
+  const [openFieldId, setOpenFieldId] = useState("");
 
   useEffect(() => {
     api<FormCatalog>("/admin/forms")
@@ -100,23 +100,17 @@ export default function FormBuilder({ mode }: { mode: "steps" | "profile" }) {
       });
   }, [copy.errors, mode]);
 
-  useEffect(() => {
-    if (!focusFieldId) return;
-    const node = document.getElementById(`form-field-${focusFieldId}`);
-    node?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setFocusFieldId("");
-  }, [focusFieldId]);
-
   function addField() {
     if (!draft) return;
     const field = blankField();
     setDraft({ ...draft, fields: [...draft.fields, field] });
-    setFocusFieldId(field.id);
+    setOpenFieldId(field.id);
   }
 
   function openForm(form: FormDefinition) {
     setSelectedId(form.id);
     setDraft(structuredClone(form));
+    setOpenFieldId("");
     setStatus("");
     setError("");
   }
@@ -300,12 +294,29 @@ export default function FormBuilder({ mode }: { mode: "steps" | "profile" }) {
             <h2 className="mt-6 text-lg font-bold text-ink">{formsCopy.fields}</h2>
 
             <div className="mt-4 flex flex-col gap-4">
-              {draft.fields.map((field, index) => (
+              {draft.fields.map((field, index) => {
+                const open = openFieldId === field.id;
+                const title = pickText(field.label, locale) || formsCopy.untitledField;
+                return (
                 <article
                   key={field.id}
                   id={`form-field-${field.id}`}
-                  className="scroll-mt-24 rounded-3xl border border-line p-4"
+                  className="overflow-hidden rounded-3xl border border-line"
                 >
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
+                    onClick={() => setOpenFieldId((current) => (current === field.id ? "" : field.id))}
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{title}</span>
+                      <span className="mt-1 block text-xs font-normal text-muted">{formsCopy.types[field.type]}</span>
+                    </span>
+                    <span className="text-lg text-muted">{open ? "−" : "+"}</span>
+                  </button>
+                  {open ? (
+                  <div className="border-t border-line p-4">
                   <div className="grid gap-3 md:grid-cols-2">
                     <label className="text-sm font-semibold text-ink">
                       {formsCopy.fieldType}
@@ -504,18 +515,22 @@ export default function FormBuilder({ mode }: { mode: "steps" | "profile" }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
                         setDraft({
                           ...draft,
                           fields: draft.fields.filter((_, fieldIndex) => fieldIndex !== index),
-                        })
-                      }
+                        });
+                        setOpenFieldId((current) => (current === field.id ? "" : current));
+                      }}
                     >
                       {formsCopy.removeField}
                     </button>
                   </div>
+                  </div>
+                  ) : null}
                 </article>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-3">

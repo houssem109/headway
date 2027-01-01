@@ -114,6 +114,7 @@ export type ParcoursSummary = {
 export type ParcoursList = {
   steps: ParcoursSummary[];
   verificationSteps: ParcoursSummary[];
+  profileStep: ParcoursSummary | null;
   roadmapSteps: ParcoursSummary[];
   currentStepId: string | null;
   completed: number;

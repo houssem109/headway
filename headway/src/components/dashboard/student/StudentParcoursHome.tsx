@@ -42,7 +42,10 @@ export default function StudentParcoursHome({
     return <p className="text-sm text-muted">{copy.loading}</p>;
   }
 
-  const listed = track === "roadmap" ? data.roadmapSteps || [] : data.steps || [];
+  const listed =
+    track === "roadmap"
+      ? data.roadmapSteps || []
+      : [...(data.profileStep ? [data.profileStep] : []), ...(data.steps || [])];
   const completed = listed.filter((step) => step.status === "completed").length;
   const total = listed.length;
   const current =
@@ -98,6 +101,7 @@ export default function StudentParcoursHome({
               <li>1. {parcours.instructionOne}</li>
               <li>2. {parcours.instructionTwo}</li>
               <li>3. {parcours.instructionThree}</li>
+              <li>4. {parcours.instructionFour}</li>
             </ol>
             {current && !ready ? (
               <p className="mt-4 text-sm font-semibold text-ink">
@@ -161,7 +165,7 @@ export default function StudentParcoursHome({
             <p className="mt-4 text-sm text-muted">{track === "roadmap" && !data.showRoadmap ? parcours.roadmapLocked : parcours.noSteps}</p>
           )}
 
-          {track === "verification" && compact === false && data.showRoadmap ? (
+          {track === "verification" && compact === false ? (
             <Link
               href="/student/roadmap"
               className="mt-4 inline-flex min-h-10 items-center rounded-[10px] border border-line px-4 text-sm font-semibold text-ink"

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { seedProfileStep, seedRoadmapSteps, seedSteps } from "./seed.js";
+import { SEED_STEP_IDS, seedProfileStep, seedRoadmapSteps, seedSteps } from "./seed.js";
 import { isReadableSlug, SEED_STEP_SLUGS, slugifyStep, uniqueStepSlug } from "./slug.js";
 import type { ParcoursStore } from "./store.js";
 import {
@@ -57,6 +57,10 @@ export function createParcoursService(store: ParcoursStore) {
     return step.track === "roadmap" ? "roadmap" : "verification";
   }
 
+  function isProfileStep(step: { id: string; slug: string }) {
+    return step.slug === "profile" || step.id === SEED_STEP_IDS.profile;
+  }
+
   async function syncTrack(studentId: string, steps: ProcedureStepRecord[], byStep: Map<string, StudentStepRecord>, startOpen: boolean) {
     let previousComplete = startOpen;
     for (const step of steps) {
@@ -95,16 +99,19 @@ export function createParcoursService(store: ParcoursStore) {
   }
 
   async function roadmapOpen(steps: ProcedureStepRecord[], rows: Map<string, StudentStepRecord>) {
+    const profileDone = steps.filter(isProfileStep).every((step) => rows.get(step.id)?.status === "completed");
     const unlock = await resolvedNavUnlock(steps);
-    return unlock.roadmapStepIds.every((id) => rows.get(id)?.status === "completed");
+    return profileDone && unlock.roadmapStepIds.every((id) => rows.get(id)?.status === "completed");
   }
 
   async function ensureStudentRows(studentId: string) {
     const steps = await publishedSteps();
     const existing = await store.listStudentSteps(studentId);
     const byStep = new Map(existing.map((row) => [row.stepId, row]));
-    const verification = steps.filter((step) => trackOf(step) === "verification");
+    const profile = steps.filter(isProfileStep);
+    const verification = steps.filter((step) => trackOf(step) === "verification" && !isProfileStep(step));
     const roadmap = steps.filter((step) => trackOf(step) === "roadmap");
+    await syncTrack(studentId, profile, byStep, true);
     await syncTrack(studentId, verification, byStep, true);
     const open = await roadmapOpen(steps, byStep);
     await syncTrack(studentId, roadmap, byStep, open);
@@ -122,7 +129,7 @@ export function createParcoursService(store: ParcoursStore) {
       throw new ParcoursError(
         403,
         "STEP_LOCKED",
-        trackOf(step) === "roadmap" ? "Complete verification first." : "Complete the previous step first.",
+        trackOf(step) === "roadmap" ? "Complete your profile and verification first." : "Complete the previous step first.",
       );
     }
     return { step, row, steps, rows };
@@ -149,16 +156,21 @@ export function createParcoursService(store: ParcoursStore) {
   }
 
   function defaultUnlockIds(steps: ProcedureStepRecord[]) {
-    return steps.filter((step) => step.published && trackOf(step) === "verification").slice(0, 2).map((step) => step.id);
+    return steps
+      .filter((step) => step.published && trackOf(step) === "verification" && !isProfileStep(step))
+      .slice(0, 2)
+      .map((step) => step.id);
   }
 
   function defaultRoadmapUnlockIds(steps: ProcedureStepRecord[]) {
-    return steps.filter((step) => step.published && trackOf(step) === "verification").map((step) => step.id);
+    return steps.filter((step) => step.published && trackOf(step) === "verification" && !isProfileStep(step)).map((step) => step.id);
   }
 
   async function resolvedNavUnlock(steps?: ProcedureStepRecord[]) {
     const published = (steps ?? (await store.listSteps())).filter((step) => step.published);
-    const verificationIds = new Set(published.filter((step) => trackOf(step) === "verification").map((step) => step.id));
+    const verificationIds = new Set(
+      published.filter((step) => trackOf(step) === "verification" && !isProfileStep(step)).map((step) => step.id),
+    );
     const saved = await store.getNavUnlock();
     const fallback = defaultUnlockIds(published);
     const universityStepIds = (saved.configured ? saved.universityStepIds : fallback).filter((id) => verificationIds.has(id));
@@ -270,7 +282,9 @@ export function createParcoursService(store: ParcoursStore) {
       const items = steps.map((step) => {
         const row = rows.get(step.id)!;
         const track = trackOf(step);
-        const trackSteps = steps.filter((item) => trackOf(item) === track);
+        const trackSteps = steps.filter((item) =>
+          isProfileStep(step) ? isProfileStep(item) : trackOf(item) === track && !isProfileStep(item),
+        );
         return {
           id: step.id,
           slug: step.slug,
@@ -284,16 +298,23 @@ export function createParcoursService(store: ParcoursStore) {
           updatedAt: row.updatedAt,
         };
       });
-      const verificationSteps = items.filter((item) => item.track === "verification");
+      const profileStep = items.find((item) => isProfileStep(item)) ?? null;
+      const verificationSteps = items.filter((item) => item.track === "verification" && !isProfileStep(item));
       const roadmapSteps = items.filter((item) => item.track === "roadmap");
       const unlock = await resolvedNavUnlock(steps);
       const completedIds = new Set(items.filter((item) => item.status === "completed").map((item) => item.id));
-      const showRoadmap = unlock.roadmapStepIds.every((id) => completedIds.has(id));
-      const visible = showRoadmap ? [...verificationSteps, ...roadmapSteps] : verificationSteps;
+      const profileDone = !profileStep || profileStep.status === "completed";
+      const showRoadmap = profileDone && unlock.roadmapStepIds.every((id) => completedIds.has(id));
+      const visible = [
+        ...(profileStep ? [profileStep] : []),
+        ...verificationSteps,
+        ...(showRoadmap ? roadmapSteps : []),
+      ];
       const current = visible.find((item) => item.status !== "completed") ?? visible[visible.length - 1] ?? null;
       return {
         steps: verificationSteps,
         verificationSteps,
+        profileStep,
         roadmapSteps,
         currentStepId: current?.id ?? null,
         completed: verificationSteps.filter((item) => item.status === "completed").length,
@@ -466,7 +487,9 @@ export function createParcoursService(store: ParcoursStore) {
         body.roadmapUnlockStepIds !== undefined
       ) {
         const steps = await store.listSteps();
-        const known = new Set(steps.filter((step) => trackOf(step) === "verification").map((step) => step.id));
+        const known = new Set(
+          steps.filter((step) => trackOf(step) === "verification" && !isProfileStep(step)).map((step) => step.id),
+        );
         await store.setNavUnlock({
           ...(body.universityUnlockStepIds !== undefined
             ? { universityStepIds: parseStepIdList(body.universityUnlockStepIds).filter((id) => known.has(id)) }

@@ -341,10 +341,15 @@ describe("verification and manual actions", () => {
   it("keeps the study roadmap locked until verification is finished", async () => {
     const start = await call("GET", "/student/parcours", "alice");
     assert.equal(start.body.showRoadmap, false);
-    assert.equal(start.body.steps.length, 4);
-    assert.equal(start.body.steps[3].slug, "profile");
+    assert.equal(start.body.steps.length, 3);
+    assert.equal(start.body.steps.some((step: { slug: string }) => step.slug === "profile"), false);
+    assert.equal(start.body.profileStep.slug, "profile");
+    assert.equal(start.body.profileStep.status, "in_progress");
     assert.equal(start.body.roadmapSteps.length, 2);
     assert.equal(start.body.roadmapSteps[0].status, "locked");
+
+    const openProfile = await call("GET", "/student/parcours/profile", "alice");
+    assert.equal(openProfile.status, 200);
 
     const locked = await call("POST", "/student/parcours/study-project/submit", "alice", {
       answers: { studyGoal: "Master in computer science in Berlin" },
@@ -379,6 +384,11 @@ describe("verification and manual actions", () => {
     await call("POST", "/student/parcours/university/submit", "bob", {
       answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
     });
+    const bobAfterUniversity = await call("GET", "/student/parcours", "bob");
+    assert.equal(bobAfterUniversity.body.showRoadmap, false);
+    await call("POST", "/student/parcours/profile/submit", "bob", {
+      answers: profileAnswers(),
+    });
     const bobOpened = await call("GET", "/student/parcours", "bob");
     assert.equal(bobOpened.body.showRoadmap, true);
   });
@@ -389,15 +399,6 @@ describe("verification and manual actions", () => {
       email: "alice@example.com",
       fullName: "Alice Martin",
       extra: { firstName: "Alice", lastName: "Martin", birthDate: "2004-03-12", country: "TN", phone: "20111222" },
-    });
-    await call("POST", "/student/parcours/university/submit", "alice", {
-      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
-    });
-    await call("POST", "/student/parcours/passport/submit", "alice", {
-      answers: { hasPassport: "true" },
-    });
-    await call("POST", "/student/parcours/financing/submit", "alice", {
-      answers: financingAnswers(),
     });
 
     const profile = await call("GET", "/student/parcours/profile", "alice");
