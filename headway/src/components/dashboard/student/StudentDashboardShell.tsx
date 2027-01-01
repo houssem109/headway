@@ -9,6 +9,7 @@ import { useLanguage } from "@/components/language/LanguageProvider";
 import Logo from "@/components/layout/Logo";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { useDashboardSession } from "@/components/dashboard/useDashboardSession";
+import { RoadmapStepMark, roadmapMarkState } from "@/components/dashboard/student/RoadmapStepMark";
 import { StepBadgeIcon } from "@/components/dashboard/student/StudentJourney";
 import { api } from "@/lib/api";
 import { pickText } from "@/lib/forms";
@@ -209,38 +210,61 @@ export default function StudentDashboardShell({
                 </span>
               </button>
               {roadmapOpen ? (
-                <div className="mt-1.5 flex flex-col gap-1 px-1 pb-1">
-                  {(parcours.roadmapSteps || []).map((step) => {
+                <div className="mt-1.5 flex flex-col px-1 pb-1">
+                  {(parcours.roadmapSteps || []).map((step, index, steps) => {
                     const href = `/student/parcours/${step.slug || step.id}`;
                     const locked = step.status === "locked" || !parcours.showRoadmap;
+                    const currentOpen = steps.find((item) => item.status !== "completed" && item.status !== "locked" && parcours.showRoadmap);
+                    const isCurrent = Boolean(currentOpen && currentOpen.id === step.id);
                     const active = pathname === href || pathname === `/student/parcours/${step.id}`;
+                    const last = index === steps.length - 1 && pathLinks.length === 0;
                     const label = pickText(step.title, locale);
-                    const rowClass = `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
-                      active
-                        ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                        : locked
-                          ? "cursor-not-allowed text-[#8eaa99]"
-                          : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                    const rowClass = `flex min-w-0 flex-1 items-center gap-3 rounded-[10px] px-2 py-2.5 text-sm font-semibold ${
+                      isCurrent
+                        ? "bg-[#fff6e8] text-[#9a5b00]"
+                        : active
+                          ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                          : locked
+                            ? "cursor-not-allowed text-[#8eaa99]"
+                            : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
                     }`;
+                    const rail = (
+                      <span className="relative flex w-8 shrink-0 items-start justify-center py-2.5">
+                        {!last ? (
+                          <span
+                            className={`absolute top-9 -bottom-3 w-0.5 ${
+                              step.status === "completed" ? "bg-[#22a35a]" : "bg-[#8eaa99]"
+                            }`}
+                          />
+                        ) : null}
+                        <span className="relative z-10">
+                          <RoadmapStepMark
+                            state={roadmapMarkState(step.status, isCurrent, locked)}
+                            tone="dark"
+                          />
+                        </span>
+                      </span>
+                    );
 
                     if (locked) {
                       return (
-                        <div key={step.id} className={rowClass} title={copy.parcours.roadmapLocked}>
-                          <Lock className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{label}</span>
+                        <div key={step.id} className="flex items-stretch" title={copy.parcours.roadmapLocked}>
+                          {rail}
+                          <div className={rowClass}>
+                            <span className="min-w-0 flex-1 truncate">{label}</span>
+                            <Lock className="h-3.5 w-3.5 shrink-0" />
+                          </div>
                         </div>
                       );
                     }
 
                     return (
-                      <Link key={step.id} href={href} onClick={() => setMenuOpen(false)} className={rowClass}>
-                        {step.status === "completed" ? (
-                          <Check className="h-4 w-4 shrink-0" />
-                        ) : (
-                          <StepBadgeIcon index={step.index} className="h-4 w-4 shrink-0" />
-                        )}
-                        <span className="truncate">{label}</span>
-                      </Link>
+                      <div key={step.id} className="flex items-stretch">
+                        {rail}
+                        <Link href={href} onClick={() => setMenuOpen(false)} className={rowClass}>
+                          <span className="min-w-0 flex-1 truncate">{label}</span>
+                        </Link>
+                      </div>
                     );
                   })}
                   {pathLinks.map((link) => {
