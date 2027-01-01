@@ -159,7 +159,7 @@ begin
   -- Catalog tables are only reached through the API.
   for item in
     select t.tbl, r.rolname
-    from unnest(array['universities', 'university_logos', 'programs', 'tests', 'field_definitions', 'student_choices']) as t(tbl)
+    from unnest(array['universities', 'university_logos', 'programs', 'tests', 'field_definitions', 'student_choices', 'procedure_steps', 'student_steps', 'step_files', 'step_events', 'procedure_settings']) as t(tbl)
     cross join pg_roles r
     where r.rolname in ('anon', 'authenticated') and to_regclass('public.' || t.tbl) is not null
   loop

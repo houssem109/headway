@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, FileSearch, Landmark, LayoutDashboard, LogOut, Menu, UserRound, Users, X } from "lucide-react";
+import { ClipboardCheck, ClipboardList, FileSearch, Landmark, LayoutDashboard, LogOut, Menu, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -40,6 +40,7 @@ export default function AdminDashboardShell({
   const links = [
     { href: "/admin", label: copy.nav.overview, icon: LayoutDashboard },
     { href: "/admin/students", label: copy.nav.students, icon: Users },
+    { href: "/admin/verification", label: copy.nav.verification, icon: ClipboardCheck },
     { href: "/admin/universities", label: copy.nav.universities, icon: Landmark },
     { href: "/admin/forms", label: copy.nav.steps, icon: ClipboardList },
     { href: "/admin/profile-form", label: copy.nav.profileForm, icon: UserRound },
@@ -69,8 +70,10 @@ export default function AdminDashboardShell({
   const currentLabel =
     pathname.startsWith("/admin/universities")
       ? copy.nav.universities
-      : pathname === "/admin/students"
+      : pathname.startsWith("/admin/students")
       ? copy.nav.students
+      : pathname === "/admin/verification"
+        ? copy.nav.verification
       : pathname === "/admin/forms"
         ? copy.nav.steps
         : pathname === "/admin/profile-form"

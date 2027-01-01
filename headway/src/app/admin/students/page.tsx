@@ -1,5 +1,5 @@
-import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
+import AdminStudentProgress from "@/components/dashboard/admin/AdminStudentProgress";
 
 export default function AdminStudentsPage() {
-  return <AdminDashboard view="students" />;
+  return <AdminStudentProgress />;
 }

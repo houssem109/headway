@@ -18,6 +18,8 @@ model Profile {
   dossier   StudentDossier?
   files     StudentFile[]
   choices   StudentChoice[]
+  steps     StudentStep[]
+  stepFiles StepFile[]
 
   @@index([role], map: "profiles_role_idx")
   @@map("profiles")
@@ -184,4 +186,85 @@ model StudentChoice {
   @@unique([studentId, programId], map: "student_choices_student_id_program_id_key")
   @@index([programId], map: "student_choices_program_id_idx")
   @@map("student_choices")
+}
+
+model ProcedureStep {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                 String        @unique @default(dbgenerated("replace(gen_random_uuid()::text, '-', '')"))
+  title                Json
+  description          Json          @default("{}")
+  helpUrl              String        @default("") @map("help_url")
+  sortOrder            Int           @default(0) @map("sort_order")
+  requiresVerification Boolean       @default(false) @map("requires_verification")
+  published            Boolean       @default(false)
+  fields               Json          @default("[]")
+  rules                Json          @default("[]")
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  submissions          StudentStep[]
+
+  @@index([sortOrder], map: "procedure_steps_sort_order_idx")
+  @@map("procedure_steps")
+}
+
+model StudentStep {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId   String        @map("student_id") @db.Uuid
+  stepId      String        @map("step_id") @db.Uuid
+  status      String        @default("locked")
+  answers     Json          @default("{}")
+  comment     String        @default("")
+  result      Json          @default("{}")
+  submittedAt DateTime?     @map("submitted_at") @db.Timestamptz(6)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student     Profile       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  step        ProcedureStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  files       StepFile[]
+
+  @@unique([studentId, stepId], map: "student_steps_student_id_step_id_key")
+  @@index([status], map: "student_steps_status_idx")
+  @@index([stepId], map: "student_steps_step_id_idx")
+  @@map("student_steps")
+}
+
+model StepFile {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId     String      @map("student_id") @db.Uuid
+  studentStepId String      @map("student_step_id") @db.Uuid
+  fieldKey      String      @map("field_key")
+  fileName      String      @map("file_name")
+  mimeType      String      @default("application/octet-stream") @map("mime_type")
+  sizeBytes     Int         @map("size_bytes")
+  contentBase64 String      @map("content_base64")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  student       Profile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentStep   StudentStep @relation(fields: [studentStepId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, studentStepId], map: "step_files_student_idx")
+  @@map("step_files")
+}
+
+model StepEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId String   @map("student_id") @db.Uuid
+  stepId    String   @map("step_id") @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  actorRole String   @map("actor_role")
+  action    String
+  comment   String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([studentId, createdAt], map: "step_events_student_idx")
+  @@index([stepId], map: "step_events_step_idx")
+  @@map("step_events")
+}
+
+model ProcedureSetting {
+  id           String   @id
+  contactEmail String   @default("houssembenjaafar98@gmail.com") @map("contact_email")
+  contactPhone String   @default("95398928") @map("contact_phone")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("procedure_settings")
 }

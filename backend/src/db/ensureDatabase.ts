@@ -104,6 +104,7 @@ export async function ensureDatabase(): Promise<boolean> {
       prisma.formCatalog.findFirst({ select: { id: true } }),
       prisma.studentFile.findFirst({ select: { id: true } }),
       prisma.pendingRegistration.findFirst({ select: { email: true } }),
+      prisma.procedureStep.findFirst({ select: { id: true } }),
     ]);
   } catch (error) {
     disablePrisma();
@@ -118,6 +119,11 @@ export async function ensureDatabase(): Promise<boolean> {
   try {
     await seedDatabaseFromLocalFiles();
     await migrateCatalogFiles();
+    const { createParcoursService } = await import("../parcours/service.js");
+    const { createPrismaStore } = await import("../parcours/prismaStore.js");
+    const parcours = createParcoursService(createPrismaStore(getPrisma()));
+    await parcours.seedIfEmpty();
+    await parcours.ensureStepSlugs();
   } catch (error) {
     console.log("Could not copy older data into the database.", describe(error));
   }

@@ -1,5 +1,5 @@
-import FormBuilder from "@/components/dashboard/admin/FormBuilder";
+import AdminParcoursSteps from "@/components/dashboard/admin/AdminParcoursSteps";
 
 export default function AdminFormsPage() {
-  return <FormBuilder mode="steps" />;
+  return <AdminParcoursSteps />;
 }

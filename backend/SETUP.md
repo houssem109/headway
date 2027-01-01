@@ -18,3 +18,5 @@ where email = 'admin@example.com';
 ```
 
 The student file uses JSON fields, so extra columns can be added later without rebuilding the database.
+
+The student procedure is described in `PARCOURS.md`. On startup the API creates the procedure tables and seeds the first three steps if none exist yet.

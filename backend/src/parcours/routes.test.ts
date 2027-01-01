@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { AddressInfo } from "node:net";
+import { after, before, beforeEach, describe, it } from "node:test";
+import express, { type RequestHandler } from "express";
+import { requireAuth } from "../middleware/requireAuth.js";
+import { createMemoryStore } from "./memoryStore.js";
+import { createParcoursRoutes } from "./routes.js";
+import { SEED_STEP_IDS } from "./seed.js";
+import { createParcoursService } from "./service.js";
+import type { InstitutionChoice } from "./types.js";
+
+const users = {
+  admin: { id: randomUUID(), role: "admin" as const },
+  alice: { id: randomUUID(), role: "student" as const },
+  bob: { id: randomUUID(), role: "student" as const },
+};
+type User = keyof typeof users;
+
+const fakeAuth: RequestHandler = (req, res, next) => {
+  const user = users[req.header("x-user") as User];
+  if (!user) return requireAuth(req, res, next);
+  req.profile = { ...user, email: `${user.role}@example.com`, full_name: user.role, extra: {} };
+  next();
+};
+
+const institutions: InstitutionChoice[] = [
+  {
+    id: "aaaaaaaaaaaaaaaaaaaaaaaa",
+    name: "Plus University",
+    acronym: "PU",
+    city: "Tunis",
+    status: "H+",
+    officialUrl: "https://anabin.kmk.org/db/institutionen/aaaaaaaaaaaaaaaaaaaaaaaa",
+    searchText: "plus university",
+  },
+  {
+    id: "bbbbbbbbbbbbbbbbbbbbbbbb",
+    name: "Minus University",
+    acronym: "",
+    city: "Sfax",
+    status: "H-",
+    officialUrl: "https://anabin.kmk.org/db/institutionen/bbbbbbbbbbbbbbbbbbbbbbbb",
+    searchText: "minus university",
+  },
+  {
+    id: "cccccccccccccccccccccccc",
+    name: "Partial University",
+    acronym: "",
+    city: "Sousse",
+    status: "H+/-",
+    officialUrl: "https://anabin.kmk.org/db/institutionen/cccccccccccccccccccccccc",
+    searchText: "partial university",
+  },
+];
+
+let store = createMemoryStore(institutions);
+const app = express();
+app.use(express.json());
+const routes = createParcoursRoutes({ getStore: () => store, authenticate: [fakeAuth] });
+app.use("/student/parcours", routes.studentRoutes);
+app.use("/admin/parcours", routes.adminRoutes);
+
+let server: ReturnType<typeof app.listen>;
+let base = "";
+
+async function call(method: string, path: string, user?: User, body?: unknown) {
+  const response = await fetch(base + path, {
+    method,
+    headers: { "content-type": "application/json", ...(user ? { "x-user": user } : {}) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  return { status: response.status, body: text ? (JSON.parse(text) as any) : null };
+}
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+after(() => server.close());
+
+beforeEach(async () => {
+  store = createMemoryStore(institutions);
+  store.addStudent({ id: users.alice.id, email: "alice@example.com", fullName: "Alice" });
+  store.addStudent({ id: users.bob.id, email: "bob@example.com", fullName: "Bob" });
+  await createParcoursService(store).seedIfEmpty();
+});
+
+describe("parcours locking", () => {
+  it("locks later steps and refuses a locked submission", async () => {
+    const list = await call("GET", "/student/parcours", "alice");
+    assert.equal(list.status, 200);
+    assert.equal(list.body.steps[0].status, "in_progress");
+    assert.equal(list.body.steps[1].status, "locked");
+    assert.equal(list.body.steps[2].status, "locked");
+    assert.equal(list.body.steps[0].slug, "university");
+    const bySlug = await call("GET", "/student/parcours/university", "alice");
+    assert.equal(bySlug.status, 200);
+    assert.equal(bySlug.body.step.slug, "university");
+
+    const locked = await call("POST", `/student/parcours/${SEED_STEP_IDS.passport}/submit`, "alice", {
+      answers: { hasPassport: "true" },
+    });
+    assert.equal(locked.status, 403);
+    assert.equal(locked.body.code, "STEP_LOCKED");
+
+    const opened = await call("GET", `/student/parcours/${SEED_STEP_IDS.passport}`, "alice");
+    assert.equal(opened.status, 403);
+  });
+
+  it("keeps one student from reading another student's step", async () => {
+    await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    const bob = await call("GET", "/student/parcours", "bob");
+    assert.equal(bob.body.steps[0].status, "in_progress");
+    const aliceStep = await call("GET", `/admin/parcours/students/${users.alice.id}`, "bob");
+    assert.equal(aliceStep.status, 403);
+  });
+});
+
+describe("step 1 rules", () => {
+  it("completes H+ and unlocks the next step", async () => {
+    const result = await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.progress.status, "completed");
+    assert.equal(result.body.progress.result.institutionUrl.includes(institutions[0]!.id), true);
+    const list = await call("GET", "/student/parcours", "alice");
+    assert.equal(list.body.steps[1].status, "in_progress");
+  });
+
+  it("blocks H- and H+/-", async () => {
+    const minus = await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "alice", {
+      answers: { institution: "bbbbbbbbbbbbbbbbbbbbbbbb" },
+    });
+    assert.equal(minus.body.progress.status, "blocked");
+    assert.match(minus.body.progress.result.message.en, /not recognised/);
+
+    const partial = await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "bob", {
+      answers: { institution: "cccccccccccccccccccccccc" },
+    });
+    assert.equal(partial.body.progress.status, "blocked");
+    assert.equal(partial.body.progress.result.linkUrl, "https://zab.kmk.org/en/career-counseling");
+    const list = await call("GET", "/student/parcours", "bob");
+    assert.equal(list.body.steps[1].status, "locked");
+  });
+});
+
+describe("verification and manual actions", () => {
+  async function reachFinancing(user: User) {
+    await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, user, {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    await call("POST", `/student/parcours/${SEED_STEP_IDS.passport}/submit`, user, {
+      answers: { hasPassport: "true" },
+    });
+  }
+
+  it("completes a blocked account without verification", async () => {
+    await reachFinancing("alice");
+    const result = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
+      answers: { funding: "blocked_account" },
+    });
+    assert.equal(result.body.progress.status, "completed");
+  });
+
+  it("verifies sponsorship, or requests changes and accepts a resubmission", async () => {
+    await reachFinancing("alice");
+    const body = new FormData();
+    body.append("fieldKey", "sponsorDocument");
+    body.append("file", new Blob([Buffer.from("%PDF-test")], { type: "application/pdf" }), "sponsor.pdf");
+    const uploaded = await fetch(`${base}/student/parcours/${SEED_STEP_IDS.financing}/files`, {
+      method: "POST",
+      headers: { "x-user": "alice" },
+      body,
+    });
+    assert.equal(uploaded.status, 200);
+    const file = (await uploaded.json()) as { id: string };
+
+    const submitted = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
+      answers: { funding: "sponsorship", sponsorDocument: file.id },
+    });
+    assert.equal(submitted.body.progress.status, "submitted");
+
+    const queue = await call("GET", "/admin/parcours/queue", "admin");
+    assert.equal(queue.body.items.length, 1);
+
+    const missing = await call(
+      "POST",
+      `/admin/parcours/submissions/${users.alice.id}/${SEED_STEP_IDS.financing}/changes`,
+      "admin",
+      { comment: "" },
+    );
+    assert.equal(missing.status, 400);
+
+    const changes = await call(
+      "POST",
+      `/admin/parcours/submissions/${users.alice.id}/${SEED_STEP_IDS.financing}/changes`,
+      "admin",
+      { comment: "Please upload a clearer document." },
+    );
+    assert.equal(changes.body.progress.status, "changes_requested");
+
+    const studentView = await call("GET", `/student/parcours/${SEED_STEP_IDS.financing}`, "alice");
+    assert.equal(studentView.body.progress.comment, "Please upload a clearer document.");
+
+    const resubmitted = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
+      answers: { funding: "sponsorship", sponsorDocument: file.id },
+    });
+    assert.equal(resubmitted.body.progress.status, "submitted");
+
+    const verified = await call(
+      "POST",
+      `/admin/parcours/submissions/${users.alice.id}/${SEED_STEP_IDS.financing}/verify`,
+      "admin",
+    );
+    assert.equal(verified.body.progress.status, "completed");
+  });
+
+  it("unlocks a blocked step with a required note", async () => {
+    await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "alice", {
+      answers: { institution: "bbbbbbbbbbbbbbbbbbbbbbbb" },
+    });
+    const noNote = await call(
+      "POST",
+      `/admin/parcours/students/${users.alice.id}/steps/${SEED_STEP_IDS.university}/unlock`,
+      "admin",
+      { note: "" },
+    );
+    assert.equal(noNote.status, 400);
+
+    const unlocked = await call(
+      "POST",
+      `/admin/parcours/students/${users.alice.id}/steps/${SEED_STEP_IDS.university}/unlock`,
+      "admin",
+      { note: "Sorted out by email." },
+    );
+    assert.equal(unlocked.status, 200);
+    const step = unlocked.body.steps.find((item: any) => item.step.id === SEED_STEP_IDS.university);
+    assert.equal(step.progress.status, "in_progress");
+    assert.equal(unlocked.body.events.some((event: any) => event.action === "unlocked"), true);
+  });
+
+  it("rejects students on admin routes", async () => {
+    assert.equal((await call("GET", "/admin/parcours/steps", "alice")).status, 403);
+    assert.equal((await call("GET", "/admin/parcours/queue")).status, 401);
+  });
+});

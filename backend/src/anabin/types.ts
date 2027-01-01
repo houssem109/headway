@@ -101,6 +101,11 @@ export function emptyCatalog(): AnabinCatalog {
   };
 }
 
+/** Public Anabin page for one institution. The site opens the record from this path. */
+export function institutionPageUrl(id: string): string {
+  return `https://anabin.kmk.org/db/institutionen/${id}`;
+}
+
 export function isAnabinId(value: string): boolean {
   return /^[a-f0-9]{24}$/i.test(value);
 }

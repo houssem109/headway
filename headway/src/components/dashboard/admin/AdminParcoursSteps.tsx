@@ -1,0 +1,505 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/language/LanguageProvider";
+import { api, ApiError } from "@/lib/api";
+import { emptyText, pickText, type LocalizedText } from "@/lib/forms";
+import {
+  newParcoursId,
+  type ProcedureStep,
+  type StepField,
+  type StepFieldType,
+  type StepRule,
+} from "@/lib/parcours";
+import type { Locale } from "@/locales";
+
+const LOCALES: Locale[] = ["en", "fr", "ar"];
+const FIELD_TYPES: StepFieldType[] = ["text", "textarea", "select", "radio", "checkbox", "date", "file", "anabin"];
+
+function blankField(): StepField {
+  return {
+    id: newParcoursId("field"),
+    key: newParcoursId("field"),
+    type: "text",
+    required: true,
+    label: emptyText(),
+    placeholder: emptyText(),
+    help: emptyText(),
+    options: [],
+    showWhen: null,
+  };
+}
+
+function blankStep(): ProcedureStep {
+  return {
+    id: "",
+    slug: "",
+    title: { en: "New step", fr: "Nouvelle étape", ar: "خطوة جديدة" },
+    description: emptyText(),
+    helpUrl: "",
+    sortOrder: 0,
+    requiresVerification: false,
+    published: false,
+    fields: [],
+    rules: [],
+  };
+}
+
+function LocalizedInputs({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: LocalizedText;
+  onChange: (value: LocalizedText) => void;
+}) {
+  return (
+    <div>
+      <p className="text-sm font-semibold text-ink">{label}</p>
+      <div className="mt-2 grid gap-2 md:grid-cols-3">
+        {LOCALES.map((locale) => (
+          <input
+            key={locale}
+            value={value[locale]}
+            onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
+            className="w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm text-ink outline-none focus:border-highlight"
+            aria-label={`${label} ${locale}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function AdminParcoursSteps() {
+  const { locale, dictionary } = useLanguage();
+  const copy = dictionary.dashboard;
+  const parcours = copy.parcours;
+  const [steps, setSteps] = useState<ProcedureStep[]>([]);
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [draft, setDraft] = useState<ProcedureStep | null>(null);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+
+  function load() {
+    api<{ steps: ProcedureStep[]; contactEmail: string; contactPhone: string }>("/admin/parcours/steps")
+      .then((result) => {
+        setSteps(result.steps);
+        setContactEmail(result.contactEmail);
+        setContactPhone(result.contactPhone);
+        setDraft((current) => current ?? result.steps[0] ?? null);
+      })
+      .catch((caught) => {
+        const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
+        setError(copy.errors[code as keyof typeof copy.errors] || copy.errors.REQUEST_FAILED);
+      });
+  }
+
+  useEffect(() => {
+    load();
+    // The first load fills the editor. Later reloads are triggered by save actions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function saveDraft() {
+    if (!draft) return;
+    setError("");
+    setStatus("");
+    try {
+      const saved = draft.id
+        ? await api<ProcedureStep>(`/admin/parcours/steps/${draft.id}`, { method: "PUT", body: JSON.stringify(draft) })
+        : await api<ProcedureStep>("/admin/parcours/steps", { method: "POST", body: JSON.stringify(draft) });
+      setDraft(saved);
+      setStatus(parcours.saved);
+      load();
+    } catch (caught) {
+      const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
+      setError(copy.errors[code as keyof typeof copy.errors] || copy.errors.REQUEST_FAILED);
+    }
+  }
+
+  async function move(id: string, direction: -1 | 1) {
+    await api("/admin/parcours/steps/" + id + "/move", { method: "POST", body: JSON.stringify({ direction }) });
+    load();
+  }
+
+  async function remove(id: string) {
+    if (!window.confirm(parcours.deleteConfirm)) return;
+    await api(`/admin/parcours/steps/${id}`, { method: "DELETE" });
+    setDraft(null);
+    load();
+  }
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[260px_1fr]">
+      <aside className="rounded-[24px] border border-line bg-surface p-4">
+        <h1 className="text-xl font-bold text-ink">{parcours.adminSteps}</h1>
+        <p className="mt-2 text-sm text-muted">{parcours.adminStepsText}</p>
+        <button
+          type="button"
+          className="mt-4 w-full rounded-[10px] bg-primary px-3 py-2 text-sm font-semibold text-on-primary"
+          onClick={() => setDraft(blankStep())}
+        >
+          {parcours.addStep}
+        </button>
+        <ul className="mt-4 grid gap-2">
+          {steps.map((step) => (
+            <li key={step.id} className="rounded-2xl border border-line p-3">
+              <button type="button" className="w-full text-start text-sm font-semibold text-ink" onClick={() => setDraft(step)}>
+                {pickText(step.title, locale)}
+              </button>
+              <p className="mt-1 text-xs text-muted">{step.published ? parcours.published : parcours.unpublished}</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" className="text-xs font-semibold text-primary" onClick={() => void move(step.id, -1)}>
+                  {copy.forms.moveUp}
+                </button>
+                <button type="button" className="text-xs font-semibold text-primary" onClick={() => void move(step.id, 1)}>
+                  {copy.forms.moveDown}
+                </button>
+                <button type="button" className="text-xs font-semibold text-primary" onClick={() => void remove(step.id)}>
+                  {copy.forms.deleteForm}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <label className="mt-4 block text-xs font-semibold text-ink">
+          {parcours.contactEmail}
+          <input
+            value={contactEmail}
+            onChange={(event) => setContactEmail(event.target.value)}
+            className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
+          />
+        </label>
+        <label className="mt-3 block text-xs font-semibold text-ink">
+          {parcours.contactPhone}
+          <input
+            value={contactPhone}
+            onChange={(event) => setContactPhone(event.target.value)}
+            className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
+          />
+        </label>
+        <button
+          type="button"
+          className="mt-2 text-sm font-semibold text-primary"
+          onClick={() =>
+            void api("/admin/parcours/settings", {
+              method: "PUT",
+              body: JSON.stringify({ contactEmail, contactPhone }),
+            }).then(() => setStatus(parcours.saved))
+          }
+        >
+          {parcours.saveEmail}
+        </button>
+      </aside>
+
+      {draft ? (
+        <section className="grid gap-4 rounded-[24px] border border-line bg-surface p-5">
+          <LocalizedInputs label={copy.forms.formTitle} value={draft.title} onChange={(title) => setDraft({ ...draft, title })} />
+          <LocalizedInputs
+            label={copy.forms.formDescription}
+            value={draft.description}
+            onChange={(description) => setDraft({ ...draft, description })}
+          />
+          <label className="text-sm font-semibold text-ink">
+            {parcours.helpUrl}
+            <input
+              value={draft.helpUrl}
+              onChange={(event) => setDraft({ ...draft, helpUrl: event.target.value })}
+              className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={draft.requiresVerification}
+              onChange={(event) => setDraft({ ...draft, requiresVerification: event.target.checked })}
+            />
+            {parcours.requiresVerification}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={draft.published}
+              onChange={(event) => setDraft({ ...draft, published: event.target.checked })}
+            />
+            {parcours.published}
+          </label>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-ink">{copy.forms.fields}</h2>
+              <button
+                type="button"
+                className="text-sm font-semibold text-primary"
+                onClick={() => setDraft({ ...draft, fields: [...draft.fields, blankField()] })}
+              >
+                {copy.forms.addField}
+              </button>
+            </div>
+            <div className="mt-3 grid gap-4">
+              {draft.fields.map((field, index) => (
+                <article key={field.id} className="rounded-2xl border border-line p-4">
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <label className="text-xs font-semibold text-ink">
+                      {copy.forms.fieldType}
+                      <select
+                        value={field.type}
+                        onChange={(event) => {
+                          const fields = [...draft.fields];
+                          fields[index] = { ...field, type: event.target.value as StepFieldType };
+                          setDraft({ ...draft, fields });
+                        }}
+                        className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                      >
+                        {FIELD_TYPES.map((type) => (
+                          <option key={type} value={type}>
+                            {parcours.fieldTypes[type]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="text-xs font-semibold text-ink">
+                      {copy.forms.fieldKey}
+                      <input
+                        value={field.key}
+                        onChange={(event) => {
+                          const fields = [...draft.fields];
+                          fields[index] = { ...field, key: event.target.value };
+                          setDraft({ ...draft, fields });
+                        }}
+                        className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                      />
+                    </label>
+                  </div>
+                  <div className="mt-3">
+                    <LocalizedInputs
+                      label={copy.forms.fieldLabel}
+                      value={field.label}
+                      onChange={(label) => {
+                        const fields = [...draft.fields];
+                        fields[index] = { ...field, label };
+                        setDraft({ ...draft, fields });
+                      }}
+                    />
+                  </div>
+                  {field.type === "file" ? (
+                    <div className="mt-3">
+                      <LocalizedInputs
+                        label={parcours.fileHelp}
+                        value={field.help}
+                        onChange={(help) => {
+                          const fields = [...draft.fields];
+                          fields[index] = { ...field, help };
+                          setDraft({ ...draft, fields });
+                        }}
+                      />
+                    </div>
+                  ) : null}
+                  {field.type === "select" || field.type === "radio" ? (
+                    <label className="mt-3 block text-xs font-semibold text-ink">
+                      {copy.forms.options}
+                      <textarea
+                        value={field.options.map((option) => `${option.value}|${option.label.fr || option.label.en}`).join("\n")}
+                        onChange={(event) => {
+                          const options = event.target.value
+                            .split("\n")
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((line) => {
+                              const [rawValue, rawLabel] = line.split("|");
+                              const value = (rawValue || "").trim();
+                              const text = (rawLabel || value).trim();
+                              const previous = field.options.find((option) => option.value === value);
+                              return {
+                                id: previous?.id || newParcoursId("opt"),
+                                value,
+                                label:
+                                  previous && (previous.label.fr === text || previous.label.en === text)
+                                    ? previous.label
+                                    : { en: text, fr: text, ar: text },
+                              };
+                            });
+                          const fields = [...draft.fields];
+                          fields[index] = { ...field, options };
+                          setDraft({ ...draft, fields });
+                        }}
+                        className="mt-1 min-h-24 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                      />
+                    </label>
+                  ) : null}
+                  <label className="mt-3 flex items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      checked={field.required}
+                      onChange={(event) => {
+                        const fields = [...draft.fields];
+                        fields[index] = { ...field, required: event.target.checked };
+                        setDraft({ ...draft, fields });
+                      }}
+                    />
+                    {copy.forms.required}
+                  </label>
+                  <label className="mt-3 block text-xs font-semibold text-ink">
+                    {parcours.showWhen}
+                    <input
+                      value={field.showWhen ? `${field.showWhen.key}=${field.showWhen.value}` : ""}
+                      placeholder="funding=sponsorship"
+                      onChange={(event) => {
+                        const [key, value] = event.target.value.split("=");
+                        const fields = [...draft.fields];
+                        fields[index] = {
+                          ...field,
+                          showWhen: key && value ? { key: key.trim(), value: value.trim() } : null,
+                        };
+                        setDraft({ ...draft, fields });
+                      }}
+                      className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="mt-3 text-xs font-semibold text-primary"
+                    onClick={() => setDraft({ ...draft, fields: draft.fields.filter((item) => item.id !== field.id) })}
+                  >
+                    {copy.forms.removeField}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-ink">{parcours.rules}</h2>
+              <button
+                type="button"
+                className="text-sm font-semibold text-primary"
+                onClick={() => {
+                  const rule: StepRule = {
+                    id: newParcoursId("rule"),
+                    fieldKey: draft.fields[0]?.key || "",
+                    match: "equals",
+                    value: "",
+                    outcome: "continue",
+                    message: emptyText(),
+                    linkUrl: "",
+                    linkLabel: emptyText(),
+                    showContact: false,
+                  };
+                  setDraft({ ...draft, rules: [...draft.rules, rule] });
+                }}
+              >
+                {parcours.addRule}
+              </button>
+            </div>
+            <div className="mt-3 grid gap-3">
+              {draft.rules.map((rule, index) => (
+                <article key={rule.id} className="grid gap-2 rounded-2xl border border-line p-4 md:grid-cols-2">
+                  <select
+                    value={rule.fieldKey}
+                    onChange={(event) => {
+                      const rules = [...draft.rules];
+                      rules[index] = { ...rule, fieldKey: event.target.value };
+                      setDraft({ ...draft, rules });
+                    }}
+                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
+                  >
+                    {draft.fields.map((field) => (
+                      <option key={field.key} value={field.key}>
+                        {field.key}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={rule.match}
+                    onChange={(event) => {
+                      const rules = [...draft.rules];
+                      rules[index] = { ...rule, match: event.target.value as StepRule["match"] };
+                      setDraft({ ...draft, rules });
+                    }}
+                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
+                  >
+                    <option value="equals">{parcours.matchAnswer}</option>
+                    <option value="status">{parcours.matchStatus}</option>
+                  </select>
+                  <input
+                    value={rule.value}
+                    onChange={(event) => {
+                      const rules = [...draft.rules];
+                      rules[index] = { ...rule, value: event.target.value };
+                      setDraft({ ...draft, rules });
+                    }}
+                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
+                    placeholder={parcours.ruleValue}
+                  />
+                  <select
+                    value={rule.outcome}
+                    onChange={(event) => {
+                      const rules = [...draft.rules];
+                      rules[index] = { ...rule, outcome: event.target.value as StepRule["outcome"] };
+                      setDraft({ ...draft, rules });
+                    }}
+                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm"
+                  >
+                    <option value="continue">{parcours.outcomeContinue}</option>
+                    <option value="verify">{parcours.outcomeVerify}</option>
+                    <option value="block">{parcours.outcomeBlock}</option>
+                  </select>
+                  <div className="md:col-span-2">
+                    <LocalizedInputs
+                      label={parcours.ruleMessage}
+                      value={rule.message}
+                      onChange={(message) => {
+                        const rules = [...draft.rules];
+                        rules[index] = { ...rule, message };
+                        setDraft({ ...draft, rules });
+                      }}
+                    />
+                  </div>
+                  <input
+                    value={rule.linkUrl}
+                    onChange={(event) => {
+                      const rules = [...draft.rules];
+                      rules[index] = { ...rule, linkUrl: event.target.value };
+                      setDraft({ ...draft, rules });
+                    }}
+                    className="rounded-xl border border-line bg-page px-3 py-2 text-sm md:col-span-2"
+                    placeholder="https://"
+                  />
+                  <label className="flex items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      checked={rule.showContact}
+                      onChange={(event) => {
+                        const rules = [...draft.rules];
+                        rules[index] = { ...rule, showContact: event.target.checked };
+                        setDraft({ ...draft, rules });
+                      }}
+                    />
+                    {parcours.showContact}
+                  </label>
+                  <button
+                    type="button"
+                    className="text-start text-xs font-semibold text-primary"
+                    onClick={() => setDraft({ ...draft, rules: draft.rules.filter((item) => item.id !== rule.id) })}
+                  >
+                    {parcours.removeRule}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {error ? <p className="text-sm text-ink">{error}</p> : null}
+          {status ? <p className="text-sm text-ink">{status}</p> : null}
+          <button type="button" onClick={() => void saveDraft()} className="rounded-[10px] bg-primary px-4 py-2 text-sm font-semibold text-on-primary">
+            {copy.forms.save}
+          </button>
+        </section>
+      ) : null}
+    </div>
+  );
+}

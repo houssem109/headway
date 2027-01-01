@@ -1,0 +1,33 @@
+const RESERVED_SLUGS = new Set(["institutions", "files"]);
+
+export const SEED_STEP_SLUGS: Record<string, string> = {
+  "11111111-1111-4111-8111-111111111111": "university",
+  "22222222-2222-4222-8222-222222222222": "passport",
+  "33333333-3333-4333-8333-333333333333": "financing",
+};
+
+export function slugifyStep(title: string) {
+  const slug = title
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || "step";
+}
+
+export function uniqueStepSlug(base: string, taken: Set<string>) {
+  let slug = RESERVED_SLUGS.has(base) ? `${base}-step` : base;
+  let suffix = 2;
+  while (taken.has(slug)) {
+    slug = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  return slug;
+}
+
+export function isReadableSlug(slug: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !/^[0-9a-f]{32}$/.test(slug);
+}

@@ -8,7 +8,7 @@ import type {
   InstitutionSector,
   InstitutionStatus,
 } from "./types.js";
-import { ANABIN_SOURCES } from "./types.js";
+import { ANABIN_SOURCES, institutionPageUrl } from "./types.js";
 
 type Named = { nameShort?: string | null; _id?: string; id?: string };
 
@@ -153,7 +153,7 @@ export function normalizeInstitution(raw: Record<string, unknown>): AnabinInstit
     parentId: idOf(parent),
     parentName: parent && typeof parent === "object" ? text((parent as Named).nameShort) : "",
     degreeIds: degrees.map(idOf).filter(Boolean),
-    officialUrl: ANABIN_SOURCES.institutions,
+    officialUrl: institutionPageUrl(id),
   };
 
   const searchText = normalizeSearch(
