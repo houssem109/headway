@@ -10,18 +10,20 @@ import type {
 
 export function createMemoryStore(institutions: InstitutionChoice[] = []): ParcoursStore & {
   setInstitutions(next: InstitutionChoice[]): void;
-  addStudent(student: { id: string; email: string; fullName: string }): void;
+  addStudent(student: { id: string; email: string; fullName: string; extra?: Record<string, unknown> }): void;
 } {
   const steps = new Map<string, ProcedureStepRecord>();
   const studentSteps = new Map<string, StudentStepRecord>();
   const files = new Map<string, StepFileRecord>();
   const events: StepEventRecord[] = [];
-  const students = new Map<string, { id: string; email: string; fullName: string }>();
+  const students = new Map<string, { id: string; email: string; fullName: string; extra?: Record<string, unknown> }>();
   let contactEmail = DEFAULT_CONTACT_EMAIL;
   let contactPhone = DEFAULT_CONTACT_PHONE;
   let universityStepIds: string[] = [];
   let anabinStepIds: string[] = [];
+  let roadmapStepIds: string[] = [];
   let navUnlockConfigured = false;
+  let roadmapUnlockConfigured = false;
   let catalog = institutions;
 
   const key = (studentId: string, stepId: string) => `${studentId}:${stepId}`;
@@ -98,13 +100,25 @@ export function createMemoryStore(institutions: InstitutionChoice[] = []): Parco
       return {
         universityStepIds: [...universityStepIds],
         anabinStepIds: [...anabinStepIds],
+        roadmapStepIds: [...roadmapStepIds],
         configured: navUnlockConfigured,
+        roadmapConfigured: roadmapUnlockConfigured,
       };
     },
     async setNavUnlock(input) {
-      universityStepIds = [...input.universityStepIds];
-      anabinStepIds = [...input.anabinStepIds];
-      navUnlockConfigured = true;
+      if (input.universityStepIds !== undefined) {
+        universityStepIds = [...input.universityStepIds];
+      }
+      if (input.anabinStepIds !== undefined) {
+        anabinStepIds = [...input.anabinStepIds];
+      }
+      if (input.universityStepIds !== undefined || input.anabinStepIds !== undefined) {
+        navUnlockConfigured = true;
+      }
+      if (input.roadmapStepIds !== undefined) {
+        roadmapStepIds = [...input.roadmapStepIds];
+        roadmapUnlockConfigured = true;
+      }
     },
     async listStudents() {
       return [...students.values()];

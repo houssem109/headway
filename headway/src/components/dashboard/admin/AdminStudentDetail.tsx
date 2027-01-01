@@ -68,7 +68,9 @@ export default function AdminStudentDetail({ studentId }: { studentId: string })
         {detail.steps.map((item) => (
           <article key={item.step.id} className="rounded-[20px] border border-line bg-surface p-4">
             <h2 className="font-bold text-ink">{pickText(item.step.title, locale)}</h2>
-            <p className="mt-1 text-sm text-muted">{parcours.status[item.progress.status]}</p>
+            <p className="mt-1 text-sm text-muted">
+              {item.step.track === "roadmap" ? copy.nav.roadmap : copy.nav.studentVerification} · {parcours.status[item.progress.status]}
+            </p>
             {item.progress.comment ? <p className="mt-2 text-sm text-ink">{item.progress.comment}</p> : null}
             <dl className="mt-3 grid gap-1 text-sm">
               {Object.entries(item.progress.answers).map(([key, value]) => (

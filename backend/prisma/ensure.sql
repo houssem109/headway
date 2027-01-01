@@ -35,6 +35,17 @@ exception
 end
 $$;
 
+-- One student can keep several reviews. Drop the old one-review unique index.
+do $$
+begin
+  if to_regclass('public.client_reviews') is not null then
+    alter table public.client_reviews drop constraint if exists client_reviews_student_id_key;
+    drop index if exists public.client_reviews_student_id_key;
+    create index if not exists client_reviews_student_id_idx on public.client_reviews (student_id);
+  end if;
+end
+$$;
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -159,7 +170,7 @@ begin
   -- Catalog tables are only reached through the API.
   for item in
     select t.tbl, r.rolname
-    from unnest(array['universities', 'university_logos', 'programs', 'tests', 'field_definitions', 'student_choices', 'procedure_steps', 'student_steps', 'step_files', 'step_events', 'procedure_settings']) as t(tbl)
+    from unnest(array['universities', 'university_logos', 'programs', 'tests', 'field_definitions', 'student_choices', 'procedure_steps', 'student_steps', 'step_files', 'step_events', 'procedure_settings', 'client_reviews']) as t(tbl)
     cross join pg_roles r
     where r.rolname in ('anon', 'authenticated') and to_regclass('public.' || t.tbl) is not null
   loop

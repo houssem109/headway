@@ -16,7 +16,7 @@
     "db:generate": "prisma generate",
     "seed:universities": "tsx scripts/seed-universities.ts",
     "pretest": "prisma generate",
-    "test": "tsx --test src/catalog/validation.test.ts src/catalog/seed.test.ts src/catalog/routes.test.ts src/db/syncSchema.test.ts src/anabin/search.test.ts src/anabin/normalize.test.ts src/anabin/sync.test.ts src/anabin/pdf.test.ts src/anabin/fichePdf.test.ts src/anabin/printLayout.test.ts src/anabin/printModel.test.ts src/parcours/routes.test.ts src/parcours/rules.test.ts src/services/contactService.test.ts"
+    "test": "tsx --test src/catalog/validation.test.ts src/catalog/seed.test.ts src/catalog/routes.test.ts src/db/syncSchema.test.ts src/anabin/search.test.ts src/anabin/normalize.test.ts src/anabin/sync.test.ts src/anabin/pdf.test.ts src/anabin/fichePdf.test.ts src/anabin/printLayout.test.ts src/anabin/printModel.test.ts src/parcours/routes.test.ts src/parcours/rules.test.ts src/services/contactService.test.ts src/services/reviewService.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

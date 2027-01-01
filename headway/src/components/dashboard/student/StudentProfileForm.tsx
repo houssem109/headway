@@ -36,10 +36,14 @@ export default function StudentProfileForm({
   user,
   onSaved,
   showEmail = false,
+  formPath = "/student/profile-form",
+  savePath = "/student/profile",
 }: {
   user: AuthUser;
   onSaved: (user: AuthUser) => void;
   showEmail?: boolean;
+  formPath?: string;
+  savePath?: string;
 }) {
   const { dictionary } = useLanguage();
   const copy = dictionary.dashboard.profileForm;
@@ -51,7 +55,7 @@ export default function StudentProfileForm({
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    api<{ form: FormDefinition; files?: StoredFile[] }>("/student/profile-form")
+    api<{ form: FormDefinition; files?: StoredFile[] }>(formPath)
       .then((result) => {
         setForm(result.form);
         setValues(valuesFromUser(result.form, user));
@@ -64,7 +68,7 @@ export default function StudentProfileForm({
             copy.errors.VALIDATION,
         );
       });
-  }, [copy.errors.VALIDATION, dictionary.dashboard.errors, user]);
+  }, [copy.errors.VALIDATION, dictionary.dashboard.errors, formPath, user]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,7 +77,7 @@ export default function StudentProfileForm({
     setStatus("");
 
     try {
-      const result = await api<{ user: AuthUser }>("/student/profile", {
+      const result = await api<{ user: AuthUser }>(savePath, {
         method: "PATCH",
         body: JSON.stringify(values),
       });

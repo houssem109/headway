@@ -90,6 +90,12 @@ export function parseFields(value: unknown): StepField[] {
       }
     }
 
+    const section = readLocalized(item.section, 160, false) ?? emptyText();
+    const fillFrom = typeof item.fillFrom === "string" ? item.fillFrom.trim() : "";
+    if (fillFrom && fillFrom !== "email" && !KEY_PATTERN.test(fillFrom)) {
+      invalid("A settings field name is invalid.");
+    }
+
     let showWhen: StepField["showWhen"] = null;
     if (item.showWhen != null) {
       if (!item.showWhen || typeof item.showWhen !== "object" || Array.isArray(item.showWhen)) {
@@ -115,6 +121,8 @@ export function parseFields(value: unknown): StepField[] {
       help,
       options,
       showWhen,
+      section,
+      fillFrom,
     });
   }
 
@@ -296,7 +304,7 @@ export function validateAnswers(
     }
     if (field.type === "file") {
       const ids = fileIds(current);
-      if (ids.length < 1 || ids.length > 5 || ids.some((id) => !FILE_ID_PATTERN.test(id) || !options.fileIdsForStep.has(id))) {
+      if (ids.length < 1 || ids.length > 10 || ids.some((id) => !FILE_ID_PATTERN.test(id) || !options.fileIdsForStep.has(id))) {
         invalid("Upload the required file for this step.");
       }
       cleaned[field.key] = ids.join(",");

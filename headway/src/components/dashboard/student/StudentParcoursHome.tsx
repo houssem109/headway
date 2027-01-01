@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock, Mail, Phone } from "lucide-react";
+import { Check, FileSearch, Landmark, Lock, Mail, Phone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
@@ -13,7 +13,13 @@ function statusLabel(status: StepStatus, copy: Record<string, string>) {
   return copy[status] || status;
 }
 
-export default function StudentParcoursHome({ compact = false }: { compact?: boolean }) {
+export default function StudentParcoursHome({
+  compact = false,
+  track = "verification",
+}: {
+  compact?: boolean;
+  track?: "verification" | "roadmap";
+}) {
   const { locale, dictionary } = useLanguage();
   const copy = dictionary.dashboard;
   const parcours = copy.parcours;
@@ -36,10 +42,17 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
     return <p className="text-sm text-muted">{copy.loading}</p>;
   }
 
-  const current = data.steps.find((step) => step.id === data.currentStepId) ?? data.steps[0];
-  const percent = data.total === 0 ? 0 : Math.round((data.completed / data.total) * 100);
-  const ready = data.total > 0 && data.completed === data.total;
+  const listed = track === "roadmap" ? data.roadmapSteps || [] : data.steps || [];
+  const completed = listed.filter((step) => step.status === "completed").length;
+  const total = listed.length;
+  const current =
+    listed.find((step) => step.id === data.currentStepId) ??
+    listed.find((step) => step.status !== "completed") ??
+    listed[0];
+  const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+  const ready = total > 0 && completed === total;
   const currentNumber = current?.index ?? 0;
+  const lockedReason = track === "roadmap" && !data.showRoadmap ? parcours.roadmapLocked : parcours.lockReason;
 
   return (
     <div className="mx-auto max-w-[1500px]">
@@ -71,7 +84,7 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
                 <div className="progress-fill h-full rounded-full transition-[width] duration-300" style={{ width: `${percent}%` }} />
               </div>
               <p className="mt-2 text-xs font-semibold text-ink">
-                {copy.ofSteps.replace("{completed}", String(data.completed)).replace("{total}", String(data.total))}
+                {copy.ofSteps.replace("{completed}", String(completed)).replace("{total}", String(total))}
               </p>
             </div>
           </section>
@@ -90,7 +103,7 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
               <p className="mt-4 text-sm font-semibold text-ink">
                 {parcours.nowDo
                   .replace("{current}", String(currentNumber))
-                  .replace("{total}", String(data.total))
+                  .replace("{total}", String(total))
                   .replace("{title}", pickText(current.title, locale))}
               </p>
             ) : null}
@@ -145,11 +158,20 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
               ) : null}
             </section>
           ) : (
-            <p className="mt-4 text-sm text-muted">{parcours.noSteps}</p>
+            <p className="mt-4 text-sm text-muted">{track === "roadmap" && !data.showRoadmap ? parcours.roadmapLocked : parcours.noSteps}</p>
           )}
 
+          {track === "verification" && compact === false && data.showRoadmap ? (
+            <Link
+              href="/student/roadmap"
+              className="mt-4 inline-flex min-h-10 items-center rounded-[10px] border border-line px-4 text-sm font-semibold text-ink"
+            >
+              {copy.nav.roadmap}
+            </Link>
+          ) : null}
+
           <ol className="mt-4 grid gap-3">
-            {data.steps.map((step) => {
+            {listed.map((step) => {
               const locked = step.status === "locked";
               const content = (
                 <>
@@ -167,7 +189,7 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink">{pickText(step.title, locale)}</span>
                     <span className="mt-1 block text-xs text-muted">
-                      {locked ? parcours.lockReason : statusLabel(step.status, parcours.status)}
+                      {locked ? lockedReason : statusLabel(step.status, parcours.status)}
                     </span>
                   </span>
                 </>
@@ -188,6 +210,27 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
               );
             })}
           </ol>
+
+          {track === "roadmap" && data.showRoadmap && (data.showUniversity || data.showAnabin) ? (
+            <div className="mt-4 grid gap-3">
+              {data.showUniversity ? (
+                <Link href="/student/universities" className="flex items-center gap-3 rounded-[20px] border border-line bg-surface px-4 py-4 hover:bg-chip">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+                    <Landmark className="h-4 w-4" />
+                  </span>
+                  <span className="font-semibold text-ink">{copy.nav.chooseUniversity}</span>
+                </Link>
+              ) : null}
+              {data.showAnabin ? (
+                <Link href="/student/anabin" className="flex items-center gap-3 rounded-[20px] border border-line bg-surface px-4 py-4 hover:bg-chip">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+                    <FileSearch className="h-4 w-4" />
+                  </span>
+                  <span className="font-semibold text-ink">{copy.nav.anabin}</span>
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

@@ -34,6 +34,8 @@ export type StepField = {
   help: LocalizedText;
   options: StepOption[];
   showWhen: { key: string; value: string } | null;
+  section?: LocalizedText;
+  fillFrom?: string;
 };
 
 export type StepRule = {
@@ -55,6 +57,7 @@ export type ProcedureStep = {
   description: LocalizedText;
   helpUrl: string;
   sortOrder: number;
+  track: "verification" | "roadmap";
   requiresVerification: boolean;
   allowStudentEdit: boolean;
   published: boolean;
@@ -99,6 +102,7 @@ export type ParcoursSummary = {
   id: string;
   slug: string;
   index: number;
+  track: "verification" | "roadmap";
   title: LocalizedText;
   description: LocalizedText;
   status: StepStatus;
@@ -109,6 +113,8 @@ export type ParcoursSummary = {
 
 export type ParcoursList = {
   steps: ParcoursSummary[];
+  verificationSteps: ParcoursSummary[];
+  roadmapSteps: ParcoursSummary[];
   currentStepId: string | null;
   completed: number;
   total: number;
@@ -116,6 +122,7 @@ export type ParcoursList = {
   contactPhone: string;
   showUniversity: boolean;
   showAnabin: boolean;
+  showRoadmap: boolean;
 };
 
 export type InstitutionChoice = {

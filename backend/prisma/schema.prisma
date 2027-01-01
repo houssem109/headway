@@ -20,6 +20,7 @@ model Profile {
   choices   StudentChoice[]
   steps     StudentStep[]
   stepFiles StepFile[]
+  reviews   ClientReview[]
 
   @@index([role], map: "profiles_role_idx")
   @@map("profiles")
@@ -195,6 +196,7 @@ model ProcedureStep {
   description          Json          @default("{}")
   helpUrl              String        @default("") @map("help_url")
   sortOrder            Int           @default(0) @map("sort_order")
+  track                String        @default("verification")
   requiresVerification Boolean       @default(false) @map("requires_verification")
   allowStudentEdit     Boolean       @default(true) @map("allow_student_edit")
   published            Boolean       @default(false)
@@ -267,8 +269,26 @@ model ProcedureSetting {
   contactPhone             String   @default("95398928") @map("contact_phone")
   universityUnlockStepIds  Json     @default("[]") @map("university_unlock_step_ids")
   anabinUnlockStepIds      Json     @default("[]") @map("anabin_unlock_step_ids")
+  roadmapUnlockStepIds     Json     @default("[]") @map("roadmap_unlock_step_ids")
   navUnlockConfigured      Boolean  @default(false) @map("nav_unlock_configured")
+  roadmapUnlockConfigured  Boolean  @default(false) @map("roadmap_unlock_configured")
   updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("procedure_settings")
+}
+
+model ClientReview {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId   String   @map("student_id") @db.Uuid
+  studentName String   @default("") @map("student_name")
+  rating      Int      @default(5)
+  comment     String   @default("")
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student     Profile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId], map: "client_reviews_student_id_idx")
+  @@index([published, createdAt], map: "client_reviews_published_idx")
+  @@map("client_reviews")
 }

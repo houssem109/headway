@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { seedSteps } from "./seed.js";
+import { seedProfileStep, seedRoadmapSteps, seedSteps } from "./seed.js";
 import { isReadableSlug, SEED_STEP_SLUGS, slugifyStep, uniqueStepSlug } from "./slug.js";
 import type { ParcoursStore } from "./store.js";
 import {
@@ -53,12 +53,12 @@ export function createParcoursService(store: ParcoursStore) {
     return (await store.listSteps()).filter((step) => step.published);
   }
 
-  async function ensureStudentRows(studentId: string) {
-    const steps = await publishedSteps();
-    const existing = await store.listStudentSteps(studentId);
-    const byStep = new Map(existing.map((row) => [row.stepId, row]));
-    let previousComplete = true;
+  function trackOf(step: ProcedureStepRecord) {
+    return step.track === "roadmap" ? "roadmap" : "verification";
+  }
 
+  async function syncTrack(studentId: string, steps: ProcedureStepRecord[], byStep: Map<string, StudentStepRecord>, startOpen: boolean) {
+    let previousComplete = startOpen;
     for (const step of steps) {
       let row = byStep.get(step.id);
       if (!row) {
@@ -79,17 +79,35 @@ export function createParcoursService(store: ParcoursStore) {
         row = { ...row, status: "in_progress", updatedAt: nowIso() };
         await store.saveStudentStep(row);
         byStep.set(step.id, row);
-      } else if (row.status !== "locked" && row.status !== "completed" && !previousComplete) {
-        // A later step stays closed until the previous published step is completed.
+      } else if (!previousComplete && row.status !== "locked" && row.status !== "completed") {
         if (row.status === "in_progress" && Object.keys(row.answers).length === 0) {
           row = { ...row, status: "locked", updatedAt: nowIso() };
           await store.saveStudentStep(row);
           byStep.set(step.id, row);
         }
+      } else if (!previousComplete && row.status !== "completed") {
+        row = { ...row, status: "locked", updatedAt: nowIso() };
+        await store.saveStudentStep(row);
+        byStep.set(step.id, row);
       }
       previousComplete = previousComplete && row.status === "completed";
     }
+  }
 
+  async function roadmapOpen(steps: ProcedureStepRecord[], rows: Map<string, StudentStepRecord>) {
+    const unlock = await resolvedNavUnlock(steps);
+    return unlock.roadmapStepIds.every((id) => rows.get(id)?.status === "completed");
+  }
+
+  async function ensureStudentRows(studentId: string) {
+    const steps = await publishedSteps();
+    const existing = await store.listStudentSteps(studentId);
+    const byStep = new Map(existing.map((row) => [row.stepId, row]));
+    const verification = steps.filter((step) => trackOf(step) === "verification");
+    const roadmap = steps.filter((step) => trackOf(step) === "roadmap");
+    await syncTrack(studentId, verification, byStep, true);
+    const open = await roadmapOpen(steps, byStep);
+    await syncTrack(studentId, roadmap, byStep, open);
     return { steps, rows: byStep };
   }
 
@@ -101,7 +119,11 @@ export function createParcoursService(store: ParcoursStore) {
       throw new ParcoursError(404, "NOT_FOUND", "This step does not exist.");
     }
     if (row.status === "locked") {
-      throw new ParcoursError(403, "STEP_LOCKED", "Complete the previous step first.");
+      throw new ParcoursError(
+        403,
+        "STEP_LOCKED",
+        trackOf(step) === "roadmap" ? "Complete verification first." : "Complete the previous step first.",
+      );
     }
     return { step, row, steps, rows };
   }
@@ -127,33 +149,87 @@ export function createParcoursService(store: ParcoursStore) {
   }
 
   function defaultUnlockIds(steps: ProcedureStepRecord[]) {
-    return steps.filter((step) => step.published).slice(0, 2).map((step) => step.id);
+    return steps.filter((step) => step.published && trackOf(step) === "verification").slice(0, 2).map((step) => step.id);
+  }
+
+  function defaultRoadmapUnlockIds(steps: ProcedureStepRecord[]) {
+    return steps.filter((step) => step.published && trackOf(step) === "verification").map((step) => step.id);
   }
 
   async function resolvedNavUnlock(steps?: ProcedureStepRecord[]) {
     const published = (steps ?? (await store.listSteps())).filter((step) => step.published);
-    const known = new Set(published.map((step) => step.id));
+    const verificationIds = new Set(published.filter((step) => trackOf(step) === "verification").map((step) => step.id));
     const saved = await store.getNavUnlock();
     const fallback = defaultUnlockIds(published);
-    const universityStepIds = (saved.configured ? saved.universityStepIds : fallback).filter((id) => known.has(id));
-    const anabinStepIds = (saved.configured ? saved.anabinStepIds : fallback).filter((id) => known.has(id));
-    return { universityStepIds, anabinStepIds, configured: saved.configured };
+    const universityStepIds = (saved.configured ? saved.universityStepIds : fallback).filter((id) => verificationIds.has(id));
+    const anabinStepIds = (saved.configured ? saved.anabinStepIds : fallback).filter((id) => verificationIds.has(id));
+    const roadmapStepIds = (saved.roadmapConfigured ? saved.roadmapStepIds : defaultRoadmapUnlockIds(published)).filter((id) =>
+      verificationIds.has(id),
+    );
+    return { universityStepIds, anabinStepIds, roadmapStepIds, configured: saved.configured };
   }
 
-  async function unlockFollowing(studentId: string, completedStepId: string) {
-    const { steps, rows } = await ensureStudentRows(studentId);
-    const index = steps.findIndex((step) => step.id === completedStepId);
-    const next = steps[index + 1];
-    if (!next) {
-      return;
-    }
-    const row = rows.get(next.id);
-    if (row && row.status === "locked") {
-      await store.saveStudentStep({ ...row, status: "in_progress", updatedAt: nowIso() });
-    }
+  async function unlockFollowing(studentId: string, _completedStepId: string) {
+    await ensureStudentRows(studentId);
   }
 
   return {
+    async ensureProfileStep() {
+      const steps = await store.listSteps();
+      if (steps.some((step) => step.id === seedProfileStep().id || step.slug === "profile")) {
+        return false;
+      }
+      const taken = new Set(steps.map((step) => step.slug));
+      const step = seedProfileStep();
+      const slug = uniqueStepSlug(step.slug, taken);
+      await store.saveStep({ ...step, slug });
+      return true;
+    },
+
+    async alignProfileAndFinancing() {
+      const steps = await store.listSteps();
+      const profile = steps.find((step) => step.id === seedProfileStep().id || step.slug === "profile");
+      if (profile) {
+        const certificate = seedProfileStep().fields.find((field) => field.key === "certificates");
+        const fields = profile.fields
+          .filter((field) => field.key !== "fundingMode" && field.key !== "healthInsurance" && field.key !== "travelInsurance")
+          .map((field) => (field.key === "certificates" && certificate ? { ...certificate, id: field.id } : field));
+        const changed =
+          fields.length !== profile.fields.length ||
+          fields.some((field) => {
+            const previous = profile.fields.find((item) => item.id === field.id);
+            return !previous || previous.type !== field.type || previous.key !== field.key;
+          });
+        if (changed) {
+          await store.saveStep({ ...profile, fields, updatedAt: nowIso() });
+        }
+      }
+
+      const financing = steps.find((step) => step.id === seedSteps()[2]?.id || step.slug === "financing");
+      if (financing) {
+        const extras = seedSteps()[2]!.fields.filter(
+          (field) => (field.key === "healthInsurance" || field.key === "travelInsurance") && !financing.fields.some((item) => item.key === field.key),
+        );
+        if (extras.length > 0) {
+          await store.saveStep({ ...financing, fields: [...financing.fields, ...extras], updatedAt: nowIso() });
+        }
+      }
+    },
+
+    async ensureRoadmapSteps() {
+      const steps = await store.listSteps();
+      if (steps.some((step) => trackOf(step) === "roadmap")) {
+        return false;
+      }
+      const taken = new Set(steps.map((step) => step.slug));
+      for (const step of seedRoadmapSteps()) {
+        const slug = uniqueStepSlug(step.slug, taken);
+        taken.add(slug);
+        await store.saveStep({ ...step, slug });
+      }
+      return true;
+    },
+
     async ensureStepSlugs() {
       const steps = await store.listSteps();
       const taken = new Set(steps.filter((step) => isReadableSlug(step.slug)).map((step) => step.slug));
@@ -178,6 +254,10 @@ export function createParcoursService(store: ParcoursStore) {
       for (const step of seedSteps()) {
         await store.saveStep(step);
       }
+      await store.saveStep(seedProfileStep());
+      for (const step of seedRoadmapSteps()) {
+        await store.saveStep(step);
+      }
       await store.setContactEmail("houssembenjaafar98@gmail.com");
       await store.setContactPhone("95398928");
       return true;
@@ -187,12 +267,15 @@ export function createParcoursService(store: ParcoursStore) {
       const { steps, rows } = await ensureStudentRows(studentId);
       const contactEmail = await store.getContactEmail();
       const contactPhone = await store.getContactPhone();
-      const items = steps.map((step, index) => {
+      const items = steps.map((step) => {
         const row = rows.get(step.id)!;
+        const track = trackOf(step);
+        const trackSteps = steps.filter((item) => trackOf(item) === track);
         return {
           id: step.id,
           slug: step.slug,
-          index: index + 1,
+          index: trackSteps.findIndex((item) => item.id === step.id) + 1,
+          track,
           title: step.title,
           description: step.description,
           status: row.status,
@@ -201,18 +284,25 @@ export function createParcoursService(store: ParcoursStore) {
           updatedAt: row.updatedAt,
         };
       });
-      const current = items.find((item) => item.status !== "completed") ?? items[items.length - 1] ?? null;
+      const verificationSteps = items.filter((item) => item.track === "verification");
+      const roadmapSteps = items.filter((item) => item.track === "roadmap");
       const unlock = await resolvedNavUnlock(steps);
       const completedIds = new Set(items.filter((item) => item.status === "completed").map((item) => item.id));
+      const showRoadmap = unlock.roadmapStepIds.every((id) => completedIds.has(id));
+      const visible = showRoadmap ? [...verificationSteps, ...roadmapSteps] : verificationSteps;
+      const current = visible.find((item) => item.status !== "completed") ?? visible[visible.length - 1] ?? null;
       return {
-        steps: items,
+        steps: verificationSteps,
+        verificationSteps,
+        roadmapSteps,
         currentStepId: current?.id ?? null,
-        completed: items.filter((item) => item.status === "completed").length,
-        total: items.length,
+        completed: verificationSteps.filter((item) => item.status === "completed").length,
+        total: verificationSteps.length,
         contactEmail,
         contactPhone,
         showUniversity: unlock.universityStepIds.every((id) => completedIds.has(id)),
         showAnabin: unlock.anabinStepIds.every((id) => completedIds.has(id)),
+        showRoadmap,
       };
     },
 
@@ -220,7 +310,21 @@ export function createParcoursService(store: ParcoursStore) {
       const { step, row } = await requireOpenStep(studentId, stepId);
       const files = (await store.listFiles(row.id)).map(publicFile);
       const contactEmail = await store.getContactEmail();
-      return { step, progress: row, files, contactEmail };
+      const student = (await store.listStudents()).find((item) => item.id === studentId);
+      const answers = { ...row.answers };
+      for (const field of step.fields) {
+        if ((answers[field.key] ?? "").trim() || !field.fillFrom) {
+          continue;
+        }
+        const extra = student?.extra ?? {};
+        const fromSettings = field.fillFrom === "email" ? student?.email : extra[field.fillFrom];
+        if (typeof fromSettings === "string" && fromSettings.trim()) {
+          answers[field.key] = fromSettings.trim();
+        } else if (typeof fromSettings === "number" && Number.isFinite(fromSettings)) {
+          answers[field.key] = String(fromSettings);
+        }
+      }
+      return { step, progress: { ...row, answers }, files, contactEmail };
     },
 
     async submit(studentId: string, stepId: string, rawAnswers: unknown) {
@@ -337,20 +441,43 @@ export function createParcoursService(store: ParcoursStore) {
         contactPhone: await store.getContactPhone(),
         universityUnlockStepIds: unlock.universityStepIds,
         anabinUnlockStepIds: unlock.anabinStepIds,
+        roadmapUnlockStepIds: unlock.roadmapStepIds,
       };
     },
 
-    async saveSettings(body: { contactEmail?: unknown; contactPhone?: unknown; universityUnlockStepIds?: unknown; anabinUnlockStepIds?: unknown }) {
-      const contactEmail = parseContactEmail(body.contactEmail);
-      const contactPhone = parseContactPhone(body.contactPhone);
-      await store.setContactEmail(contactEmail);
-      await store.setContactPhone(contactPhone);
-      if (body.universityUnlockStepIds !== undefined || body.anabinUnlockStepIds !== undefined) {
+    async saveSettings(body: {
+      contactEmail?: unknown;
+      contactPhone?: unknown;
+      universityUnlockStepIds?: unknown;
+      anabinUnlockStepIds?: unknown;
+      roadmapUnlockStepIds?: unknown;
+    }) {
+      const contactEmail = body.contactEmail === undefined ? await store.getContactEmail() : parseContactEmail(body.contactEmail);
+      const contactPhone = body.contactPhone === undefined ? await store.getContactPhone() : parseContactPhone(body.contactPhone);
+      if (body.contactEmail !== undefined) {
+        await store.setContactEmail(contactEmail);
+      }
+      if (body.contactPhone !== undefined) {
+        await store.setContactPhone(contactPhone);
+      }
+      if (
+        body.universityUnlockStepIds !== undefined ||
+        body.anabinUnlockStepIds !== undefined ||
+        body.roadmapUnlockStepIds !== undefined
+      ) {
         const steps = await store.listSteps();
-        const known = new Set(steps.map((step) => step.id));
-        const universityStepIds = parseStepIdList(body.universityUnlockStepIds).filter((id) => known.has(id));
-        const anabinStepIds = parseStepIdList(body.anabinUnlockStepIds).filter((id) => known.has(id));
-        await store.setNavUnlock({ universityStepIds, anabinStepIds });
+        const known = new Set(steps.filter((step) => trackOf(step) === "verification").map((step) => step.id));
+        await store.setNavUnlock({
+          ...(body.universityUnlockStepIds !== undefined
+            ? { universityStepIds: parseStepIdList(body.universityUnlockStepIds).filter((id) => known.has(id)) }
+            : {}),
+          ...(body.anabinUnlockStepIds !== undefined
+            ? { anabinStepIds: parseStepIdList(body.anabinUnlockStepIds).filter((id) => known.has(id)) }
+            : {}),
+          ...(body.roadmapUnlockStepIds !== undefined
+            ? { roadmapStepIds: parseStepIdList(body.roadmapUnlockStepIds).filter((id) => known.has(id)) }
+            : {}),
+        });
       }
       const unlock = await resolvedNavUnlock();
       return {
@@ -358,6 +485,7 @@ export function createParcoursService(store: ParcoursStore) {
         contactPhone,
         universityUnlockStepIds: unlock.universityStepIds,
         anabinUnlockStepIds: unlock.anabinStepIds,
+        roadmapUnlockStepIds: unlock.roadmapStepIds,
       };
     },
 
@@ -368,7 +496,7 @@ export function createParcoursService(store: ParcoursStore) {
         id: randomUUID(),
         slug: uniqueStepSlug(slugifyStep(input.title.en), new Set(steps.map((item) => item.slug))),
         ...input,
-        sortOrder: steps.length + 1,
+        sortOrder: steps.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1,
         createdAt: nowIso(),
         updatedAt: nowIso(),
       };
@@ -382,7 +510,12 @@ export function createParcoursService(store: ParcoursStore) {
         throw new ParcoursError(404, "NOT_FOUND", "This step does not exist.");
       }
       const input = readStepInput(body, true);
-      const step: ProcedureStepRecord = { ...current, ...input, updatedAt: nowIso() };
+      const step: ProcedureStepRecord = {
+        ...current,
+        ...input,
+        track: body && typeof body === "object" && "track" in body ? input.track : current.track,
+        updatedAt: nowIso(),
+      };
       await store.saveStep(step);
       return step;
     },
@@ -407,13 +540,15 @@ export function createParcoursService(store: ParcoursStore) {
         throw new ParcoursError(400, "VALIDATION", "Move the step up or down.");
       }
       const steps = await store.listSteps();
-      const index = steps.findIndex((step) => step.id === id);
+      const currentStep = steps.find((step) => step.id === id);
+      const trackSteps = steps.filter((step) => currentStep && trackOf(step) === trackOf(currentStep));
+      const index = trackSteps.findIndex((step) => step.id === id);
       const nextIndex = index + direction;
-      if (index < 0 || nextIndex < 0 || nextIndex >= steps.length) {
+      if (index < 0 || nextIndex < 0 || nextIndex >= trackSteps.length) {
         throw new ParcoursError(400, "VALIDATION", "This step cannot move further.");
       }
-      const current = steps[index]!;
-      const swap = steps[nextIndex]!;
+      const current = trackSteps[index]!;
+      const swap = trackSteps[nextIndex]!;
       await store.saveStep({ ...current, sortOrder: swap.sortOrder, updatedAt: nowIso() });
       await store.saveStep({ ...swap, sortOrder: current.sortOrder, updatedAt: nowIso() });
       return { steps: await store.listSteps() };
@@ -605,6 +740,7 @@ function readStepInput(body: unknown, partial: boolean) {
     requiresVerification: input.requiresVerification === true,
     allowStudentEdit: input.allowStudentEdit !== false,
     published: input.published === true,
+    track: (input.track === "roadmap" ? "roadmap" : "verification") as ProcedureStepRecord["track"],
     fields,
     rules,
   };

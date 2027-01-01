@@ -38,6 +38,7 @@ function readStep(row: {
   description: Prisma.JsonValue;
   helpUrl: string;
   sortOrder: number;
+  track: string;
   requiresVerification: boolean;
   allowStudentEdit: boolean;
   published: boolean;
@@ -53,6 +54,7 @@ function readStep(row: {
     description: (row.description as LocalizedText) ?? { en: "", fr: "", ar: "" },
     helpUrl: row.helpUrl,
     sortOrder: row.sortOrder,
+    track: row.track === "roadmap" ? "roadmap" : "verification",
     requiresVerification: row.requiresVerification,
     allowStudentEdit: row.allowStudentEdit,
     published: row.published,
@@ -112,6 +114,7 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
         description: asJson(step.description),
         helpUrl: step.helpUrl,
         sortOrder: step.sortOrder,
+        track: step.track,
         requiresVerification: step.requiresVerification,
         allowStudentEdit: step.allowStudentEdit,
         published: step.published,
@@ -266,7 +269,9 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
       return {
         universityStepIds: readIdList(row?.universityUnlockStepIds),
         anabinStepIds: readIdList(row?.anabinUnlockStepIds),
+        roadmapStepIds: readIdList(row?.roadmapUnlockStepIds),
         configured: Boolean(row?.navUnlockConfigured),
+        roadmapConfigured: Boolean(row?.roadmapUnlockConfigured),
       };
     },
     async setNavUnlock(input) {
@@ -274,14 +279,18 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
         where: { id: "default" },
         create: {
           id: "default",
-          universityUnlockStepIds: input.universityStepIds,
-          anabinUnlockStepIds: input.anabinStepIds,
-          navUnlockConfigured: true,
+          universityUnlockStepIds: input.universityStepIds ?? [],
+          anabinUnlockStepIds: input.anabinStepIds ?? [],
+          roadmapUnlockStepIds: input.roadmapStepIds ?? [],
+          navUnlockConfigured: input.universityStepIds !== undefined || input.anabinStepIds !== undefined,
+          roadmapUnlockConfigured: input.roadmapStepIds !== undefined,
         },
         update: {
-          universityUnlockStepIds: input.universityStepIds,
-          anabinUnlockStepIds: input.anabinStepIds,
-          navUnlockConfigured: true,
+          ...(input.universityStepIds !== undefined ? { universityUnlockStepIds: input.universityStepIds } : {}),
+          ...(input.anabinStepIds !== undefined ? { anabinUnlockStepIds: input.anabinStepIds } : {}),
+          ...(input.roadmapStepIds !== undefined ? { roadmapUnlockStepIds: input.roadmapStepIds } : {}),
+          ...(input.universityStepIds !== undefined || input.anabinStepIds !== undefined ? { navUnlockConfigured: true } : {}),
+          ...(input.roadmapStepIds !== undefined ? { roadmapUnlockConfigured: true } : {}),
         },
       });
     },
@@ -289,9 +298,14 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
       const rows = await prisma.profile.findMany({
         where: { role: "student" },
         orderBy: { fullName: "asc" },
-        select: { id: true, email: true, fullName: true },
+        select: { id: true, email: true, fullName: true, extra: true },
       });
-      return rows;
+      return rows.map((row) => ({
+        id: row.id,
+        email: row.email,
+        fullName: row.fullName,
+        extra: row.extra && typeof row.extra === "object" && !Array.isArray(row.extra) ? (row.extra as Record<string, unknown>) : {},
+      }));
     },
     async listInstitutions() {
       const catalog = await loadAnabinCatalog();

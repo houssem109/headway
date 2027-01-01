@@ -11,6 +11,7 @@ import {
 import multer from "multer";
 import { MAX_FILE_BYTES } from "../services/fileService.js";
 import { sendContactMessage } from "../controllers/contactController.js";
+import { listOwnReviews, removeOwnReview, saveOwnReview } from "../controllers/reviewController.js";
 import { getDossier, updateDossier } from "../controllers/studentController.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { requireRole } from "../middleware/requireRole.js";
@@ -24,6 +25,9 @@ const upload = multer({
 });
 
 studentRoutes.post("/contact", ...studentOnly, sendContactMessage);
+studentRoutes.get("/reviews", ...studentOnly, listOwnReviews);
+studentRoutes.post("/reviews", ...studentOnly, saveOwnReview);
+studentRoutes.delete("/reviews/:id", ...studentOnly, removeOwnReview);
 studentRoutes.get("/profile-form", ...studentOnly, getProfileForm);
 studentRoutes.patch("/profile", ...studentOnly, saveDynamicProfile);
 studentRoutes.get("/forms", ...studentOnly, getStudentForms);

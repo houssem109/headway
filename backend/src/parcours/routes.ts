@@ -172,6 +172,7 @@ export function createParcoursRoutes(options: {
           contactPhone: req.body?.contactPhone,
           universityUnlockStepIds: req.body?.universityUnlockStepIds,
           anabinUnlockStepIds: req.body?.anabinUnlockStepIds,
+          roadmapUnlockStepIds: req.body?.roadmapUnlockStepIds,
         }),
       );
     }),

@@ -40,6 +40,8 @@ export type StepField = {
   help: LocalizedText;
   options: StepOption[];
   showWhen: { key: string; value: string } | null;
+  section: LocalizedText;
+  fillFrom: string;
 };
 
 export type RuleMatch = "equals" | "status";
@@ -64,6 +66,7 @@ export type ProcedureStepRecord = {
   description: LocalizedText;
   helpUrl: string;
   sortOrder: number;
+  track: "verification" | "roadmap";
   requiresVerification: boolean;
   allowStudentEdit: boolean;
   published: boolean;

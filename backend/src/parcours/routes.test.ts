@@ -64,6 +64,40 @@ app.use("/admin/parcours", routes.adminRoutes);
 let server: ReturnType<typeof app.listen>;
 let base = "";
 
+function profileAnswers() {
+  return {
+    firstName: "Alice",
+    lastName: "Martin",
+    birthDate: "2004-03-12",
+    birthPlace: "Tunis",
+    country: "TN",
+    email: "alice@example.com",
+    phone: "20111222",
+    city: "Tunis",
+    address: "1 Avenue Habib",
+    currentSituation: "student",
+    bacSection: "Math",
+    bacYear: "2023 / 16.2",
+    lastDiploma: "Bachelor",
+    germanLevel: "B1",
+    englishLevel: "B2",
+    desiredProgram: "Master Computer Science",
+    domain: "Computer science",
+    targetCity: "Berlin",
+    startDate: "October 2027",
+    budget: "12000",
+    housing: "Student residence",
+  };
+}
+
+function financingAnswers(funding = "blocked_account") {
+  return {
+    funding,
+    healthInsurance: "Public insurance",
+    travelInsurance: "Covered",
+  };
+}
+
 async function call(method: string, path: string, user?: User, body?: unknown) {
   const response = await fetch(base + path, {
     method,
@@ -192,7 +226,7 @@ describe("verification and manual actions", () => {
   it("completes a blocked account without verification", async () => {
     await reachFinancing("alice");
     const result = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
-      answers: { funding: "blocked_account" },
+      answers: financingAnswers(),
     });
     assert.equal(result.body.progress.status, "completed");
   });
@@ -211,7 +245,7 @@ describe("verification and manual actions", () => {
     const file = (await uploaded.json()) as { id: string };
 
     const submitted = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
-      answers: { funding: "sponsorship", sponsorDocument: file.id },
+      answers: { ...financingAnswers("sponsorship"), sponsorDocument: file.id },
     });
     assert.equal(submitted.body.progress.status, "submitted");
 
@@ -238,7 +272,7 @@ describe("verification and manual actions", () => {
     assert.equal(studentView.body.progress.comment, "Please upload a clearer document.");
 
     const resubmitted = await call("POST", `/student/parcours/${SEED_STEP_IDS.financing}/submit`, "alice", {
-      answers: { funding: "sponsorship", sponsorDocument: file.id },
+      answers: { ...financingAnswers("sponsorship"), sponsorDocument: file.id },
     });
     assert.equal(resubmitted.body.progress.status, "submitted");
 
@@ -302,6 +336,112 @@ describe("verification and manual actions", () => {
     const unlocked = await call("GET", "/student/parcours", "bob");
     assert.equal(unlocked.body.showUniversity, false);
     assert.equal(unlocked.body.showAnabin, true);
+  });
+
+  it("keeps the study roadmap locked until verification is finished", async () => {
+    const start = await call("GET", "/student/parcours", "alice");
+    assert.equal(start.body.showRoadmap, false);
+    assert.equal(start.body.steps.length, 4);
+    assert.equal(start.body.steps[3].slug, "profile");
+    assert.equal(start.body.roadmapSteps.length, 2);
+    assert.equal(start.body.roadmapSteps[0].status, "locked");
+
+    const locked = await call("POST", "/student/parcours/study-project/submit", "alice", {
+      answers: { studyGoal: "Master in computer science in Berlin" },
+    });
+    assert.equal(locked.status, 403);
+    assert.equal(locked.body.code, "STEP_LOCKED");
+
+    await call("POST", "/student/parcours/university/submit", "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    await call("POST", "/student/parcours/financing/submit", "alice", {
+      answers: financingAnswers(),
+    });
+    const afterFinancing = await call("GET", "/student/parcours", "alice");
+    assert.equal(afterFinancing.body.showRoadmap, false);
+    await call("POST", "/student/parcours/profile/submit", "alice", {
+      answers: profileAnswers(),
+    });
+    const opened = await call("GET", "/student/parcours", "alice");
+    assert.equal(opened.body.showRoadmap, true);
+    assert.equal(opened.body.roadmapSteps[0].status, "in_progress");
+
+    const saved = await call("PUT", "/admin/parcours/settings", "admin", {
+      roadmapUnlockStepIds: [SEED_STEP_IDS.university],
+    });
+    assert.equal(saved.status, 200);
+    const bob = await call("GET", "/student/parcours", "bob");
+    assert.equal(bob.body.showRoadmap, false);
+    await call("POST", "/student/parcours/university/submit", "bob", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    const bobOpened = await call("GET", "/student/parcours", "bob");
+    assert.equal(bobOpened.body.showRoadmap, true);
+  });
+
+  it("prefills the profile step from Settings and lets the admin change it", async () => {
+    store.addStudent({
+      id: users.alice.id,
+      email: "alice@example.com",
+      fullName: "Alice Martin",
+      extra: { firstName: "Alice", lastName: "Martin", birthDate: "2004-03-12", country: "TN", phone: "20111222" },
+    });
+    await call("POST", "/student/parcours/university/submit", "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    await call("POST", "/student/parcours/financing/submit", "alice", {
+      answers: financingAnswers(),
+    });
+
+    const profile = await call("GET", "/student/parcours/profile", "alice");
+    assert.equal(profile.status, 200);
+    assert.equal(profile.body.progress.answers.firstName, "Alice");
+    assert.equal(profile.body.progress.answers.lastName, "Martin");
+    assert.equal(profile.body.progress.answers.birthDate, "2004-03-12");
+    assert.equal(profile.body.progress.answers.country, "TN");
+    assert.equal(profile.body.progress.answers.phone, "20111222");
+    assert.equal(profile.body.progress.answers.email, "alice@example.com");
+    assert.equal(profile.body.progress.answers.city, undefined);
+
+    const steps = await call("GET", "/admin/parcours/steps", "admin");
+    const profileStep = steps.body.steps.find((step: { slug: string }) => step.slug === "profile");
+    const renamed = await call("PUT", `/admin/parcours/steps/${profileStep.id}`, "admin", {
+      ...profileStep,
+      title: { en: "Student file", fr: "Dossier étudiant", ar: "ملف الطالب" },
+      fields: [
+        ...profileStep.fields,
+        {
+          id: "field_motivation",
+          key: "motivation",
+          type: "textarea",
+          required: false,
+          label: { en: "Motivation", fr: "Motivation", ar: "الدافع" },
+          placeholder: { en: "", fr: "", ar: "" },
+          help: { en: "", fr: "", ar: "" },
+          options: [],
+          showWhen: null,
+          section: { en: "Study project", fr: "Projet d'études", ar: "المشروع الدراسي" },
+          fillFrom: "",
+        },
+      ],
+    });
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.body.title.en, "Student file");
+    assert.equal(renamed.body.fields.some((field: { key: string }) => field.key === "motivation"), true);
+
+    const removed = await call("PUT", `/admin/parcours/steps/${profileStep.id}`, "admin", {
+      ...renamed.body,
+      fields: renamed.body.fields.filter((field: { key: string }) => field.key !== "housing"),
+    });
+    assert.equal(removed.status, 200);
+    assert.equal(removed.body.fields.some((field: { key: string }) => field.key === "housing"), false);
   });
 
   it("rejects students on admin routes", async () => {

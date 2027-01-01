@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, ClipboardList, FileSearch, Landmark, LayoutDashboard, LogOut, Menu, UserRound, Users, X } from "lucide-react";
+import { ClipboardCheck, ClipboardList, FileSearch, Landmark, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Star, UserRound, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -41,10 +41,13 @@ export default function AdminDashboardShell({
     { href: "/admin", label: copy.nav.overview, icon: LayoutDashboard },
     { href: "/admin/students", label: copy.nav.students, icon: Users },
     { href: "/admin/verification", label: copy.nav.verification, icon: ClipboardCheck },
+    { href: "/admin/student-verification", label: copy.nav.studentVerification, icon: ShieldCheck },
     { href: "/admin/universities", label: copy.nav.universities, icon: Landmark },
     { href: "/admin/forms", label: copy.nav.steps, icon: ClipboardList },
+    { href: "/admin/reviews", label: copy.nav.reviews, icon: Star },
     { href: "/admin/profile-form", label: copy.nav.profileForm, icon: UserRound },
     { href: "/admin/anabin", label: copy.nav.anabinSync, icon: FileSearch },
+    { href: "/admin/settings", label: copy.nav.settings, icon: Settings },
   ];
 
   const nav = links.map((link) => {
@@ -74,13 +77,19 @@ export default function AdminDashboardShell({
       ? copy.nav.students
       : pathname === "/admin/verification"
         ? copy.nav.verification
+      : pathname === "/admin/student-verification"
+        ? copy.nav.studentVerification
       : pathname === "/admin/forms"
         ? copy.nav.steps
+        : pathname === "/admin/reviews"
+          ? copy.nav.reviews
         : pathname === "/admin/profile-form"
           ? copy.nav.profileForm
           : pathname === "/admin/anabin"
             ? copy.nav.anabinSync
-            : copy.nav.overview;
+            : pathname === "/admin/settings"
+              ? copy.nav.settings
+              : copy.nav.overview;
 
   const logoutButton = (
     <button

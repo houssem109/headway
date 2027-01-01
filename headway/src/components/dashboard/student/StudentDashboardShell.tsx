@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, FileSearch, Home, Landmark, Lock, LogOut, Mail, Map, Menu, Settings, X } from "lucide-react";
+import { Check, ChevronDown, FileSearch, Home, Landmark, Lock, LogOut, Mail, Map, Menu, Settings, ShieldCheck, Star, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -25,6 +25,7 @@ export default function StudentDashboardShell({
   const { user, errorCode, logout } = useDashboardSession("student");
   const [menuOpen, setMenuOpen] = useState(false);
   const [pathOpen, setPathOpen] = useState(true);
+  const [roadmapOpen, setRoadmapOpen] = useState(true);
   const [parcours, setParcours] = useState<ParcoursList | null>(null);
   const copy = dictionary.dashboard;
 
@@ -44,10 +45,13 @@ export default function StudentDashboardShell({
     api<ParcoursList>("/student/parcours")
       .then((result) => {
         setParcours(result);
-        if (pathname === "/student/universities" && !result.showUniversity) {
+        if (pathname === "/student/universities" && (!result.showRoadmap || !result.showUniversity)) {
           router.replace("/student");
         }
-        if (pathname === "/student/anabin" && !result.showAnabin) {
+        if (pathname === "/student/anabin" && (!result.showRoadmap || !result.showAnabin)) {
+          router.replace("/student");
+        }
+        if ((pathname === "/student/roadmap" || (result.roadmapSteps || []).some((step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`)) && !result.showRoadmap) {
           router.replace("/student");
         }
       })
@@ -74,10 +78,13 @@ export default function StudentDashboardShell({
     { href: "/student", label: copy.nav.home, icon: Home },
     { href: "/student/settings", label: copy.nav.settings, icon: Settings },
     { href: "/student/contact", label: copy.nav.contact, icon: Mail },
+    { href: "/student/reviews", label: copy.nav.reviews, icon: Star },
   ];
   const pathLinks = [
-    ...(parcours?.showUniversity ? [{ href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark }] : []),
-    ...(parcours?.showAnabin ? [{ href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch }] : []),
+    ...(parcours?.showRoadmap && parcours.showUniversity
+      ? [{ href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark }]
+      : []),
+    ...(parcours?.showRoadmap && parcours.showAnabin ? [{ href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch }] : []),
   ];
 
   const nav = (
@@ -115,7 +122,7 @@ export default function StudentDashboardShell({
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <Map className="h-4 w-4 shrink-0" />
+                <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span className="truncate">{copy.pathTitle}</span>
               </span>
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10">
@@ -162,31 +169,90 @@ export default function StudentDashboardShell({
               </div>
             ) : null}
           </div>
-          {pathLinks.map((link) => {
-            const Icon = link.icon;
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className={`mt-2 flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
-                  active
-                    ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                    : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+          {parcours?.showRoadmap ? (
+            <div className="mt-2 rounded-[12px] bg-[#143528]/70 p-1.5">
+              <button
+                type="button"
+                aria-expanded={roadmapOpen}
+                onClick={() => setRoadmapOpen((current) => !current)}
+                className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold transition-colors ${
+                  roadmapOpen ? "bg-[#214a38] text-white" : "text-[#d7e6dc] hover:bg-[#214a38] hover:text-white"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {link.label}
-              </Link>
-            );
-          })}
+                <span className="flex min-w-0 items-center gap-3">
+                  <Map className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{copy.nav.roadmap}</span>
+                </span>
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10">
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${roadmapOpen ? "rotate-0" : "-rotate-90 rtl:rotate-90"}`}
+                  />
+                </span>
+              </button>
+              {roadmapOpen ? (
+                <div className="mt-1.5 flex flex-col gap-1 px-1 pb-1">
+                  {(parcours.roadmapSteps || []).map((step) => {
+                    const href = `/student/parcours/${step.slug || step.id}`;
+                    const locked = step.status === "locked";
+                    const active = pathname === href || pathname === `/student/parcours/${step.id}`;
+                    const label = pickText(step.title, locale);
+                    const rowClass = `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
+                      active
+                        ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                        : locked
+                          ? "cursor-not-allowed text-[#8eaa99]"
+                          : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                    }`;
+
+                    if (locked) {
+                      return (
+                        <div key={step.id} className={rowClass} title={copy.parcours.lockReason}>
+                          <Lock className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{label}</span>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <Link key={step.id} href={href} onClick={() => setMenuOpen(false)} className={rowClass}>
+                        {step.status === "completed" ? (
+                          <Check className="h-4 w-4 shrink-0" />
+                        ) : (
+                          <StepBadgeIcon index={step.index} className="h-4 w-4 shrink-0" />
+                        )}
+                        <span className="truncate">{label}</span>
+                      </Link>
+                    );
+                  })}
+                  {pathLinks.map((link) => {
+                    const Icon = link.icon;
+                    const active = pathname === link.href;
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
+                          active
+                            ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                            : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{link.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </>
   );
 
-  const activeStep = parcours?.steps.find(
+  const activeStep = [...(parcours?.steps || []), ...(parcours?.roadmapSteps || [])].find(
     (step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`,
   );
   const currentLabel =
@@ -194,6 +260,8 @@ export default function StudentDashboardShell({
       ? copy.nav.settings
       : pathname === "/student/contact"
         ? copy.nav.contact
+        : pathname === "/student/reviews"
+          ? copy.nav.reviews
         : pathname === "/student/universities"
         ? copy.nav.chooseUniversity
         : pathname === "/student/anabin"
@@ -202,6 +270,8 @@ export default function StudentDashboardShell({
             ? copy.profileForm.profileTitle
             : activeStep
               ? pickText(activeStep.title, locale)
+              : pathname.startsWith("/student/roadmap")
+                ? copy.nav.roadmap
               : pathname.startsWith("/student/parcours")
                 ? copy.pathTitle
                 : copy.nav.home;

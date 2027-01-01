@@ -27,10 +27,12 @@ function blankField(): StepField {
     help: emptyText(),
     options: [],
     showWhen: null,
+    section: emptyText(),
+    fillFrom: "",
   };
 }
 
-function blankStep(): ProcedureStep {
+function blankStep(track: "verification" | "roadmap"): ProcedureStep {
   return {
     id: "",
     slug: "",
@@ -38,6 +40,7 @@ function blankStep(): ProcedureStep {
     description: emptyText(),
     helpUrl: "",
     sortOrder: 0,
+    track,
     requiresVerification: false,
     allowStudentEdit: true,
     published: false,
@@ -73,34 +76,34 @@ function LocalizedInputs({
   );
 }
 
-export default function AdminParcoursSteps() {
+export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "verification" | "roadmap" }) {
   const { locale, dictionary } = useLanguage();
   const copy = dictionary.dashboard;
   const parcours = copy.parcours;
-  const [steps, setSteps] = useState<ProcedureStep[]>([]);
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
+  const [allSteps, setAllSteps] = useState<ProcedureStep[]>([]);
   const [universityUnlockStepIds, setUniversityUnlockStepIds] = useState<string[]>([]);
   const [anabinUnlockStepIds, setAnabinUnlockStepIds] = useState<string[]>([]);
+  const [roadmapUnlockStepIds, setRoadmapUnlockStepIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<ProcedureStep | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const steps = allSteps.filter((step) => (step.track || "verification") === track);
+  const verificationSteps = allSteps.filter((step) => (step.track || "verification") === "verification" && step.published);
 
   function load() {
     api<{
       steps: ProcedureStep[];
-      contactEmail: string;
-      contactPhone: string;
       universityUnlockStepIds: string[];
       anabinUnlockStepIds: string[];
+      roadmapUnlockStepIds: string[];
     }>("/admin/parcours/steps")
       .then((result) => {
-        setSteps(result.steps);
-        setContactEmail(result.contactEmail);
-        setContactPhone(result.contactPhone);
+        const filtered = result.steps.filter((step) => (step.track || "verification") === track);
+        setAllSteps(result.steps);
         setUniversityUnlockStepIds(result.universityUnlockStepIds || []);
         setAnabinUnlockStepIds(result.anabinUnlockStepIds || []);
-        setDraft((current) => current ?? result.steps[0] ?? null);
+        setRoadmapUnlockStepIds(result.roadmapUnlockStepIds || []);
+        setDraft((current) => current ?? filtered[0] ?? null);
       })
       .catch((caught) => {
         const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
@@ -120,8 +123,8 @@ export default function AdminParcoursSteps() {
     setStatus("");
     try {
       const saved = draft.id
-        ? await api<ProcedureStep>(`/admin/parcours/steps/${draft.id}`, { method: "PUT", body: JSON.stringify(draft) })
-        : await api<ProcedureStep>("/admin/parcours/steps", { method: "POST", body: JSON.stringify(draft) });
+        ? await api<ProcedureStep>(`/admin/parcours/steps/${draft.id}`, { method: "PUT", body: JSON.stringify({ ...draft, track }) })
+        : await api<ProcedureStep>("/admin/parcours/steps", { method: "POST", body: JSON.stringify({ ...draft, track }) });
       setDraft(saved);
       setStatus(parcours.saved);
       load();
@@ -146,12 +149,12 @@ export default function AdminParcoursSteps() {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[260px_1fr]">
       <aside className="rounded-[24px] border border-line bg-surface p-4">
-        <h1 className="text-xl font-bold text-ink">{parcours.adminSteps}</h1>
-        <p className="mt-2 text-sm text-muted">{parcours.adminStepsText}</p>
+        <h1 className="text-xl font-bold text-ink">{track === "verification" ? parcours.adminVerification : parcours.adminSteps}</h1>
+        <p className="mt-2 text-sm text-muted">{track === "verification" ? parcours.adminVerificationText : parcours.adminStepsText}</p>
         <button
           type="button"
           className="mt-4 w-full rounded-[10px] bg-primary px-3 py-2 text-sm font-semibold text-on-primary"
-          onClick={() => setDraft(blankStep())}
+          onClick={() => setDraft(blankStep(track))}
         >
           {parcours.addStep}
         </button>
@@ -176,41 +179,14 @@ export default function AdminParcoursSteps() {
             </li>
           ))}
         </ul>
-        <label className="mt-4 block text-xs font-semibold text-ink">
-          {parcours.contactEmail}
-          <input
-            value={contactEmail}
-            onChange={(event) => setContactEmail(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
-          />
-        </label>
-        <label className="mt-3 block text-xs font-semibold text-ink">
-          {parcours.contactPhone}
-          <input
-            value={contactPhone}
-            onChange={(event) => setContactPhone(event.target.value)}
-            className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
-          />
-        </label>
-        <button
-          type="button"
-          className="mt-2 text-sm font-semibold text-primary"
-          onClick={() =>
-            void api("/admin/parcours/settings", {
-              method: "PUT",
-              body: JSON.stringify({ contactEmail, contactPhone }),
-            }).then(() => setStatus(parcours.saved))
-          }
-        >
-          {parcours.saveEmail}
-        </button>
+        {track === "verification" ? (
         <div className="mt-5 border-t border-line pt-4">
           <p className="text-sm font-semibold text-ink">{parcours.unlockPages}</p>
           <p className="mt-1 text-xs leading-5 text-muted">{parcours.unlockPagesText}</p>
           <fieldset className="mt-3">
             <legend className="text-xs font-semibold text-ink">{copy.nav.chooseUniversity}</legend>
             <div className="mt-2 grid gap-2">
-              {steps.filter((step) => step.published).map((step) => (
+              {verificationSteps.map((step) => (
                 <label key={`university-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
@@ -229,13 +205,32 @@ export default function AdminParcoursSteps() {
           <fieldset className="mt-3">
             <legend className="text-xs font-semibold text-ink">{copy.nav.anabin}</legend>
             <div className="mt-2 grid gap-2">
-              {steps.filter((step) => step.published).map((step) => (
+              {verificationSteps.map((step) => (
                 <label key={`anabin-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="checkbox"
                     checked={anabinUnlockStepIds.includes(step.id)}
                     onChange={(event) =>
                       setAnabinUnlockStepIds((current) =>
+                        event.target.checked ? [...current, step.id] : current.filter((id) => id !== step.id),
+                      )
+                    }
+                  />
+                  {pickText(step.title, locale)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="mt-3">
+            <legend className="text-xs font-semibold text-ink">{copy.nav.roadmap}</legend>
+            <div className="mt-2 grid gap-2">
+              {verificationSteps.map((step) => (
+                <label key={`roadmap-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
+                  <input
+                    type="checkbox"
+                    checked={roadmapUnlockStepIds.includes(step.id)}
+                    onChange={(event) =>
+                      setRoadmapUnlockStepIds((current) =>
                         event.target.checked ? [...current, step.id] : current.filter((id) => id !== step.id),
                       )
                     }
@@ -252,10 +247,9 @@ export default function AdminParcoursSteps() {
               void api("/admin/parcours/settings", {
                 method: "PUT",
                 body: JSON.stringify({
-                  contactEmail,
-                  contactPhone,
                   universityUnlockStepIds,
                   anabinUnlockStepIds,
+                  roadmapUnlockStepIds,
                 }),
               }).then(() => setStatus(parcours.saved))
             }
@@ -263,6 +257,7 @@ export default function AdminParcoursSteps() {
             {parcours.saveUnlockPages}
           </button>
         </div>
+        ) : null}
       </aside>
 
       {draft ? (
@@ -352,6 +347,31 @@ export default function AdminParcoursSteps() {
                       />
                     </label>
                   </div>
+                  <div className="mt-3">
+                    <LocalizedInputs
+                      label={parcours.fieldSection}
+                      value={field.section || emptyText()}
+                      onChange={(section) => {
+                        const fields = [...draft.fields];
+                        fields[index] = { ...field, section };
+                        setDraft({ ...draft, fields });
+                      }}
+                    />
+                  </div>
+                  <label className="mt-3 block text-xs font-semibold text-ink">
+                    {parcours.fillFromSettings}
+                    <input
+                      value={field.fillFrom || ""}
+                      onChange={(event) => {
+                        const fields = [...draft.fields];
+                        fields[index] = { ...field, fillFrom: event.target.value };
+                        setDraft({ ...draft, fields });
+                      }}
+                      placeholder="firstName"
+                      className="mt-1 w-full rounded-xl border border-line bg-page px-3 py-2 text-sm font-normal"
+                    />
+                    <span className="mt-1 block text-xs font-normal text-muted">{parcours.fillFromHelp}</span>
+                  </label>
                   <div className="mt-3">
                     <LocalizedInputs
                       label={copy.forms.fieldLabel}
