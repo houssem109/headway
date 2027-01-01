@@ -100,6 +100,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
       helpUrl: "https://anabin.kmk.org/db/institutionen?land=tun",
       sortOrder: 1,
       requiresVerification: false,
+      allowStudentEdit: true,
       published: true,
       fields: [
         field({
@@ -127,6 +128,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
       helpUrl: "",
       sortOrder: 2,
       requiresVerification: false,
+      allowStudentEdit: true,
       published: true,
       fields: [
         field({
@@ -153,6 +155,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
       helpUrl: "",
       sortOrder: 3,
       requiresVerification: false,
+      allowStudentEdit: true,
       published: true,
       fields: [
         field({

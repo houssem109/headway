@@ -32,6 +32,7 @@ function readStep(row: {
   helpUrl: string;
   sortOrder: number;
   requiresVerification: boolean;
+  allowStudentEdit: boolean;
   published: boolean;
   fields: Prisma.JsonValue;
   rules: Prisma.JsonValue;
@@ -46,6 +47,7 @@ function readStep(row: {
     helpUrl: row.helpUrl,
     sortOrder: row.sortOrder,
     requiresVerification: row.requiresVerification,
+    allowStudentEdit: row.allowStudentEdit,
     published: row.published,
     fields: Array.isArray(row.fields) ? (row.fields as StepField[]) : [],
     rules: Array.isArray(row.rules) ? (row.rules as StepRule[]) : [],
@@ -104,6 +106,7 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
         helpUrl: step.helpUrl,
         sortOrder: step.sortOrder,
         requiresVerification: step.requiresVerification,
+        allowStudentEdit: step.allowStudentEdit,
         published: step.published,
         fields: asJson(step.fields),
         rules: asJson(step.rules),

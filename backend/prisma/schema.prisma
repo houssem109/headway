@@ -196,6 +196,7 @@ model ProcedureStep {
   helpUrl              String        @default("") @map("help_url")
   sortOrder            Int           @default(0) @map("sort_order")
   requiresVerification Boolean       @default(false) @map("requires_verification")
+  allowStudentEdit     Boolean       @default(true) @map("allow_student_edit")
   published            Boolean       @default(false)
   fields               Json          @default("[]")
   rules                Json          @default("[]")

@@ -33,11 +33,11 @@ export function isSmtpConfigured() {
   );
 }
 
-export async function sendVerificationMail(to: string, code: string) {
+function smtpTransport() {
   const smtpPort = Number(readEnv("SMTP_PORT") || 587);
   const port = Number.isFinite(smtpPort) ? smtpPort : 587;
 
-  const transport = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: readEnv("SMTP_HOST"),
     port,
     secure: readEnv("SMTP_SECURE") === "true" || port === 465,
@@ -49,11 +49,28 @@ export async function sendVerificationMail(to: string, code: string) {
     greetingTimeout: 10000,
     socketTimeout: 10000,
   });
+}
 
-  await transport.sendMail({
+export async function sendVerificationMail(to: string, code: string) {
+  await smtpTransport().sendMail({
     from: readEnv("SMTP_FROM"),
     to,
     subject: "Your Headaway verification code",
     text: messageText(code),
+  });
+}
+
+export async function sendPlainMail(input: {
+  to: string;
+  subject: string;
+  text: string;
+  replyTo?: string;
+}) {
+  await smtpTransport().sendMail({
+    from: readEnv("SMTP_FROM"),
+    to: input.to,
+    subject: input.subject,
+    text: input.text,
+    replyTo: input.replyTo || undefined,
   });
 }

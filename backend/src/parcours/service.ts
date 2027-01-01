@@ -26,6 +26,11 @@ import { decideSubmission } from "./rules.js";
 
 const EDITABLE: StepStatus[] = ["in_progress", "changes_requested"];
 
+function canChangeStep(step: ProcedureStepRecord, status: StepStatus) {
+  if (EDITABLE.includes(status)) return true;
+  return step.allowStudentEdit && (status === "completed" || status === "submitted" || status === "blocked");
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -201,7 +206,7 @@ export function createParcoursService(store: ParcoursStore) {
 
     async submit(studentId: string, stepId: string, rawAnswers: unknown) {
       const { step, row } = await requireOpenStep(studentId, stepId);
-      if (!EDITABLE.includes(row.status)) {
+      if (!canChangeStep(step, row.status)) {
         throw new ParcoursError(409, "CONFLICT", "This step cannot be submitted right now.");
       }
 
@@ -234,26 +239,32 @@ export function createParcoursService(store: ParcoursStore) {
         updatedAt: nowIso(),
       };
       await store.saveStudentStep(saved);
-      await record({
-        studentId,
-        stepId,
-        actorId: studentId,
-        actorRole: "student",
-        action: row.status === "changes_requested" ? "resubmitted" : "submitted",
-      });
-      if (status === "blocked") {
-        await record({ studentId, stepId, actorId: studentId, actorRole: "system", action: "blocked", comment: decision.result.message.en });
+      try {
+        await record({
+          studentId,
+          stepId: step.id,
+          actorId: studentId,
+          actorRole: "student",
+          action: row.status === "changes_requested" || row.status === "completed" ? "resubmitted" : "submitted",
+        });
+        if (status === "blocked") {
+          await record({ studentId, stepId: step.id, actorId: studentId, actorRole: "system", action: "blocked", comment: decision.result.message.en });
+        }
+        if (status === "completed") {
+          await record({ studentId, stepId: step.id, actorId: studentId, actorRole: "system", action: "completed" });
+        }
+      } catch (error) {
+        console.log("The step was saved, but the follow-up update failed.", error instanceof Error ? error.message : error);
       }
       if (status === "completed") {
-        await record({ studentId, stepId, actorId: studentId, actorRole: "system", action: "completed" });
-        await unlockFollowing(studentId, stepId);
+        await unlockFollowing(studentId, step.id);
       }
-      return this.getStudentStep(studentId, stepId);
+      return { step, progress: saved, files: files.map(publicFile), contactEmail };
     },
 
     async upload(studentId: string, stepId: string, fieldKey: string, file: { originalname: string; mimetype: string; size: number; buffer: Buffer }) {
       const { step, row } = await requireOpenStep(studentId, stepId);
-      if (!EDITABLE.includes(row.status)) {
+      if (!canChangeStep(step, row.status)) {
         throw new ParcoursError(409, "CONFLICT", "This step cannot be changed right now.");
       }
       const field = step.fields.find((item) => item.key === fieldKey && item.type === "file");
@@ -556,6 +567,7 @@ function readStepInput(body: unknown, partial: boolean) {
     description,
     helpUrl: parseHelpUrl(input.helpUrl),
     requiresVerification: input.requiresVerification === true,
+    allowStudentEdit: input.allowStudentEdit !== false,
     published: input.published === true,
     fields,
     rules,

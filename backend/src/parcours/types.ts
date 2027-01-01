@@ -65,6 +65,7 @@ export type ProcedureStepRecord = {
   helpUrl: string;
   sortOrder: number;
   requiresVerification: boolean;
+  allowStudentEdit: boolean;
   published: boolean;
   fields: StepField[];
   rules: StepRule[];

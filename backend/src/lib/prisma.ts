@@ -22,7 +22,7 @@ export function isPrismaEnabled(): boolean {
 }
 
 export function pgConfig(connectionString: string): pg.PoolConfig {
-  const config: pg.PoolConfig = { connectionString, connectionTimeoutMillis: 15_000 };
+  const config: pg.PoolConfig = { connectionString, connectionTimeoutMillis: 30_000 };
 
   let url: URL;
   try {

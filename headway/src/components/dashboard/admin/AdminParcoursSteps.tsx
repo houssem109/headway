@@ -39,6 +39,7 @@ function blankStep(): ProcedureStep {
     helpUrl: "",
     sortOrder: 0,
     requiresVerification: false,
+    allowStudentEdit: true,
     published: false,
     fields: [],
     rules: [],
@@ -218,6 +219,14 @@ export default function AdminParcoursSteps() {
               onChange={(event) => setDraft({ ...draft, requiresVerification: event.target.checked })}
             />
             {parcours.requiresVerification}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={draft.allowStudentEdit}
+              onChange={(event) => setDraft({ ...draft, allowStudentEdit: event.target.checked })}
+            />
+            {parcours.allowStudentEdit}
           </label>
           <label className="flex items-center gap-2 text-sm text-ink">
             <input

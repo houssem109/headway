@@ -95,23 +95,36 @@ export async function ensureDatabase(): Promise<boolean> {
     return false;
   }
 
-  try {
-    await applySchema();
-    // Confirm Prisma can reach every table before the API relies on it.
-    const prisma = getPrisma();
-    await Promise.all([
-      prisma.anabinCatalog.findFirst({ select: { id: true } }),
-      prisma.formCatalog.findFirst({ select: { id: true } }),
-      prisma.studentFile.findFirst({ select: { id: true } }),
-      prisma.pendingRegistration.findFirst({ select: { email: true } }),
-      prisma.procedureStep.findFirst({ select: { id: true } }),
-    ]);
-  } catch (error) {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await applySchema();
+      const prisma = getPrisma();
+      await Promise.all([
+        prisma.anabinCatalog.findFirst({ select: { id: true } }),
+        prisma.formCatalog.findFirst({ select: { id: true } }),
+        prisma.studentFile.findFirst({ select: { id: true } }),
+        prisma.pendingRegistration.findFirst({ select: { email: true } }),
+        prisma.procedureStep.findFirst({ select: { id: true } }),
+      ]);
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      await disconnectPrisma().catch(() => undefined);
+      if (attempt < 3) {
+        console.log(`Prisma connection attempt ${attempt} failed. Retrying.`, describe(error));
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    }
+  }
+
+  if (lastError) {
     disablePrisma();
     await disconnectPrisma().catch(() => undefined);
     console.log(
       "Prisma could not connect. Check the password in DATABASE_URL. Using the Supabase API for now.",
-      describe(error),
+      describe(lastError),
     );
     return false;
   }

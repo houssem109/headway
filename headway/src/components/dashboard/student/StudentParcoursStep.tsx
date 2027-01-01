@@ -60,7 +60,13 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
       .catch(() => setInstitutions([]));
   }, [payload]);
 
-  const editable = payload?.progress.status === "in_progress" || payload?.progress.status === "changes_requested";
+  const editable =
+    payload?.progress.status === "in_progress" ||
+    payload?.progress.status === "changes_requested" ||
+    Boolean(
+      payload?.step.allowStudentEdit &&
+        (payload.progress.status === "completed" || payload.progress.status === "submitted" || payload.progress.status === "blocked"),
+    );
   const selected = institutions.find((item) => item.id === answers.institution);
 
   const matches = useMemo(() => {
@@ -108,6 +114,21 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
         router.refresh();
       }
     } catch (caught) {
+      try {
+        const current = await api<StepPayload>(`/student/parcours/${stepId}`);
+        if (current.progress.status !== "in_progress" && current.progress.status !== "changes_requested") {
+          setPayload(current);
+          setAnswers(current.progress.answers);
+          setFiles(current.files);
+          if (current.progress.status === "completed") {
+            router.push("/student/parcours");
+            router.refresh();
+          }
+          return;
+        }
+      } catch {
+        // Keep the original save error when the step cannot be reloaded.
+      }
       const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
       setError(copy.errors[code as keyof typeof copy.errors] || copy.errors.REQUEST_FAILED);
     } finally {
@@ -334,7 +355,11 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
                 disabled={pending}
                 className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary disabled:opacity-50"
               >
-                {pending ? parcours.submitting : progress.status === "changes_requested" ? parcours.resubmit : parcours.submit}
+                {pending
+                  ? parcours.submitting
+                  : progress.status === "changes_requested" || progress.status === "completed" || progress.status === "submitted" || progress.status === "blocked"
+                    ? parcours.saveChanges
+                    : parcours.submit}
               </button>
             ) : null}
           </form>

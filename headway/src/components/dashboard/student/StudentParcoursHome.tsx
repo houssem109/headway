@@ -98,6 +98,12 @@ export default function StudentParcoursHome({ compact = false }: { compact?: boo
 
         <aside className="rounded-[20px] border border-line bg-surface p-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
           <p className="text-sm font-semibold leading-6 text-ink">{parcours.contactHelp}</p>
+          <Link
+            href="/student/contact"
+            className="mt-4 inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary"
+          >
+            {parcours.contactPage}
+          </Link>
           <a href={`mailto:${data.contactEmail || "houssembenjaafar98@gmail.com"}`} className="mt-4 flex items-start gap-2 text-sm font-semibold text-primary hover:underline">
             <Mail className="mt-0.5 h-4 w-4 shrink-0" />
             <span className="break-all">{data.contactEmail || "houssembenjaafar98@gmail.com"}</span>

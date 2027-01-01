@@ -110,6 +110,35 @@ describe("parcours locking", () => {
     assert.equal(opened.status, 403);
   });
 
+  it("saves a passport submitted from the short step URL and lets the student change it", async () => {
+    await call("POST", "/student/parcours/university/submit", "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    const passport = await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    assert.equal(passport.status, 200);
+    assert.equal(passport.body.progress.status, "completed");
+    const afterPassport = await call("GET", "/student/parcours", "alice");
+    assert.equal(afterPassport.body.steps[2].status, "in_progress");
+
+    const changed = await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    assert.equal(changed.status, 200);
+
+    const steps = await call("GET", "/admin/parcours/steps", "admin");
+    const passportStep = steps.body.steps.find((step: { slug: string }) => step.slug === "passport");
+    await call("PUT", `/admin/parcours/steps/${passportStep.id}`, "admin", {
+      ...passportStep,
+      allowStudentEdit: false,
+    });
+    const blockedEdit = await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    assert.equal(blockedEdit.status, 409);
+  });
+
   it("keeps one student from reading another student's step", async () => {
     await call("POST", `/student/parcours/${SEED_STEP_IDS.university}/submit`, "alice", {
       answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },

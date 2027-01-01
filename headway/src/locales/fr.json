@@ -235,6 +235,7 @@
       "students": "Étudiants",
       "home": "Accueil",
       "settings": "Paramètres",
+      "contact": "Contact",
       "steps": "Étapes étudiant",
       "profileForm": "Formulaire profil",
       "profile": "Mon profil",
@@ -393,7 +394,9 @@
       "REQUEST_FAILED": "Une erreur est survenue. Veuillez réessayer.",
       "FORM_FAILED": "Impossible de charger ou d'enregistrer les formulaires. Veuillez réessayer.",
       "FILE_FAILED": "Impossible d'enregistrer ce fichier. Veuillez réessayer.",
-      "STEP_LOCKED": "Terminez d'abord l'étape précédente."
+      "STEP_LOCKED": "Terminez d'abord l'étape précédente.",
+      "EMAIL_SEND_FAILED": "Impossible d'envoyer le message. Veuillez réessayer.",
+      "CONTACT_LIMIT": "Vous avez déjà envoyé plusieurs messages. Attendez avant d'en envoyer un autre."
     },
     "pathTitle": "Mon parcours",
     "forms": {
@@ -480,6 +483,27 @@
         "VALIDATION": "Complétez tous les champs du profil."
       }
     },
+    "contact": {
+      "title": "Contacter l'administration",
+      "text": "Choisissez un objet, décrivez le problème et envoyez le message. L'administration le reçoit par e-mail.",
+      "subject": "Objet",
+      "subjectPlaceholder": "Choisir un objet",
+      "description": "Description",
+      "descriptionPlaceholder": "Décrivez ce qui s'est passé et ce dont vous avez besoin.",
+      "send": "Envoyer le message",
+      "sending": "Envoi...",
+      "sent": "Votre message a été envoyé à l'administration.",
+      "validation": "Choisissez un objet et écrivez une description d'au moins 10 caractères.",
+      "subjects": {
+        "procedure": "Parcours",
+        "university": "Université",
+        "passport": "Passeport",
+        "financing": "Financement",
+        "account": "Compte",
+        "technical": "Problème technique",
+        "other": "Autre"
+      }
+    },
     "parcours": {
       "title": "Mon parcours",
       "intro": "Votre procédure comporte plusieurs étapes. Terminez l'étape en cours avant que la suivante s'ouvre.",
@@ -496,6 +520,7 @@
       "statusMissing": "Aucun statut",
       "noUniversity": "Aucune université ne correspond à cette recherche.",
       "contactHelp": "En cas de problème, contactez l'administration.",
+      "contactPage": "Écrire à l'administration",
       "contactPhone": "Téléphone de contact",
       "stepOf": "Étape {current} sur {total}",
       "completedCount": "étapes terminées",
@@ -511,6 +536,7 @@
       "contactAdmin": "Contacter l'administration",
       "submit": "Envoyer",
       "resubmit": "Renvoyer",
+      "saveChanges": "Enregistrer les modifications",
       "submitting": "Envoi...",
       "adminSteps": "Étapes du parcours",
       "adminStepsText": "Créez les étapes, les champs et les règles automatiques suivis par les étudiants.",
@@ -522,6 +548,7 @@
       "saveEmail": "Enregistrer l'e-mail",
       "helpUrl": "Lien d'aide",
       "requiresVerification": "Vérification par l'administration",
+      "allowStudentEdit": "L'étudiant peut modifier cette étape après l'envoi",
       "fileHelp": "Consignes du fichier",
       "showWhen": "Afficher si champ=valeur",
       "rules": "Règles automatiques",
