@@ -114,6 +114,8 @@ export type ParcoursList = {
   total: number;
   contactEmail: string;
   contactPhone: string;
+  showUniversity: boolean;
+  showAnabin: boolean;
 };
 
 export type InstitutionChoice = {

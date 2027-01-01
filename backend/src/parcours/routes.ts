@@ -166,7 +166,14 @@ export function createParcoursRoutes(options: {
     "/settings",
     ...adminOnly,
     handle(async (req, res) => {
-      res.json(await service().saveSettings(req.body?.contactEmail, req.body?.contactPhone));
+      res.json(
+        await service().saveSettings({
+          contactEmail: req.body?.contactEmail,
+          contactPhone: req.body?.contactPhone,
+          universityUnlockStepIds: req.body?.universityUnlockStepIds,
+          anabinUnlockStepIds: req.body?.anabinUnlockStepIds,
+        }),
+      );
     }),
   );
   adminRoutes.get(

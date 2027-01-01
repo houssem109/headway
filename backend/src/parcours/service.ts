@@ -16,6 +16,7 @@ import {
   parseAnswers,
   parseContactEmail,
   parseContactPhone,
+  parseStepIdList,
   parseFields,
   parseHelpUrl,
   parseRules,
@@ -125,6 +126,20 @@ export function createParcoursService(store: ParcoursStore) {
     });
   }
 
+  function defaultUnlockIds(steps: ProcedureStepRecord[]) {
+    return steps.filter((step) => step.published).slice(0, 2).map((step) => step.id);
+  }
+
+  async function resolvedNavUnlock(steps?: ProcedureStepRecord[]) {
+    const published = (steps ?? (await store.listSteps())).filter((step) => step.published);
+    const known = new Set(published.map((step) => step.id));
+    const saved = await store.getNavUnlock();
+    const fallback = defaultUnlockIds(published);
+    const universityStepIds = (saved.configured ? saved.universityStepIds : fallback).filter((id) => known.has(id));
+    const anabinStepIds = (saved.configured ? saved.anabinStepIds : fallback).filter((id) => known.has(id));
+    return { universityStepIds, anabinStepIds, configured: saved.configured };
+  }
+
   async function unlockFollowing(studentId: string, completedStepId: string) {
     const { steps, rows } = await ensureStudentRows(studentId);
     const index = steps.findIndex((step) => step.id === completedStepId);
@@ -187,6 +202,8 @@ export function createParcoursService(store: ParcoursStore) {
         };
       });
       const current = items.find((item) => item.status !== "completed") ?? items[items.length - 1] ?? null;
+      const unlock = await resolvedNavUnlock(steps);
+      const completedIds = new Set(items.filter((item) => item.status === "completed").map((item) => item.id));
       return {
         steps: items,
         currentStepId: current?.id ?? null,
@@ -194,6 +211,8 @@ export function createParcoursService(store: ParcoursStore) {
         total: items.length,
         contactEmail,
         contactPhone,
+        showUniversity: unlock.universityStepIds.every((id) => completedIds.has(id)),
+        showAnabin: unlock.anabinStepIds.every((id) => completedIds.has(id)),
       };
     },
 
@@ -310,19 +329,36 @@ export function createParcoursService(store: ParcoursStore) {
     },
 
     async adminSteps() {
+      const steps = await store.listSteps();
+      const unlock = await resolvedNavUnlock(steps);
       return {
-        steps: await store.listSteps(),
+        steps,
         contactEmail: await store.getContactEmail(),
         contactPhone: await store.getContactPhone(),
+        universityUnlockStepIds: unlock.universityStepIds,
+        anabinUnlockStepIds: unlock.anabinStepIds,
       };
     },
 
-    async saveSettings(email: unknown, phone: unknown) {
-      const contactEmail = parseContactEmail(email);
-      const contactPhone = parseContactPhone(phone);
+    async saveSettings(body: { contactEmail?: unknown; contactPhone?: unknown; universityUnlockStepIds?: unknown; anabinUnlockStepIds?: unknown }) {
+      const contactEmail = parseContactEmail(body.contactEmail);
+      const contactPhone = parseContactPhone(body.contactPhone);
       await store.setContactEmail(contactEmail);
       await store.setContactPhone(contactPhone);
-      return { contactEmail, contactPhone };
+      if (body.universityUnlockStepIds !== undefined || body.anabinUnlockStepIds !== undefined) {
+        const steps = await store.listSteps();
+        const known = new Set(steps.map((step) => step.id));
+        const universityStepIds = parseStepIdList(body.universityUnlockStepIds).filter((id) => known.has(id));
+        const anabinStepIds = parseStepIdList(body.anabinUnlockStepIds).filter((id) => known.has(id));
+        await store.setNavUnlock({ universityStepIds, anabinStepIds });
+      }
+      const unlock = await resolvedNavUnlock();
+      return {
+        contactEmail,
+        contactPhone,
+        universityUnlockStepIds: unlock.universityStepIds,
+        anabinUnlockStepIds: unlock.anabinStepIds,
+      };
     },
 
     async createStep(body: unknown) {

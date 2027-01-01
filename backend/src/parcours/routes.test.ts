@@ -274,6 +274,36 @@ describe("verification and manual actions", () => {
     assert.equal(unlocked.body.events.some((event: any) => event.action === "unlocked"), true);
   });
 
+  it("hides university and Anabin links until the chosen steps are completed", async () => {
+    const start = await call("GET", "/student/parcours", "alice");
+    assert.equal(start.body.showUniversity, false);
+    assert.equal(start.body.showAnabin, false);
+
+    await call("POST", "/student/parcours/university/submit", "alice", {
+      answers: { institution: "aaaaaaaaaaaaaaaaaaaaaaaa" },
+    });
+    const afterUniversity = await call("GET", "/student/parcours", "alice");
+    assert.equal(afterUniversity.body.showUniversity, false);
+
+    await call("POST", "/student/parcours/passport/submit", "alice", {
+      answers: { hasPassport: "true" },
+    });
+    const afterPassport = await call("GET", "/student/parcours", "alice");
+    assert.equal(afterPassport.body.showUniversity, true);
+    assert.equal(afterPassport.body.showAnabin, true);
+
+    const saved = await call("PUT", "/admin/parcours/settings", "admin", {
+      contactEmail: "admin@example.com",
+      contactPhone: "95398928",
+      universityUnlockStepIds: [SEED_STEP_IDS.university],
+      anabinUnlockStepIds: [],
+    });
+    assert.equal(saved.status, 200);
+    const unlocked = await call("GET", "/student/parcours", "bob");
+    assert.equal(unlocked.body.showUniversity, false);
+    assert.equal(unlocked.body.showAnabin, true);
+  });
+
   it("rejects students on admin routes", async () => {
     assert.equal((await call("GET", "/admin/parcours/steps", "alice")).status, 403);
     assert.equal((await call("GET", "/admin/parcours/queue")).status, 401);

@@ -80,16 +80,26 @@ export default function AdminParcoursSteps() {
   const [steps, setSteps] = useState<ProcedureStep[]>([]);
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [universityUnlockStepIds, setUniversityUnlockStepIds] = useState<string[]>([]);
+  const [anabinUnlockStepIds, setAnabinUnlockStepIds] = useState<string[]>([]);
   const [draft, setDraft] = useState<ProcedureStep | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
 
   function load() {
-    api<{ steps: ProcedureStep[]; contactEmail: string; contactPhone: string }>("/admin/parcours/steps")
+    api<{
+      steps: ProcedureStep[];
+      contactEmail: string;
+      contactPhone: string;
+      universityUnlockStepIds: string[];
+      anabinUnlockStepIds: string[];
+    }>("/admin/parcours/steps")
       .then((result) => {
         setSteps(result.steps);
         setContactEmail(result.contactEmail);
         setContactPhone(result.contactPhone);
+        setUniversityUnlockStepIds(result.universityUnlockStepIds || []);
+        setAnabinUnlockStepIds(result.anabinUnlockStepIds || []);
         setDraft((current) => current ?? result.steps[0] ?? null);
       })
       .catch((caught) => {
@@ -194,6 +204,65 @@ export default function AdminParcoursSteps() {
         >
           {parcours.saveEmail}
         </button>
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-sm font-semibold text-ink">{parcours.unlockPages}</p>
+          <p className="mt-1 text-xs leading-5 text-muted">{parcours.unlockPagesText}</p>
+          <fieldset className="mt-3">
+            <legend className="text-xs font-semibold text-ink">{copy.nav.chooseUniversity}</legend>
+            <div className="mt-2 grid gap-2">
+              {steps.filter((step) => step.published).map((step) => (
+                <label key={`university-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
+                  <input
+                    type="checkbox"
+                    checked={universityUnlockStepIds.includes(step.id)}
+                    onChange={(event) =>
+                      setUniversityUnlockStepIds((current) =>
+                        event.target.checked ? [...current, step.id] : current.filter((id) => id !== step.id),
+                      )
+                    }
+                  />
+                  {pickText(step.title, locale)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="mt-3">
+            <legend className="text-xs font-semibold text-ink">{copy.nav.anabin}</legend>
+            <div className="mt-2 grid gap-2">
+              {steps.filter((step) => step.published).map((step) => (
+                <label key={`anabin-${step.id}`} className="flex items-center gap-2 text-xs text-ink">
+                  <input
+                    type="checkbox"
+                    checked={anabinUnlockStepIds.includes(step.id)}
+                    onChange={(event) =>
+                      setAnabinUnlockStepIds((current) =>
+                        event.target.checked ? [...current, step.id] : current.filter((id) => id !== step.id),
+                      )
+                    }
+                  />
+                  {pickText(step.title, locale)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            className="mt-3 text-sm font-semibold text-primary"
+            onClick={() =>
+              void api("/admin/parcours/settings", {
+                method: "PUT",
+                body: JSON.stringify({
+                  contactEmail,
+                  contactPhone,
+                  universityUnlockStepIds,
+                  anabinUnlockStepIds,
+                }),
+              }).then(() => setStatus(parcours.saved))
+            }
+          >
+            {parcours.saveUnlockPages}
+          </button>
+        </div>
       </aside>
 
       {draft ? (

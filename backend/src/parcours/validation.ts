@@ -198,6 +198,20 @@ export function parseContactPhone(value: unknown): string {
   return phone;
 }
 
+export function parseStepIdList(value: unknown): string[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    invalid("Choose the steps that unlock this page.");
+  }
+  const ids = value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return [...new Set(ids)];
+}
+
 export function parseContactEmail(value: unknown): string {
   if (typeof value !== "string" || !EMAIL_PATTERN.test(value.trim()) || value.trim().length > 160) {
     invalid("Enter a valid contact email.");

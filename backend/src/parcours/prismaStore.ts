@@ -20,6 +20,13 @@ function asJson(value: unknown): Prisma.InputJsonValue {
   return value as Prisma.InputJsonValue;
 }
 
+function readIdList(value: Prisma.JsonValue | null | undefined): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter((item): item is string => typeof item === "string" && item.length > 0);
+}
+
 function iso(value: Date | null | undefined): string | null {
   return value ? value.toISOString() : null;
 }
@@ -252,6 +259,30 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
         where: { id: "default" },
         create: { id: "default", contactPhone: phone },
         update: { contactPhone: phone },
+      });
+    },
+    async getNavUnlock() {
+      const row = await prisma.procedureSetting.findUnique({ where: { id: "default" } });
+      return {
+        universityStepIds: readIdList(row?.universityUnlockStepIds),
+        anabinStepIds: readIdList(row?.anabinUnlockStepIds),
+        configured: Boolean(row?.navUnlockConfigured),
+      };
+    },
+    async setNavUnlock(input) {
+      await prisma.procedureSetting.upsert({
+        where: { id: "default" },
+        create: {
+          id: "default",
+          universityUnlockStepIds: input.universityStepIds,
+          anabinUnlockStepIds: input.anabinStepIds,
+          navUnlockConfigured: true,
+        },
+        update: {
+          universityUnlockStepIds: input.universityStepIds,
+          anabinUnlockStepIds: input.anabinStepIds,
+          navUnlockConfigured: true,
+        },
       });
     },
     async listStudents() {

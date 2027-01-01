@@ -19,6 +19,9 @@ export function createMemoryStore(institutions: InstitutionChoice[] = []): Parco
   const students = new Map<string, { id: string; email: string; fullName: string }>();
   let contactEmail = DEFAULT_CONTACT_EMAIL;
   let contactPhone = DEFAULT_CONTACT_PHONE;
+  let universityStepIds: string[] = [];
+  let anabinStepIds: string[] = [];
+  let navUnlockConfigured = false;
   let catalog = institutions;
 
   const key = (studentId: string, stepId: string) => `${studentId}:${stepId}`;
@@ -90,6 +93,18 @@ export function createMemoryStore(institutions: InstitutionChoice[] = []): Parco
     },
     async setContactPhone(phone) {
       contactPhone = phone;
+    },
+    async getNavUnlock() {
+      return {
+        universityStepIds: [...universityStepIds],
+        anabinStepIds: [...anabinStepIds],
+        configured: navUnlockConfigured,
+      };
+    },
+    async setNavUnlock(input) {
+      universityStepIds = [...input.universityStepIds];
+      anabinStepIds = [...input.anabinStepIds];
+      navUnlockConfigured = true;
     },
     async listStudents() {
       return [...students.values()];

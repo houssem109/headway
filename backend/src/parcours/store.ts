@@ -25,6 +25,8 @@ export type ParcoursStore = {
   setContactEmail(email: string): Promise<void>;
   getContactPhone(): Promise<string>;
   setContactPhone(phone: string): Promise<void>;
+  getNavUnlock(): Promise<{ universityStepIds: string[]; anabinStepIds: string[]; configured: boolean }>;
+  setNavUnlock(input: { universityStepIds: string[]; anabinStepIds: string[] }): Promise<void>;
   listStudents(): Promise<Array<{ id: string; email: string; fullName: string }>>;
   listInstitutions(): Promise<InstitutionChoice[]>;
 };

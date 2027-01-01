@@ -262,10 +262,13 @@ model StepEvent {
 }
 
 model ProcedureSetting {
-  id           String   @id
-  contactEmail String   @default("houssembenjaafar98@gmail.com") @map("contact_email")
-  contactPhone String   @default("95398928") @map("contact_phone")
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                       String   @id
+  contactEmail             String   @default("houssembenjaafar98@gmail.com") @map("contact_email")
+  contactPhone             String   @default("95398928") @map("contact_phone")
+  universityUnlockStepIds  Json     @default("[]") @map("university_unlock_step_ids")
+  anabinUnlockStepIds      Json     @default("[]") @map("anabin_unlock_step_ids")
+  navUnlockConfigured      Boolean  @default(false) @map("nav_unlock_configured")
+  updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("procedure_settings")
 }

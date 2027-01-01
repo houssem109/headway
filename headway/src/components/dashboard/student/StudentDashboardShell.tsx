@@ -42,9 +42,17 @@ export default function StudentDashboardShell({
   useEffect(() => {
     if (!user?.profileComplete) return;
     api<ParcoursList>("/student/parcours")
-      .then(setParcours)
+      .then((result) => {
+        setParcours(result);
+        if (pathname === "/student/universities" && !result.showUniversity) {
+          router.replace("/student");
+        }
+        if (pathname === "/student/anabin" && !result.showAnabin) {
+          router.replace("/student");
+        }
+      })
       .catch(() => setParcours(null));
-  }, [pathname, user?.profileComplete]);
+  }, [pathname, router, user?.profileComplete]);
 
   if (errorCode) {
     return (
@@ -64,10 +72,12 @@ export default function StudentDashboardShell({
 
   const links = [
     { href: "/student", label: copy.nav.home, icon: Home },
-    { href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark },
-    { href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch },
     { href: "/student/settings", label: copy.nav.settings, icon: Settings },
     { href: "/student/contact", label: copy.nav.contact, icon: Mail },
+  ];
+  const pathLinks = [
+    ...(parcours?.showUniversity ? [{ href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark }] : []),
+    ...(parcours?.showAnabin ? [{ href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch }] : []),
   ];
 
   const nav = (
@@ -152,6 +162,25 @@ export default function StudentDashboardShell({
               </div>
             ) : null}
           </div>
+          {pathLinks.map((link) => {
+            const Icon = link.icon;
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className={`mt-2 flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
+                  active
+                    ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                    : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
       ) : null}
     </>
