@@ -6,7 +6,7 @@ const CODE_TTL_MS = 15 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 45_000;
 const MAX_ATTEMPTS = 5;
 
-export type PendingMode = "register" | "confirm";
+export type PendingMode = "register" | "confirm" | "reset";
 
 export type PendingRecord = {
   email: string;
@@ -56,7 +56,7 @@ function asRecord(row: {
   mode: string;
   userId: string;
 }): PendingRecord | null {
-  if (row.mode !== "register" && row.mode !== "confirm") {
+  if (row.mode !== "register" && row.mode !== "confirm" && row.mode !== "reset") {
     return null;
   }
 

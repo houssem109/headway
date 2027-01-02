@@ -61,7 +61,7 @@ export default function AdminDashboardShell({
         href={link.href}
         onClick={() => setMenuOpen(false)}
         className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-semibold ${
-          active ? "bg-[#d8ee91] text-[#173b2d]" : "text-white/85 hover:bg-white/10"
+          active ? "bg-[#de8b77] text-[#1b3c45]" : "text-white/85 hover:bg-white/10"
         }`}
       >
         <Icon className="h-4 w-4" />
@@ -104,7 +104,7 @@ export default function AdminDashboardShell({
 
   return (
     <div className="bg-page lg:flex lg:h-dvh lg:overflow-hidden">
-      <aside className="hidden bg-[#173028] text-white lg:flex lg:h-dvh lg:w-[260px] lg:shrink-0 lg:flex-col lg:overflow-hidden">
+      <aside className="hidden bg-[#1b3c45] text-white lg:flex lg:h-dvh lg:w-[260px] lg:shrink-0 lg:flex-col lg:overflow-hidden">
         <div className="px-4 pt-5">
           <Logo light />
           <p className="mt-8 px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-white/60 uppercase">
@@ -142,7 +142,7 @@ export default function AdminDashboardShell({
         </header>
 
         {menuOpen ? (
-          <div className="max-h-[70dvh] overflow-y-auto border-b border-line bg-[#173028] px-4 py-4 text-white lg:hidden">
+          <div className="max-h-[70dvh] overflow-y-auto border-b border-line bg-[#1b3c45] px-4 py-4 text-white lg:hidden">
             <nav className="flex flex-col gap-1">{nav}</nav>
             <div className="mt-3">{logoutButton}</div>
           </div>

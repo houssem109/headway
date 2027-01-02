@@ -56,6 +56,7 @@ export type ProcedureStep = {
   title: LocalizedText;
   description: LocalizedText;
   helpUrl: string;
+  statusNote: LocalizedText;
   sortOrder: number;
   track: "verification" | "roadmap";
   requiresVerification: boolean;

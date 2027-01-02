@@ -173,7 +173,7 @@ export function Field({ label, error, required, hint, wide, children }: {
 export function Check({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
     <label className="flex items-start gap-2.5 text-sm text-ink">
-      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2f6b49]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#1b3c45]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         <span className="font-semibold">{label}</span>
         {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
@@ -252,7 +252,7 @@ function CustomInput({ field, value, error, onChange }: {
               const on = chosen.includes(option);
               return (
                 <label key={option} className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${on ? "border-primary bg-surface-muted" : "border-line"}`}>
-                  <input type="checkbox" className="accent-[#2f6b49]" checked={on} onChange={() => onChange(on ? chosen.filter((o) => o !== option) : [...chosen, option])} />
+                  <input type="checkbox" className="accent-[#1b3c45]" checked={on} onChange={() => onChange(on ? chosen.filter((o) => o !== option) : [...chosen, option])} />
                   {option}
                 </label>
               );
@@ -337,7 +337,7 @@ export function FormDialog({ title, onClose, onSubmit, saving, message, children
 }) {
   const { copy } = useCatalogCopy();
   return (
-    <Modal label={title} onClose={onClose} className="m-auto max-h-[90dvh] w-[min(760px,calc(100%-24px))] max-w-none overflow-hidden rounded-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-[#10241db3]">
+    <Modal label={title} onClose={onClose} className="m-auto max-h-[90dvh] w-[min(760px,calc(100%-24px))] max-w-none overflow-hidden rounded-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-[#0f1c20b3]">
       <form
         noValidate
         className="flex max-h-[90dvh] flex-col"
@@ -368,7 +368,7 @@ export function ConfirmDialog({ confirmation, onClose }: { confirmation: Confirm
   const [busy, setBusy] = useState(false);
   if (!confirmation) return null;
   return (
-    <Modal label={confirmation.title} onClose={onClose} className="m-auto w-[min(440px,calc(100%-24px))] rounded-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-[#10241db3]">
+    <Modal label={confirmation.title} onClose={onClose} className="m-auto w-[min(440px,calc(100%-24px))] rounded-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-[#0f1c20b3]">
       <div className="p-6">
         <h2 className="text-lg font-bold break-words">{confirmation.title}</h2>
         <p className="mt-2 text-sm leading-6 text-muted">{confirmation.text}</p>
@@ -396,7 +396,7 @@ export function ConfirmDialog({ confirmation, onClose }: { confirmation: Confirm
 export function StatusBadge({ published }: { published: boolean }) {
   const { copy } = useCatalogCopy();
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${published ? "bg-[#d8ee91] text-[#173b2d]" : "bg-chip text-muted"}`}>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${published ? "bg-[#de8b77] text-[#1b3c45]" : "bg-chip text-muted"}`}>
       {published ? copy.admin.published : copy.admin.draft}
     </span>
   );

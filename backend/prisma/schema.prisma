@@ -195,6 +195,7 @@ model ProcedureStep {
   title                Json
   description          Json          @default("{}")
   helpUrl              String        @default("") @map("help_url")
+  statusNote           Json          @default("{}") @map("status_note")
   sortOrder            Int           @default(0) @map("sort_order")
   track                String        @default("verification")
   requiresVerification Boolean       @default(false) @map("requires_verification")

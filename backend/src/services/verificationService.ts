@@ -1,6 +1,6 @@
 import { getAdminClient } from "../lib/supabase.js";
 import { isSchemaMissing } from "../utils/http.js";
-import { readMailPreview, sendConfirmationEmail } from "./mailService.js";
+import { readMailPreview, sendConfirmationEmail, sendPasswordResetEmail } from "./mailService.js";
 import {
   checkPendingCode,
   createVerificationCode,
@@ -88,11 +88,38 @@ export async function issueVerificationCode(input: {
   return { status: "sent", previewUrl: sent.previewUrl };
 }
 
+export async function issuePasswordResetCode(
+  email: string,
+  userId: string,
+): Promise<{ status: "sent" | "cooldown" | "failed"; previewUrl: string }> {
+  if ((await pendingCooldownActive(email)) && (await getPending(email))?.mode === "reset") {
+    return { status: "cooldown", previewUrl: readMailPreview(email) };
+  }
+
+  const code = createVerificationCode();
+  await savePending({
+    email,
+    password: "reset",
+    code,
+    mode: "reset",
+    userId,
+  });
+
+  const sent = await sendPasswordResetEmail(email, code);
+  if (!sent.sent) {
+    await deletePending(email);
+    return { status: "failed", previewUrl: "" };
+  }
+
+  await markPendingSent(email);
+  return { status: "sent", previewUrl: sent.previewUrl };
+}
+
 export async function resendPendingCode(
   email: string,
 ): Promise<{ status: "sent" | "cooldown" | "failed" | "missing"; previewUrl: string }> {
   const pending = await getPending(email);
-  if (!pending) {
+  if (!pending || pending.mode === "reset") {
     return { status: "missing", previewUrl: "" };
   }
 
@@ -108,6 +135,17 @@ export async function resendPendingCode(
     mode: pending.mode,
     ...(pending.userId ? { userId: pending.userId } : {}),
   });
+}
+
+export async function resendPasswordResetCode(
+  email: string,
+): Promise<{ status: "sent" | "cooldown" | "failed" | "missing"; previewUrl: string }> {
+  const pending = await getPending(email);
+  if (!pending || pending.mode !== "reset" || !pending.userId) {
+    return { status: "missing", previewUrl: "" };
+  }
+
+  return issuePasswordResetCode(email, pending.userId);
 }
 
 export async function verifyPendingCode(email: string, code: string) {

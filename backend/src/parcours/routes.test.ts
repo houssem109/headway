@@ -345,14 +345,18 @@ describe("verification and manual actions", () => {
     assert.equal(start.body.steps.some((step: { slug: string }) => step.slug === "profile"), false);
     assert.equal(start.body.profileStep.slug, "profile");
     assert.equal(start.body.profileStep.status, "in_progress");
-    assert.equal(start.body.roadmapSteps.length, 2);
+    assert.equal(start.body.roadmapSteps.length, 9);
+    assert.equal(start.body.roadmapSteps[0].slug, "anabin-file");
+    assert.equal(start.body.roadmapSteps[3].slug, "choose-university");
+    assert.equal(start.body.roadmapSteps[7].slug, "consular-portal");
+    assert.equal(start.body.roadmapSteps[8].slug, "visa-deposit");
     assert.equal(start.body.roadmapSteps[0].status, "locked");
 
     const openProfile = await call("GET", "/student/parcours/profile", "alice");
     assert.equal(openProfile.status, 200);
 
-    const locked = await call("POST", "/student/parcours/study-project/submit", "alice", {
-      answers: { studyGoal: "Master in computer science in Berlin" },
+    const locked = await call("POST", "/student/parcours/anabin-file/submit", "alice", {
+      answers: { anabinFileReady: "true" },
     });
     assert.equal(locked.status, 403);
     assert.equal(locked.body.code, "STEP_LOCKED");
@@ -374,6 +378,7 @@ describe("verification and manual actions", () => {
     const opened = await call("GET", "/student/parcours", "alice");
     assert.equal(opened.body.showRoadmap, true);
     assert.equal(opened.body.roadmapSteps[0].status, "in_progress");
+    assert.equal(opened.body.roadmapSteps[0].slug, "anabin-file");
 
     const saved = await call("PUT", "/admin/parcours/settings", "admin", {
       roadmapUnlockStepIds: [SEED_STEP_IDS.university],
@@ -461,6 +466,25 @@ describe("verification and manual actions", () => {
     });
     assert.equal(missingRequired.status, 400);
     assert.equal(missingRequired.body.code, "VALIDATION");
+  });
+
+  it("lets the admin save status notes that students see on the step", async () => {
+    const steps = await call("GET", "/admin/parcours/steps", "admin");
+    const university = steps.body.steps.find((step: { slug: string }) => step.slug === "university");
+    const saved = await call("PUT", `/admin/parcours/steps/${university.id}`, "admin", {
+      ...university,
+      statusNote: {
+        en: "Bring the enrolment letter.\nhttps://www.uni-assist.de",
+        fr: "Apportez la lettre d'inscription.\nhttps://www.uni-assist.de",
+        ar: "أحضر رسالة التسجيل.\nhttps://www.uni-assist.de",
+      },
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.statusNote.en.includes("uni-assist.de"), true);
+
+    const studentStep = await call("GET", "/student/parcours/university", "alice");
+    assert.equal(studentStep.status, 200);
+    assert.equal(studentStep.body.step.statusNote.en.includes("uni-assist.de"), true);
   });
 
   it("rejects students on admin routes", async () => {

@@ -90,7 +90,7 @@ export function PassportArt({ className = "" }: { className?: string }) {
         y="8"
       />
       <rect
-        fill="#305c43"
+        fill="#1b3c45"
         height="82"
         rx="9"
         transform="rotate(-9 14 17)"
@@ -98,14 +98,14 @@ export function PassportArt({ className = "" }: { className?: string }) {
         x="14"
         y="17"
       />
-      <g stroke="#d6e99b" transform="rotate(-9 14 17)">
+      <g stroke="#de8b77" transform="rotate(-9 14 17)">
         <circle cx="47" cy="52" r="15" />
         <ellipse cx="47" cy="52" rx="7" ry="15" />
         <path d="M32 52h30M38 42h18M38 62h18M34 77h26" strokeWidth="1.5" />
       </g>
       <path
         d="M92 16l4-10m3 16 12-3M12 7 5 3"
-        stroke="#719c72"
+        stroke="#c46f5c"
         strokeLinecap="round"
         strokeWidth="2"
       />
@@ -138,7 +138,7 @@ export function ApplicationTracker({
               <span
                 className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] ${
                   step.complete
-                    ? "border-[#dcebd6] bg-[#dcebd6] text-[#2d6845]"
+                    ? "border-[#f6eeeb] bg-[#f6eeeb] text-[#1b3c45]"
                     : active
                       ? "border-primary bg-primary text-on-primary"
                       : "border-line text-muted"
@@ -246,7 +246,7 @@ export function StepStrip({
                   current
                     ? "border-primary bg-primary text-on-primary"
                     : step.complete
-                      ? "border-[#dcebd6] bg-[#dcebd6] text-[#2d6845]"
+                      ? "border-[#f6eeeb] bg-[#f6eeeb] text-[#1b3c45]"
                       : "border-line text-muted"
                 }`}
               >

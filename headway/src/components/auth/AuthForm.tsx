@@ -155,6 +155,16 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
             ) : null}
           </span>
         </label>
+        {mode === "login" ? (
+          <p className="-mt-2 text-end">
+            <Link
+              href="/forgot-password"
+              className="text-sm font-semibold text-ink hover:text-highlight"
+            >
+              {copy.forgotPassword}
+            </Link>
+          </p>
+        ) : null}
 
         {error ? (
           <p className="rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink">

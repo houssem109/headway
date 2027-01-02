@@ -34,6 +34,29 @@ function RequiredMark({ required }: { required: boolean }) {
   return <span className="text-[#d0564a]"> *</span>;
 }
 
+function StatusNote({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/gi);
+  return (
+    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-ink">
+      {parts.map((part, index) =>
+        /^https?:\/\//i.test(part) ? (
+          <a
+            key={`${part}-${index}`}
+            href={part}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-primary underline"
+          >
+            {part}
+          </a>
+        ) : (
+          <span key={`${part}-${index}`}>{part}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
 function fieldFilled(
   field: { key: string; type: string },
   answers: Record<string, string>,
@@ -221,6 +244,22 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-ink">{pickText(step.title, locale)}</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{pickText(step.description, locale)}</p>
+      {step.slug === "anabin-file" ? (
+        <Link
+          href="/student/anabin?from=anabin-file"
+          className="mt-4 inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary"
+        >
+          {parcours.openAnabinFile}
+        </Link>
+      ) : null}
+      {step.slug === "choose-university" ? (
+        <Link
+          href="/student/universities"
+          className="mt-4 inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary"
+        >
+          {parcours.openUniversityChoice}
+        </Link>
+      ) : null}
 
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-4">
@@ -479,6 +518,12 @@ export default function StudentParcoursStep({ stepId }: { stepId: string }) {
             {!editable ? <p className="mt-2 text-sm text-muted">{parcours.reviewHint}</p> : null}
             {progress.status === "changes_requested" && progress.comment ? (
               <p className="mt-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink">{progress.comment}</p>
+            ) : null}
+            {pickText(step.statusNote, locale) ? (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">{parcours.statusNoteTitle}</p>
+                <StatusNote text={pickText(step.statusNote, locale)} />
+              </div>
             ) : null}
           </section>
 

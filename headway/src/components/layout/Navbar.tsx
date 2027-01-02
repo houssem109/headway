@@ -51,7 +51,7 @@ const Navbar = () => {
           {user ? (
             <Link
               href={dashboardPath(user.role)}
-              className="hidden whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover sm:inline-flex"
+              className="hidden whitespace-nowrap rounded-full bg-[#de8b77] px-5 py-2.5 text-sm font-semibold text-[#1b3c45] transition hover:bg-[#e9a294] sm:inline-flex"
             >
               {dictionary.nav.dashboard}
             </Link>
@@ -66,7 +66,7 @@ const Navbar = () => {
 
               <Link
                 href="/register"
-                className="hidden whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover sm:inline-flex"
+                className="hidden whitespace-nowrap rounded-full bg-[#de8b77] px-5 py-2.5 text-sm font-semibold text-[#1b3c45] transition hover:bg-[#e9a294] sm:inline-flex"
               >
                 {dictionary.nav.getStarted}
               </Link>
@@ -101,7 +101,7 @@ const Navbar = () => {
             {user ? (
               <Link
                 href={dashboardPath(user.role)}
-                className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary"
+                className="rounded-full bg-[#de8b77] px-5 py-3 text-center text-sm font-semibold text-[#1b3c45]"
                 onClick={() => setMenuOpen(false)}
               >
                 {dictionary.nav.dashboard}
@@ -117,7 +117,7 @@ const Navbar = () => {
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary"
+                  className="rounded-full bg-[#de8b77] px-5 py-3 text-center text-sm font-semibold text-[#1b3c45]"
                   onClick={() => setMenuOpen(false)}
                 >
                   {dictionary.nav.getStarted}

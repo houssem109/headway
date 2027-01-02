@@ -24,7 +24,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={dictionary.theme.toggle}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-muted text-ink shadow-sm transition hover:bg-accent hover:text-[#173b2d]"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-muted text-ink shadow-sm transition hover:bg-accent hover:text-[#1b3c45]"
     >
       <Moon className="theme-icon-light h-[18px] w-[18px]" strokeWidth={1.8} />
       <Sun className="theme-icon-dark h-[18px] w-[18px]" strokeWidth={1.8} />

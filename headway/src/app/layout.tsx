@@ -26,6 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: dictionary.meta.title,
     description: dictionary.meta.description,
+    icons: {
+      icon: [
+        { url: "/logo.png", type: "image/png" },
+        { url: "/favicon.ico" },
+      ],
+    },
   };
 }
 

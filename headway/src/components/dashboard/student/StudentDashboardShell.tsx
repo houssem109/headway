@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, FileSearch, Home, Landmark, Lock, LogOut, Mail, Map, Menu, Settings, ShieldCheck, Star, UserRound, X } from "lucide-react";
+import { Check, ChevronDown, Home, Lock, LogOut, Mail, Map, Menu, Settings, ShieldCheck, Star, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -46,11 +46,15 @@ export default function StudentDashboardShell({
     api<ParcoursList>("/student/parcours")
       .then((result) => {
         setParcours(result);
-        if (pathname === "/student/universities" && (!result.showRoadmap || !result.showUniversity)) {
-          router.replace("/student");
+        const universityStep = (result.roadmapSteps || []).find((step) => step.slug === "choose-university");
+        const anabinStep = (result.roadmapSteps || []).find((step) => step.slug === "anabin-file");
+        const universityOpen = universityStep ? universityStep.status !== "locked" : result.showUniversity;
+        const anabinOpen = anabinStep ? anabinStep.status !== "locked" : result.showAnabin;
+        if (pathname === "/student/universities" && (!result.showRoadmap || !universityOpen)) {
+          router.replace("/student/roadmap");
         }
-        if (pathname === "/student/anabin" && (!result.showRoadmap || !result.showAnabin)) {
-          router.replace("/student");
+        if (pathname === "/student/anabin" && (!result.showRoadmap || !anabinOpen)) {
+          router.replace("/student/roadmap");
         }
         if ((result.roadmapSteps || []).some((step) => pathname === `/student/parcours/${step.slug}` || pathname === `/student/parcours/${step.id}`) && !result.showRoadmap) {
           router.replace("/student/roadmap");
@@ -81,13 +85,6 @@ export default function StudentDashboardShell({
     { href: "/student/contact", label: copy.nav.contact, icon: Mail },
     { href: "/student/reviews", label: copy.nav.reviews, icon: Star },
   ];
-  const pathLinks = [
-    ...(parcours?.showRoadmap && parcours.showUniversity
-      ? [{ href: "/student/universities", label: copy.nav.chooseUniversity, icon: Landmark }]
-      : []),
-    ...(parcours?.showRoadmap && parcours.showAnabin ? [{ href: "/student/anabin", label: copy.nav.anabin, icon: FileSearch }] : []),
-  ];
-
   const nav = (
     <>
       {links.map((link) => {
@@ -101,8 +98,8 @@ export default function StudentDashboardShell({
             onClick={() => setMenuOpen(false)}
             className={`flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
               active
-                ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                ? "bg-[#274e59] text-white shadow-[inset_3px_0_#de8b77]"
+                : "text-[#c5d4d8] hover:bg-[#274e59] hover:text-white"
             }`}
           >
             <Icon className="h-4 w-4" />
@@ -120,8 +117,8 @@ export default function StudentDashboardShell({
               className={`mb-2 flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold ${
                 pathname === `/student/parcours/${parcours.profileStep.slug}` ||
                 pathname === `/student/parcours/${parcours.profileStep.id}`
-                  ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                  : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                  ? "bg-[#274e59] text-white shadow-[inset_3px_0_#de8b77]"
+                  : "text-[#c5d4d8] hover:bg-[#274e59] hover:text-white"
               }`}
             >
               {parcours.profileStep.status === "completed" ? (
@@ -132,13 +129,13 @@ export default function StudentDashboardShell({
               <span className="truncate">{pickText(parcours.profileStep.title, locale)}</span>
             </Link>
           ) : null}
-          <div className="rounded-[12px] bg-[#143528]/70 p-1.5">
+          <div className="rounded-[12px] bg-[#16343c]/70 p-1.5">
             <button
               type="button"
               aria-expanded={pathOpen}
               onClick={() => setPathOpen((current) => !current)}
               className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold transition-colors ${
-                pathOpen ? "bg-[#214a38] text-white" : "text-[#d7e6dc] hover:bg-[#214a38] hover:text-white"
+                pathOpen ? "bg-[#274e59] text-white" : "text-[#d5e3e6] hover:bg-[#274e59] hover:text-white"
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">
@@ -160,10 +157,10 @@ export default function StudentDashboardShell({
                   const label = pickText(step.title, locale);
                   const rowClass = `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
                     active
-                      ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                      ? "bg-[#274e59] text-white shadow-[inset_3px_0_#de8b77]"
                       : locked
-                        ? "cursor-not-allowed text-[#8eaa99]"
-                        : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                        ? "cursor-not-allowed text-[#8aa3aa]"
+                        : "text-[#c5d4d8] hover:bg-[#274e59] hover:text-white"
                   }`;
 
                   if (locked) {
@@ -190,13 +187,13 @@ export default function StudentDashboardShell({
             ) : null}
           </div>
           {parcours ? (
-            <div className="mt-2 rounded-[12px] bg-[#143528]/70 p-1.5">
+            <div className="mt-2 rounded-[12px] bg-[#16343c]/70 p-1.5">
               <button
                 type="button"
                 aria-expanded={roadmapOpen}
                 onClick={() => setRoadmapOpen((current) => !current)}
                 className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold transition-colors ${
-                  roadmapOpen ? "bg-[#214a38] text-white" : "text-[#d7e6dc] hover:bg-[#214a38] hover:text-white"
+                  roadmapOpen ? "bg-[#274e59] text-white" : "text-[#d5e3e6] hover:bg-[#274e59] hover:text-white"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-3">
@@ -217,23 +214,23 @@ export default function StudentDashboardShell({
                     const currentOpen = steps.find((item) => item.status !== "completed" && item.status !== "locked" && parcours.showRoadmap);
                     const isCurrent = Boolean(currentOpen && currentOpen.id === step.id);
                     const active = pathname === href || pathname === `/student/parcours/${step.id}`;
-                    const last = index === steps.length - 1 && pathLinks.length === 0;
+                    const last = index === steps.length - 1;
                     const label = pickText(step.title, locale);
                     const rowClass = `flex min-w-0 flex-1 items-center gap-3 rounded-[10px] px-2 py-2.5 text-sm font-semibold ${
                       isCurrent
                         ? "bg-[#fff6e8] text-[#9a5b00]"
                         : active
-                          ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
+                          ? "bg-[#274e59] text-white shadow-[inset_3px_0_#de8b77]"
                           : locked
-                            ? "cursor-not-allowed text-[#8eaa99]"
-                            : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+                            ? "cursor-not-allowed text-[#8aa3aa]"
+                            : "text-[#c5d4d8] hover:bg-[#274e59] hover:text-white"
                     }`;
                     const rail = (
                       <span className="relative flex w-8 shrink-0 items-start justify-center py-2.5">
                         {!last ? (
                           <span
                             className={`absolute top-9 -bottom-3 w-0.5 ${
-                              step.status === "completed" ? "bg-[#22a35a]" : "bg-[#8eaa99]"
+                              step.status === "completed" ? "bg-[#22a35a]" : "bg-[#8aa3aa]"
                             }`}
                           />
                         ) : null}
@@ -265,25 +262,6 @@ export default function StudentDashboardShell({
                           <span className="min-w-0 flex-1 truncate">{label}</span>
                         </Link>
                       </div>
-                    );
-                  })}
-                  {pathLinks.map((link) => {
-                    const Icon = link.icon;
-                    const active = pathname === link.href;
-                    return (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setMenuOpen(false)}
-                        className={`flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-semibold ${
-                          active
-                            ? "bg-[#315845] text-white shadow-[inset_3px_0_#d6e99b]"
-                            : "text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span className="truncate">{link.label}</span>
-                      </Link>
                     );
                   })}
                 </div>
@@ -323,7 +301,7 @@ export default function StudentDashboardShell({
     <button
       type="button"
       onClick={logout}
-      className="flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold text-[#c7d9cd] hover:bg-[#315845] hover:text-white"
+      className="flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-semibold text-[#c5d4d8] hover:bg-[#274e59] hover:text-white"
     >
       <LogOut className="h-4 w-4" />
       {copy.logout}
@@ -332,10 +310,10 @@ export default function StudentDashboardShell({
 
   return (
     <div className="bg-page lg:flex lg:h-dvh lg:overflow-hidden">
-      <aside className="hidden bg-[#173c2d] text-white lg:flex lg:h-dvh lg:w-[255px] lg:shrink-0 lg:flex-col lg:overflow-hidden">
+      <aside className="hidden bg-[#1b3c45] text-white lg:flex lg:h-dvh lg:w-[255px] lg:shrink-0 lg:flex-col lg:overflow-hidden">
         <div className="px-5 pt-7">
           <Logo light />
-          <p className="mt-10 px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-[#a0b7a9] uppercase">
+          <p className="mt-10 px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-[#9bb0b6] uppercase">
             {copy.studentSpace}
           </p>
         </div>
@@ -387,7 +365,7 @@ export default function StudentDashboardShell({
         </header>
 
         {menuOpen ? (
-          <div className="sidebar-scroll max-h-[70dvh] overflow-y-auto border-b border-line bg-[#173c2d] px-4 py-4 text-white lg:hidden">
+          <div className="sidebar-scroll max-h-[70dvh] overflow-y-auto border-b border-line bg-[#1b3c45] px-4 py-4 text-white lg:hidden">
             <nav className="flex flex-col gap-1">{nav}</nav>
             <div className="mt-3">{logoutButton}</div>
           </div>

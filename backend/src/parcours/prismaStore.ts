@@ -31,12 +31,25 @@ function iso(value: Date | null | undefined): string | null {
   return value ? value.toISOString() : null;
 }
 
+function readLocalizedNote(value: Prisma.JsonValue | null | undefined): LocalizedText {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { en: "", fr: "", ar: "" };
+  }
+  const input = value as Record<string, unknown>;
+  return {
+    en: typeof input.en === "string" ? input.en : "",
+    fr: typeof input.fr === "string" ? input.fr : "",
+    ar: typeof input.ar === "string" ? input.ar : "",
+  };
+}
+
 function readStep(row: {
   id: string;
   slug: string;
   title: Prisma.JsonValue;
   description: Prisma.JsonValue;
   helpUrl: string;
+  statusNote?: Prisma.JsonValue;
   sortOrder: number;
   track: string;
   requiresVerification: boolean;
@@ -53,6 +66,7 @@ function readStep(row: {
     title: row.title as LocalizedText,
     description: (row.description as LocalizedText) ?? { en: "", fr: "", ar: "" },
     helpUrl: row.helpUrl,
+    statusNote: readLocalizedNote(row.statusNote),
     sortOrder: row.sortOrder,
     track: row.track === "roadmap" ? "roadmap" : "verification",
     requiresVerification: row.requiresVerification,
@@ -113,6 +127,7 @@ export function createPrismaStore(prisma: PrismaClient): ParcoursStore {
         title: asJson(step.title),
         description: asJson(step.description),
         helpUrl: step.helpUrl,
+        statusNote: asJson(step.statusNote ?? { en: "", fr: "", ar: "" }),
         sortOrder: step.sortOrder,
         track: step.track,
         requiresVerification: step.requiresVerification,

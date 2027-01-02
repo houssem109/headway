@@ -230,16 +230,33 @@ export function createParcoursService(store: ParcoursStore) {
 
     async ensureRoadmapSteps() {
       const steps = await store.listSteps();
-      if (steps.some((step) => trackOf(step) === "roadmap")) {
-        return false;
-      }
+      const wanted = seedRoadmapSteps();
+      const hadJourney = steps.some((step) => wanted.some((item) => item.id === step.id));
       const taken = new Set(steps.map((step) => step.slug));
-      for (const step of seedRoadmapSteps()) {
+      let changed = false;
+
+      for (const step of wanted) {
+        if (steps.some((item) => item.id === step.id)) {
+          continue;
+        }
         const slug = uniqueStepSlug(step.slug, taken);
         taken.add(slug);
         await store.saveStep({ ...step, slug });
+        changed = true;
       }
-      return true;
+
+      if (!hadJourney) {
+        for (const oldId of [SEED_STEP_IDS.studyProject, SEED_STEP_IDS.documents]) {
+          const old = steps.find((step) => step.id === oldId && trackOf(step) === "roadmap" && step.published);
+          if (!old) {
+            continue;
+          }
+          await store.saveStep({ ...old, published: false, updatedAt: nowIso() });
+          changed = true;
+        }
+      }
+
+      return changed;
     },
 
     async ensureStepSlugs() {
@@ -748,7 +765,8 @@ function readStepInput(body: unknown, partial: boolean) {
   const input = body as Record<string, unknown>;
   const title = readLocalized(input.title, 160);
   const description = readLocalized(input.description, 800, false);
-  if (!title || !description) {
+  const statusNote = readLocalized(input.statusNote, 4000, false);
+  if (!title || !description || !statusNote) {
     throw new ParcoursError(400, "VALIDATION", "Fill the title in English, French, and Arabic.");
   }
   if (!partial && typeof input.requiresVerification !== "boolean") {
@@ -760,6 +778,7 @@ function readStepInput(body: unknown, partial: boolean) {
     title,
     description,
     helpUrl: parseHelpUrl(input.helpUrl),
+    statusNote,
     requiresVerification: input.requiresVerification === true,
     allowStudentEdit: input.allowStudentEdit !== false,
     published: input.published === true,

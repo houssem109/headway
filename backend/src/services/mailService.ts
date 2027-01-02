@@ -314,6 +314,27 @@ export async function sendMail(mail: OutgoingMail): Promise<MailResult> {
   return { sent: false, previewUrl: "" };
 }
 
+export async function sendPasswordResetEmail(to: string, code: string): Promise<MailResult> {
+  const sent = await sendMail({
+    to,
+    subject: "Your Headaway password reset code",
+    text: [
+      "Your Headaway password reset code is:",
+      "",
+      code,
+      "",
+      "Enter this number on the reset password page. It expires in 15 minutes.",
+      "If you did not ask to reset your password, you can ignore this email.",
+    ].join("\n"),
+  });
+
+  if (sent.sent) {
+    return sent;
+  }
+
+  return sendConfirmationEmail(to, code);
+}
+
 export async function sendConfirmationEmail(to: string, code: string): Promise<MailResult> {
   if (isMailWebhookConfigured()) {
     const webhook = await sendWithWebhook(to, code);

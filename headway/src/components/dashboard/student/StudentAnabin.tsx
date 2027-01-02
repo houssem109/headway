@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, ExternalLink, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/language/LanguageProvider";
@@ -27,7 +28,7 @@ import {
 } from "@/lib/anabin";
 
 function statusClass(status: AnabinInstitution["status"]) {
-  if (status === "H+") return "bg-[#d8ee91] text-[#173b2d]";
+  if (status === "H+") return "bg-[#de8b77] text-[#1b3c45]";
   if (status === "H+/-") return "bg-[#fff4db] text-[#77561d]";
   if (status === "H-") return "bg-[#f8d7d3] text-[#8a2d24]";
   return "bg-chip text-muted";
@@ -42,6 +43,14 @@ export default function StudentAnabin() {
   const copy = dictionary.anabin;
   const searchParams = useSearchParams();
   const fiche = searchParams.get("fiche") || "";
+  const backButton = (
+    <Link
+      href="/student/parcours/anabin-file"
+      className="mb-4 inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-on-primary"
+    >
+      {copy.backToFile}
+    </Link>
+  );
   const [catalog, setCatalog] = useState<AnabinCatalog | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<AnabinTab>("degrees");
@@ -200,11 +209,21 @@ export default function StudentAnabin() {
     : copy.notSynced;
 
   if (error) {
-    return <p className="rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink">{error}</p>;
+    return (
+      <div>
+        {backButton}
+        <p className="rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink">{error}</p>
+      </div>
+    );
   }
 
   if (!catalog) {
-    return <p className="text-sm text-muted">{copy.loading}</p>;
+    return (
+      <div>
+        {backButton}
+        <p className="text-sm text-muted">{copy.loading}</p>
+      </div>
+    );
   }
 
   const shown = results.slice(0, visible);
@@ -214,7 +233,8 @@ export default function StudentAnabin() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <section className="overflow-hidden rounded-[28px] bg-[#e7f3ea] px-5 py-7 md:px-8">
+      {backButton}
+      <section className="overflow-hidden rounded-[28px] bg-[#e4ecee] px-5 py-7 md:px-8">
         <p className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{copy.eyebrow}</p>
         <h1 className="mt-2 text-[2rem] font-bold tracking-[-0.04em] text-ink md:text-[2.6rem]">{copy.title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{copy.subtitle}</p>
@@ -463,7 +483,7 @@ export default function StudentAnabin() {
             </p>
           </div>
           {tab === "institutions" || tab === "bac" ? (
-            <p className="mt-3 rounded-2xl bg-[#eaf5ee] px-4 py-3 text-sm leading-6 text-muted">
+            <p className="mt-3 rounded-2xl bg-[#f6eeeb] px-4 py-3 text-sm leading-6 text-muted">
               {tab === "institutions" ? copy.institutionHelp : copy.bacHelp}
             </p>
           ) : null}

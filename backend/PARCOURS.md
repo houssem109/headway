@@ -1,6 +1,6 @@
 # Student procedure (Mon parcours)
 
-The student procedure is a list of steps stored in Postgres. The API creates the tables on startup and seeds the first three steps only when no steps exist yet. Later admin edits are kept.
+The student procedure is a list of steps stored in Postgres. The API creates the tables on startup and seeds the verification steps only when no steps exist yet. The study roadmap is seeded with the Germany journey: Anabin file, legalisation and translation, language and enrolment, choose your university, financing and insurance, online visa application, TLScontact appointment, consular service portal, then visa deposit and follow-up. Later admin edits are kept.
 
 Old form answers stay in `profiles.extra` and `student_dossiers`. The student screens no longer open those forms.
 

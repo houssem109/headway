@@ -7,7 +7,9 @@ import {
   confirmEmail,
   deleteUnconfirmedUser,
   findAuthUserByEmail,
+  issuePasswordResetCode,
   issueVerificationCode,
+  resendPasswordResetCode,
   resendPendingCode,
   verifyPendingCode,
 } from "../services/verificationService.js";
@@ -200,7 +202,7 @@ export async function verifyEmail(req: Request, res: Response) {
 
   const pending = await getPending(email);
   const password = await readPendingPassword(email);
-  if (!pending || !password) {
+  if (!pending || !password || pending.mode === "reset") {
     return sendError(res, 400, "INVALID_CODE", "That code is invalid or expired.");
   }
 
@@ -273,6 +275,118 @@ export async function resendVerification(req: Request, res: Response) {
 
   if (sent.status === "failed") {
     return sendError(res, 502, "EMAIL_SEND_FAILED", "Could not send the verification code.");
+  }
+
+  return res.json({
+    ok: true,
+    cooldown: sent.status === "cooldown",
+    previewUrl: sent.previewUrl,
+  });
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  const email = readString(req.body?.email).toLowerCase();
+
+  if (!isValidEmail(email)) {
+    return sendError(res, 400, "VALIDATION", "Enter a valid email.");
+  }
+
+  try {
+    const existing = await findAuthUserByEmail(email);
+    if (existing && isEmailConfirmed(existing)) {
+      const sent = await issuePasswordResetCode(email, existing.id);
+      if (sent.status === "failed") {
+        return sendError(res, 502, "EMAIL_SEND_FAILED", "Could not send the reset code.");
+      }
+
+      return res.json({
+        ok: true,
+        email,
+        previewUrl: sent.previewUrl,
+      });
+    }
+
+    return res.json({ ok: true, email });
+  } catch (error) {
+    if (readErrorCode(error) === "SCHEMA_MISSING") {
+      return sendError(
+        res,
+        503,
+        "SCHEMA_MISSING",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
+      );
+    }
+
+    return sendError(res, 500, "AUTH_FAILED", "Could not start the password reset.");
+  }
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const email = readString(req.body?.email).toLowerCase();
+  const code = readString(req.body?.code).replace(/\s+/g, "");
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+  if (!isValidEmail(email) || !/^\d{6}$/.test(code) || password.length < 8) {
+    return sendError(
+      res,
+      400,
+      "VALIDATION",
+      "Enter the 6-digit code and a password of at least 8 characters.",
+    );
+  }
+
+  if ((await verifyPendingCode(email, code)) !== "ok") {
+    return sendError(res, 400, "INVALID_CODE", "That code is invalid or expired.");
+  }
+
+  const pending = await getPending(email);
+  if (!pending || pending.mode !== "reset" || !pending.userId) {
+    return sendError(res, 400, "INVALID_CODE", "That code is invalid or expired.");
+  }
+
+  try {
+    const admin = getAdminClient();
+    const { error } = await admin.auth.admin.updateUserById(pending.userId, { password });
+    if (error) {
+      return sendError(res, 500, "AUTH_FAILED", "Could not save the new password.");
+    }
+
+    const user = await openSession(res, email, password);
+    if (!user) {
+      await deletePending(email);
+      return res.json({ ok: true, signedIn: false });
+    }
+
+    await deletePending(email);
+    return res.json({ user, signedIn: true });
+  } catch (error) {
+    if (readErrorCode(error) === "SCHEMA_MISSING") {
+      return sendError(
+        res,
+        503,
+        "SCHEMA_MISSING",
+        "Restart the API after DATABASE_URL is set so Prisma can create the missing tables.",
+      );
+    }
+
+    return sendError(res, 500, "AUTH_FAILED", "Could not save the new password.");
+  }
+}
+
+export async function resendPasswordReset(req: Request, res: Response) {
+  const email = readString(req.body?.email).toLowerCase();
+
+  if (!isValidEmail(email)) {
+    return sendError(res, 400, "VALIDATION", "Enter a valid email.");
+  }
+
+  const sent = await resendPasswordResetCode(email);
+  if (sent.status === "missing") {
+    return res.json({ ok: true, cooldown: false, previewUrl: "" });
+  }
+
+  if (sent.status === "failed") {
+    return sendError(res, 502, "EMAIL_SEND_FAILED", "Could not send the reset code.");
   }
 
   return res.json({

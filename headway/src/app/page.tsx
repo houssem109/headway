@@ -12,7 +12,7 @@ import CTASection from "@/components/sections/CTASection";
 
 export default function HomePage() {
   return (
-    <>
+    <div className="home-brand">
       <Navbar />
 
       <main>
@@ -26,6 +26,6 @@ export default function HomePage() {
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

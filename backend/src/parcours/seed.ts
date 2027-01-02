@@ -1,4 +1,4 @@
-import { text, type ProcedureStepRecord, type StepField, type StepRule } from "./types.js";
+import { emptyText, text, type ProcedureStepRecord, type StepField, type StepRule } from "./types.js";
 
 export const DEFAULT_CONTACT_EMAIL = "houssembenjaafar98@gmail.com";
 export const DEFAULT_CONTACT_PHONE = "95398928";
@@ -10,6 +10,15 @@ export const SEED_STEP_IDS = {
   studyProject: "44444444-4444-4444-8444-444444444444",
   documents: "55555555-5555-4555-8555-555555555555",
   profile: "66666666-6666-4666-8666-666666666666",
+  anabinFile: "77777777-7777-4777-8777-777777777777",
+  legalisation: "88888888-8888-4888-8888-888888888888",
+  language: "99999999-9999-4999-8999-999999999999",
+  chooseUniversity: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  roadmapFinancing: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  visaOnline: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  tlsAppointment: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  consularPortal: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+  visaDeposit: "ffffffff-ffff-4fff-8fff-ffffffffffff",
 } as const;
 
 function field(partial: Omit<StepField, "placeholder" | "help" | "options" | "showWhen" | "section" | "fillFrom"> & Partial<StepField>): StepField {
@@ -107,6 +116,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
         "اختر مؤسستك التونسية من قائمة أنابين. نتحقق من حالة الاعتراف بها في ألمانيا.",
       ),
       helpUrl: "https://anabin.kmk.org/db/institutionen?land=tun",
+      statusNote: emptyText(),
       sortOrder: 1,
       track: "verification",
       requiresVerification: false,
@@ -136,6 +146,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
         "أكد أن لديك جواز سفر ساري المفعول.",
       ),
       helpUrl: "",
+      statusNote: emptyText(),
       sortOrder: 2,
       track: "verification",
       requiresVerification: false,
@@ -164,6 +175,7 @@ export function seedSteps(now = new Date().toISOString()): ProcedureStepRecord[]
         "أخبرنا كيف سيتم تمويل دراستك في ألمانيا.",
       ),
       helpUrl: "",
+      statusNote: emptyText(),
       sortOrder: 3,
       track: "verification",
       requiresVerification: false,
@@ -272,6 +284,7 @@ export function seedProfileStep(now = new Date().toISOString()): ProcedureStepRe
       "بعض الإجابات تأتي من الإعدادات. أكمل الحقول الفارغة ثم أرسل.",
     ),
     helpUrl: "",
+    statusNote: emptyText(),
     sortOrder: 4,
     track: "verification",
     requiresVerification: false,
@@ -361,64 +374,220 @@ export function seedProfileStep(now = new Date().toISOString()): ProcedureStepRe
   };
 }
 
+function roadmapConfirmStep(input: {
+  id: string;
+  slug: string;
+  sortOrder: number;
+  title: ReturnType<typeof text>;
+  description: ReturnType<typeof text>;
+  helpUrl?: string;
+  statusNote?: ProcedureStepRecord["statusNote"];
+  fieldId: string;
+  fieldKey: string;
+  fieldLabel: ReturnType<typeof text>;
+  now: string;
+}): ProcedureStepRecord {
+  return {
+    id: input.id,
+    slug: input.slug,
+    track: "roadmap",
+    title: input.title,
+    description: input.description,
+    helpUrl: input.helpUrl ?? "",
+    statusNote: input.statusNote ?? emptyText(),
+    sortOrder: input.sortOrder,
+    requiresVerification: false,
+    allowStudentEdit: true,
+    published: true,
+    fields: [
+      field({
+        id: input.fieldId,
+        key: input.fieldKey,
+        type: "checkbox",
+        required: true,
+        label: input.fieldLabel,
+      }),
+    ],
+    rules: [],
+    createdAt: input.now,
+    updatedAt: input.now,
+  };
+}
+
 export function seedRoadmapSteps(now = new Date().toISOString()): ProcedureStepRecord[] {
   return [
-    {
-      id: SEED_STEP_IDS.studyProject,
-      slug: "study-project",
-      track: "roadmap",
-      title: text("Study project", "Projet d'études", "المشروع الدراسي"),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.anabinFile,
+      slug: "anabin-file",
+      sortOrder: 1,
+      title: text("Anabin file", "Fichier Anabin", "ملف أنابين"),
       description: text(
-        "Describe the studies you want to follow in Germany.",
-        "Décrivez les études que vous voulez suivre en Allemagne.",
-        "صف الدراسة التي تريد متابعتها في ألمانيا.",
+        "Open your Anabin fiches and confirm that your institution file is ready.",
+        "Ouvrez vos fiches Anabin et confirmez que votre dossier d'établissement est prêt.",
+        "افتح بطاقات أنابين وأكد أن ملف مؤسستك جاهز.",
       ),
-      helpUrl: "",
+      helpUrl: "https://anabin.kmk.org/db/institutionen?land=tun",
+      statusNote: emptyText(),
+      fieldId: "field_anabin_file_ready",
+      fieldKey: "anabinFileReady",
+      fieldLabel: text(
+        "My Anabin file is ready",
+        "Mon fichier Anabin est prêt",
+        "ملف أنابين جاهز",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.legalisation,
+      slug: "legalisation",
+      sortOrder: 2,
+      title: text("Legalisation and translation", "Légalisation et traduction", "التصديق والترجمة"),
+      description: text(
+        "Confirm that your documents are legalised and translated.",
+        "Confirmez que vos documents sont légalisés et traduits.",
+        "أكد أن وثائقك مصدقة ومترجمة.",
+      ),
+      fieldId: "field_legalised",
+      fieldKey: "documentsLegalised",
+      fieldLabel: text(
+        "My documents are legalised and translated",
+        "Mes documents sont légalisés et traduits",
+        "وثائقي مصدقة ومترجمة",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.language,
+      slug: "language",
+      sortOrder: 3,
+      title: text("Language and enrolment", "Langue et inscription", "اللغة والتسجيل"),
+      description: text(
+        "Confirm that your language documents and enrolment file are ready.",
+        "Confirmez que vos documents de langue et votre dossier d'inscription sont prêts.",
+        "أكد أن وثائق اللغة وملف التسجيل جاهزان.",
+      ),
+      fieldId: "field_language_ready",
+      fieldKey: "languageReady",
+      fieldLabel: text(
+        "My language and enrolment documents are ready",
+        "Mes documents de langue et d'inscription sont prêts",
+        "وثائق اللغة والتسجيل جاهزة",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.chooseUniversity,
+      slug: "choose-university",
       sortOrder: 4,
-      requiresVerification: false,
-      allowStudentEdit: true,
-      published: true,
-      fields: [
-        field({
-          id: "field_study_goal",
-          key: "studyGoal",
-          type: "textarea",
-          required: true,
-          label: text("Your study project", "Votre projet d'études", "مشروعك الدراسي"),
-          placeholder: text("Program, city, and intake", "Formation, ville et rentrée", "البرنامج والمدينة وموعد الدخول"),
-        }),
-      ],
-      rules: [],
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: SEED_STEP_IDS.documents,
-      slug: "documents",
-      track: "roadmap",
-      title: text("Documents", "Documents", "الوثائق"),
+      title: text("Choose your university", "Choisir votre université", "اختر جامعتك"),
       description: text(
-        "Confirm that your study documents are ready.",
-        "Confirmez que vos documents d'études sont prêts.",
-        "أكد أن وثائق دراستك جاهزة.",
+        "Choose the German universities you want to apply to, then confirm.",
+        "Choisissez les universités allemandes auxquelles vous voulez candidater, puis confirmez.",
+        "اختر الجامعات الألمانية التي تريد التقديم إليها ثم أكّد.",
       ),
-      helpUrl: "",
+      fieldId: "field_university_chosen",
+      fieldKey: "universityChosen",
+      fieldLabel: text(
+        "I chose my university",
+        "J'ai choisi mon université",
+        "اخترت جامعتي",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.roadmapFinancing,
+      slug: "roadmap-financing",
       sortOrder: 5,
-      requiresVerification: false,
-      allowStudentEdit: true,
-      published: true,
-      fields: [
-        field({
-          id: "field_documents_ready",
-          key: "documentsReady",
-          type: "checkbox",
-          required: true,
-          label: text("My documents are ready", "Mes documents sont prêts", "وثائقي جاهزة"),
-        }),
-      ],
-      rules: [],
-      createdAt: now,
-      updatedAt: now,
-    },
+      title: text("Financing and insurance", "Financement et assurances", "التمويل والتأمين"),
+      description: text(
+        "Confirm that your financing and insurance documents are ready.",
+        "Confirmez que vos documents de financement et d'assurance sont prêts.",
+        "أكد أن وثائق التمويل والتأمين جاهزة.",
+      ),
+      fieldId: "field_roadmap_financing_ready",
+      fieldKey: "roadmapFinancingReady",
+      fieldLabel: text(
+        "My financing and insurance are ready",
+        "Mon financement et mes assurances sont prêts",
+        "التمويل والتأمين جاهزان",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.visaOnline,
+      slug: "visa-online",
+      sortOrder: 6,
+      title: text("Online visa application", "Demande de visa en ligne", "طلب التأشيرة عبر الإنترنت"),
+      description: text(
+        "Confirm that you submitted the online visa application.",
+        "Confirmez que vous avez envoyé la demande de visa en ligne.",
+        "أكد أنك أرسلت طلب التأشيرة عبر الإنترنت.",
+      ),
+      fieldId: "field_visa_online_ready",
+      fieldKey: "visaOnlineReady",
+      fieldLabel: text(
+        "I submitted the online visa application",
+        "J'ai envoyé la demande de visa en ligne",
+        "أرسلت طلب التأشيرة عبر الإنترنت",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.tlsAppointment,
+      slug: "tls-appointment",
+      sortOrder: 7,
+      title: text("TLScontact appointment", "Rendez-vous TLScontact", "موعد TLScontact"),
+      description: text(
+        "Confirm that you booked your TLScontact appointment.",
+        "Confirmez que vous avez pris votre rendez-vous TLScontact.",
+        "أكد أنك حجزت موعد TLScontact.",
+      ),
+      fieldId: "field_tls_booked",
+      fieldKey: "tlsBooked",
+      fieldLabel: text(
+        "I booked my TLScontact appointment",
+        "J'ai pris mon rendez-vous TLScontact",
+        "حجزت موعد TLScontact",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.consularPortal,
+      slug: "consular-portal",
+      sortOrder: 8,
+      title: text("Consular service portal", "Portail du service consulaire", "بوابة الخدمة القنصلية"),
+      description: text(
+        "Confirm that your file is open on the consular service portal.",
+        "Confirmez que votre dossier est ouvert sur le portail du service consulaire.",
+        "أكد أن ملفك مفتوح على بوابة الخدمة القنصلية.",
+      ),
+      fieldId: "field_consular_portal_ready",
+      fieldKey: "consularPortalReady",
+      fieldLabel: text(
+        "My file is open on the consular service portal",
+        "Mon dossier est ouvert sur le portail du service consulaire",
+        "ملفي مفتوح على بوابة الخدمة القنصلية",
+      ),
+      now,
+    }),
+    roadmapConfirmStep({
+      id: SEED_STEP_IDS.visaDeposit,
+      slug: "visa-deposit",
+      sortOrder: 9,
+      title: text("Visa deposit and follow-up", "Dépôt et suivi du visa", "إيداع التأشيرة ومتابعتها"),
+      description: text(
+        "Confirm that you deposited your visa file and that you are following it.",
+        "Confirmez que vous avez déposé votre dossier de visa et que vous le suivez.",
+        "أكد أنك أودعت ملف التأشيرة وأنك تتابعه.",
+      ),
+      fieldId: "field_visa_deposited",
+      fieldKey: "visaDeposited",
+      fieldLabel: text(
+        "I deposited my visa file",
+        "J'ai déposé mon dossier de visa",
+        "أودعت ملف التأشيرة",
+      ),
+      now,
+    }),
   ];
 }

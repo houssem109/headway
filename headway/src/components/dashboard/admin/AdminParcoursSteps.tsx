@@ -39,6 +39,7 @@ function blankStep(track: "verification" | "roadmap"): ProcedureStep {
     title: { en: "New step", fr: "Nouvelle étape", ar: "خطوة جديدة" },
     description: emptyText(),
     helpUrl: "",
+    statusNote: emptyText(),
     sortOrder: 0,
     track,
     requiresVerification: false,
@@ -53,24 +54,37 @@ function LocalizedInputs({
   label,
   value,
   onChange,
+  multiline = false,
 }: {
   label: string;
   value: LocalizedText;
   onChange: (value: LocalizedText) => void;
+  multiline?: boolean;
 }) {
   return (
     <div>
       <p className="text-sm font-semibold text-ink">{label}</p>
       <div className="mt-2 grid gap-2 md:grid-cols-3">
-        {LOCALES.map((locale) => (
-          <input
-            key={locale}
-            value={value[locale]}
-            onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
-            className="w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm text-ink outline-none focus:border-highlight"
-            aria-label={`${label} ${locale}`}
-          />
-        ))}
+        {LOCALES.map((locale) =>
+          multiline ? (
+            <textarea
+              key={locale}
+              value={value[locale]}
+              onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
+              rows={6}
+              className="w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm text-ink outline-none focus:border-highlight"
+              aria-label={`${label} ${locale}`}
+            />
+          ) : (
+            <input
+              key={locale}
+              value={value[locale]}
+              onChange={(event) => onChange({ ...value, [locale]: event.target.value })}
+              className="w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm text-ink outline-none focus:border-highlight"
+              aria-label={`${label} ${locale}`}
+            />
+          ),
+        )}
       </div>
     </div>
   );
@@ -106,7 +120,10 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
         setUniversityUnlockStepIds(result.universityUnlockStepIds || []);
         setAnabinUnlockStepIds(result.anabinUnlockStepIds || []);
         setRoadmapUnlockStepIds(result.roadmapUnlockStepIds || []);
-        setDraft((current) => current ?? filtered[0] ?? null);
+        setDraft((current) => {
+          const next = current ?? filtered[0] ?? null;
+          return next ? { ...next, statusNote: next.statusNote ?? emptyText() } : null;
+        });
       })
       .catch((caught) => {
         const code = caught instanceof ApiError ? caught.code : "REQUEST_FAILED";
@@ -172,7 +189,7 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
                 type="button"
                 className="w-full text-start text-sm font-semibold text-ink"
                 onClick={() => {
-                  setDraft(step);
+                  setDraft({ ...step, statusNote: step.statusNote ?? emptyText() });
                   setOpenFieldId("");
                   setOpenRuleId("");
                 }}
@@ -291,6 +308,15 @@ export default function AdminParcoursSteps({ track = "roadmap" }: { track?: "ver
               className="mt-2 w-full rounded-2xl border border-line bg-page px-3 py-2 text-sm font-normal"
             />
           </label>
+          <div>
+            <LocalizedInputs
+              label={parcours.statusNote}
+              value={draft.statusNote ?? emptyText()}
+              multiline
+              onChange={(statusNote) => setDraft({ ...draft, statusNote })}
+            />
+            <p className="mt-2 text-xs leading-5 text-muted">{parcours.statusNoteHelp}</p>
+          </div>
           <label className="flex items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
